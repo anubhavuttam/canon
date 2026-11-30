@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "canon",
+    "slug": "canon",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": { "supportsTablet": true, "bundleIdentifier": "app.canon.mobile" },
+    "android": { "package": "app.canon.mobile" }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "canon",
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=20.18"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@canon/api --filter=@canon/web",
+    "dev:mobile": "pnpm --filter @canon/mobile start",
+    "dev:worker": "pnpm --filter @canon/worker dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "db:setup": "pnpm --filter @canon/db setup",
+    "db:seed": "pnpm --filter @canon/db seed",
+    "sync:anilist": "pnpm --filter @canon/worker sync:anilist"
+  },
+  "pnpm": {
+    "ignoredBuiltDependencies": ["esbuild"],
+    "overrides": {
+      "@types/react": "^19.1.8"
+    }
+  },
+  "devDependencies": {
+    "turbo": "^2.5.4",
+    "typescript": "^5.8.3"
+  }
+}
