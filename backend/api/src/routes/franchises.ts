@@ -147,7 +147,7 @@ export const franchiseRoutes =
             ? db
                 .selectDistinctOn([logEvents.userId], { userId: logEvents.userId, workId: logEvents.workId })
                 .from(logEvents)
-                .where(inArray(logEvents.workId, workIds))
+                .where(and(inArray(logEvents.workId, workIds), eq(logEvents.shared, true)))
                 .orderBy(logEvents.userId, asc(logEvents.loggedOn), asc(logEvents.createdAt))
             : none<{ userId: string; workId: string }>(),
           workIds.length

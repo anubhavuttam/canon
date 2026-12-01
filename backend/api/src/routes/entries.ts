@@ -51,12 +51,28 @@ export const entryRoutes =
 
         const entry = await db.transaction(async (tx) => {
           // Lock the row so two quick edits can't both read the same old rating.
-          const [existing] = await tx
-            .select()
-            .from(userEntries)
-            .where(and(eq(userEntries.userId, userId), eq(userEntries.workId, workId)))
-            .for("update")
-            .limit(1);
+          const lockEntry = async () =>
+            (
+              await tx
+                .select()
+                .from(userEntries)
+                .where(and(eq(userEntries.userId, userId), eq(userEntries.workId, workId)))
+                .for("update")
+                .limit(1)
+            )[0];
+          let existing = await lockEntry();
+          // First log: claim the row. FOR UPDATE locks nothing when there is no row yet, so two
+          // first logs at once (a double-click) would both insert; here the second waits for the
+          // first to commit, then locks and updates its row like any later log.
+          let created: typeof userEntries.$inferSelect | undefined;
+          if (!existing) {
+            [created] = await tx
+              .insert(userEntries)
+              .values({ userId, workId, status })
+              .onConflictDoNothing({ target: [userEntries.userId, userEntries.workId] })
+              .returning();
+            if (!created) existing = await lockEntry();
+          }
 
           const changes = {
             status,
@@ -69,16 +85,11 @@ export const entryRoutes =
             fullCompletion: status === "completed" ? (body.fullCompletion ?? existing?.fullCompletion ?? false) : false,
           };
 
-          const [saved] = existing
-            ? await tx
-                .update(userEntries)
-                .set({ ...changes, updatedAt: new Date() })
-                .where(eq(userEntries.id, existing.id))
-                .returning()
-            : await tx
-                .insert(userEntries)
-                .values({ userId, workId, ...changes })
-                .returning();
+          const [saved] = await tx
+            .update(userEntries)
+            .set({ ...changes, updatedAt: new Date() })
+            .where(eq(userEntries.id, (existing ?? created)!.id))
+            .returning();
 
           await tx.insert(logEvents).values({
             entryId: saved!.id,

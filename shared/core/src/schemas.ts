@@ -101,8 +101,8 @@ export type SetFavouritesInput = z.infer<typeof setFavouritesInput>;
 /** GET /feed */
 export const feedQuery = z.object({
   medium: z.enum(MEDIA_TYPES).optional(),
-  /** Cursor from the previous page (ISO timestamp). */
-  before: z.string().datetime().optional(),
+  /** Cursor from the previous page: `nextCursor` as returned, treated as opaque. */
+  before: z.string().regex(/^\d{1,19}_[0-9a-f-]{36}$/i, "Invalid cursor").optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
 

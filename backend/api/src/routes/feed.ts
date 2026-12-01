@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, exists, inArray, lt, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, exists, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import {
@@ -31,6 +31,21 @@ import { describeLog, describeProgress, feedAction, toUserSummary, toWorkSummary
 const idParams = z.object({ id: z.string().uuid() });
 const VERSION_KINDS = ["adaptation", "remake", "alternative"] as const;
 
+// Feed paging uses (created_at, id) as the key, so rows sharing a timestamp are never skipped.
+// created_at is carried as whole microseconds since the epoch (Postgres' own precision) because a
+// JS Date keeps only milliseconds and would land between rows.
+type TimestampCol = typeof logEvents.createdAt | typeof lists.createdAt;
+type IdCol = typeof logEvents.id | typeof lists.id;
+const micros = (col: TimestampCol) => sql<string>`(extract(epoch from ${col}) * 1000000)::bigint::text`;
+const olderThan = (at: TimestampCol, id: IdCol, cursor: { micros: string; id: string }) =>
+  sql`(${at}, ${id}) < ('epoch'::timestamptz + ${cursor.micros}::bigint * interval '1 microsecond', ${cursor.id}::uuid)`;
+/** Newest first by (created_at, id), matching Postgres' order (uuids compare like their lowercase text). */
+const newestFirst = (a: { micros: string; id: string }, b: { micros: string; id: string }) => {
+  const d = BigInt(b.micros) - BigInt(a.micros);
+  if (d !== 0n) return d > 0n ? 1 : -1;
+  return a.id === b.id ? 0 : a.id < b.id ? 1 : -1;
+};
+
 export const feedRoutes =
   (db: Db): FastifyPluginAsyncZod =>
   async (app) => {
@@ -40,14 +55,14 @@ export const feedRoutes =
       const userId = requireUser(req, reply);
       if (!userId) return;
       const { medium, before, limit } = req.query;
-      const beforeDate = before ? new Date(before) : undefined;
+      const cursor = before ? { micros: before.split("_")[0]!, id: before.split("_")[1]!.toLowerCase() } : undefined;
       const followees = db.select({ id: follows.followeeId }).from(follows).where(eq(follows.followerId, userId));
       const fromCircle = (col: typeof logEvents.userId | typeof lists.userId) =>
         or(eq(col, userId), inArray(col, followees));
 
       const [logRows, listRows] = await Promise.all([
         db
-          .select({ ev: logEvents, user: users, work: works })
+          .select({ ev: logEvents, user: users, work: works, micros: micros(logEvents.createdAt) })
           .from(logEvents)
           .innerJoin(users, eq(users.id, logEvents.userId))
           .innerJoin(works, eq(works.id, logEvents.workId))
@@ -57,19 +72,19 @@ export const feedRoutes =
               // Private diary entries are only ever shown to their author.
               or(eq(logEvents.shared, true), eq(logEvents.userId, userId)),
               medium ? eq(works.type, medium) : undefined,
-              beforeDate ? lt(logEvents.createdAt, beforeDate) : undefined,
+              cursor ? olderThan(logEvents.createdAt, logEvents.id, cursor) : undefined,
             ),
           )
-          .orderBy(desc(logEvents.createdAt))
+          .orderBy(desc(logEvents.createdAt), desc(logEvents.id))
           .limit(limit + 1),
         db
-          .select({ list: lists, user: users })
+          .select({ list: lists, user: users, micros: micros(lists.createdAt) })
           .from(lists)
           .innerJoin(users, eq(users.id, lists.userId))
           .where(
             and(
               fromCircle(lists.userId),
-              beforeDate ? lt(lists.createdAt, beforeDate) : undefined,
+              cursor ? olderThan(lists.createdAt, lists.id, cursor) : undefined,
               medium
                 ? exists(
                     db
@@ -81,15 +96,15 @@ export const feedRoutes =
                 : undefined,
             ),
           )
-          .orderBy(desc(lists.createdAt))
+          .orderBy(desc(lists.createdAt), desc(lists.id))
           .limit(limit + 1),
       ]);
 
-      type Raw = { at: Date; log?: (typeof logRows)[number]; list?: (typeof listRows)[number] };
+      type Raw = { micros: string; id: string; log?: (typeof logRows)[number]; list?: (typeof listRows)[number] };
       const merged: Raw[] = [
-        ...logRows.map((r) => ({ at: r.ev.createdAt, log: r })),
-        ...listRows.map((r) => ({ at: r.list.createdAt, list: r })),
-      ].sort((a, b) => b.at.getTime() - a.at.getTime());
+        ...logRows.map((r) => ({ micros: r.micros, id: r.ev.id, log: r })),
+        ...listRows.map((r) => ({ micros: r.micros, id: r.list.id, list: r })),
+      ].sort(newestFirst);
       const page = merged.slice(0, limit);
       const hasMore = merged.length > limit;
 
@@ -280,7 +295,8 @@ export const feedRoutes =
         };
       });
 
-      return { items, nextCursor: hasMore ? (page[page.length - 1]?.at.toISOString() ?? null) : null };
+      const last = page[page.length - 1];
+      return { items, nextCursor: hasMore && last ? `${last.micros}_${last.id}` : null };
     });
 
     // Likes and comments only on entries the viewer is allowed to see.

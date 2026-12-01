@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gte, inArray, isNotNull, lte, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, lte, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import {
@@ -51,7 +51,16 @@ function hoursOf(ev: EventRow, work: WorkRow): number {
   return unitsOf(ev, work) * hoursPerUnit(work.type, work.progressUnit);
 }
 
-export async function loadEvents(db: Db, userId: string, range: { from?: string; to?: string }) {
+/** Logs a viewer may see: shared ones, plus private ones only when they are the author. */
+const visibleTo = (viewerId: string | null) =>
+  viewerId ? or(eq(logEvents.shared, true), eq(logEvents.userId, viewerId)) : eq(logEvents.shared, true);
+
+export async function loadEvents(
+  db: Db,
+  userId: string,
+  viewerId: string | null,
+  range: { from?: string; to?: string },
+) {
   return db
     .select({ ev: logEvents, work: works })
     .from(logEvents)
@@ -59,6 +68,7 @@ export async function loadEvents(db: Db, userId: string, range: { from?: string;
     .where(
       and(
         eq(logEvents.userId, userId),
+        visibleTo(viewerId),
         range.from ? gte(logEvents.loggedOn, range.from) : undefined,
         range.to ? lte(logEvents.loggedOn, range.to) : undefined,
       ),
@@ -193,7 +203,7 @@ export const userRoutes =
 
       const [logged, reviews, followers, following, favs, entries, followedByMe] = await Promise.all([
         db.select({ n: count() }).from(userEntries).where(eq(userEntries.userId, user.id)),
-        db.select({ n: count() }).from(logEvents).where(and(eq(logEvents.userId, user.id), isNotNull(logEvents.review))),
+        db.select({ n: count() }).from(logEvents).where(and(eq(logEvents.userId, user.id), isNotNull(logEvents.review), visibleTo(req.userId))),
         db.select({ n: count() }).from(follows).where(eq(follows.followeeId, user.id)),
         db.select({ n: count() }).from(follows).where(eq(follows.followerId, user.id)),
         db
@@ -272,7 +282,7 @@ export const userRoutes =
         if (!user) return reply.code(404).send({ error: "User not found" });
         const year = req.query.year ?? new Date().getUTCFullYear();
         const range = req.query.range;
-        const events = await loadEvents(db, user.id, range === "year" ? { from: `${year}-01-01`, to: `${year}-12-31` } : {});
+        const events = await loadEvents(db, user.id, req.userId, range === "year" ? { from: `${year}-01-01`, to: `${year}-12-31` } : {});
         return computeStats(events, range, year);
       },
     );
@@ -284,7 +294,7 @@ export const userRoutes =
         const user = await findUser(req.params.username);
         if (!user) return reply.code(404).send({ error: "User not found" });
         const { year } = req.params;
-        const events = await loadEvents(db, user.id, { from: `${year}-01-01`, to: `${year}-12-31` });
+        const events = await loadEvents(db, user.id, req.userId, { from: `${year}-01-01`, to: `${year}-12-31` });
         const stats = computeStats(events, "year", year);
 
         const workIds = [...new Set(events.map((e) => e.work.id))];

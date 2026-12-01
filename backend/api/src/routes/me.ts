@@ -210,8 +210,11 @@ export const meRoutes =
       const ids = req.body.workIds;
       if (new Set(ids).size !== ids.length) return reply.code(400).send({ error: "Pick four different works" });
       if (ids.length) {
-        const found = await db.select({ id: works.id }).from(works).where(inArray(works.id, ids));
-        if (found.length !== ids.length) return reply.code(400).send({ error: "Unknown work" });
+        const logged = await db
+          .select({ id: userEntries.workId })
+          .from(userEntries)
+          .where(and(eq(userEntries.userId, userId), inArray(userEntries.workId, ids)));
+        if (logged.length !== ids.length) return reply.code(400).send({ error: "Favourites must be works you've logged" });
       }
       await db.transaction(async (tx) => {
         await tx.delete(userFavourites).where(eq(userFavourites.userId, userId));
@@ -300,11 +303,13 @@ export const meRoutes =
           ),
         )
         .orderBy(desc(logEvents.createdAt));
+      // Works per franchise and medium: the total, and the main medium to style a quiet franchise by.
       const counts = await db
-        .select({ franchiseId: franchiseWorks.franchiseId, n: count() })
+        .select({ franchiseId: franchiseWorks.franchiseId, type: works.type, n: count() })
         .from(franchiseWorks)
+        .innerJoin(works, eq(works.id, franchiseWorks.workId))
         .where(inArray(franchiseWorks.franchiseId, followed.map((f) => f.franchise.id)))
-        .groupBy(franchiseWorks.franchiseId);
+        .groupBy(franchiseWorks.franchiseId, works.type);
       return followed.map(({ franchise }) => {
         const recent = activity.filter((a) => a.franchiseId === franchise.id);
         const people = new Set(recent.map((r) => r.user.id)).size;
@@ -318,10 +323,11 @@ export const meRoutes =
             detail: `${latest.user.displayName ?? latest.user.username} ${feedAction(latest.work, facts)} ${latest.work.title}`,
           };
         }
-        const n = counts.find((c) => c.franchiseId === franchise.id)?.n ?? 0;
+        const byType = counts.filter((c) => c.franchiseId === franchise.id).sort((a, b) => b.n - a.n || a.type.localeCompare(b.type));
+        const n = byType.reduce((s, c) => s + c.n, 0);
         return {
           franchise: { slug: franchise.slug, name: franchise.name },
-          medium: "show" as const,
+          medium: byType[0]?.type ?? "show",
           title: `${franchise.name} · ${n} works`,
           detail: "Quiet this fortnight. Your progress is on the franchise page.",
         };

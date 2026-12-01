@@ -1,12 +1,24 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
-import type { FeedPage, FranchiseDetail, MeDto, SearchResults, StatsDto, UpNextCard, UserEntryDto, WorkSummary } from "@canon/core";
+import { eq, sql } from "drizzle-orm";
+import type {
+  FeedPage,
+  FranchiseDetail,
+  MeDto,
+  ProfileDto,
+  SearchResults,
+  StatsDto,
+  UpNextCard,
+  UserEntryDto,
+  WorkSummary,
+  YearInReviewDto,
+} from "@canon/core";
 import {
   applySchema,
   createOrder,
   enqueue,
   franchises,
   franchiseWorks,
+  lists,
   openDatabase,
   processOutbox,
   users,
@@ -377,6 +389,26 @@ describe("social", () => {
     expect(page2.body.items[0]!.id).not.toBe(page1.body.items[0]!.id);
   });
 
+  it("pages through items that share a timestamp without skipping or repeating", async () => {
+    // Two lists in the same microsecond, a third 55µs earlier (all inside one millisecond).
+    const at = ["2020-01-01 00:00:00.123456+00", "2020-01-01 00:00:00.123456+00", "2020-01-01 00:00:00.123401+00"];
+    const made = await database.db
+      .insert(lists)
+      .values(at.map((t, i) => ({ userId: dave, title: `Tied ${i}`, createdAt: sql`${t}::timestamptz` })))
+      .returning({ id: lists.id });
+    const seen: string[] = [];
+    let cursor: string | null = null;
+    do {
+      const url: string = `/feed?limit=1${cursor ? `&before=${encodeURIComponent(cursor)}` : ""}`;
+      const page: { body: FeedPage } = await call<FeedPage>("GET", url, dave);
+      seen.push(...page.body.items.map((i) => i.id));
+      cursor = page.body.nextCursor;
+    } while (cursor && seen.length < 100);
+    expect(new Set(seen).size).toBe(seen.length);
+    expect(seen).toEqual(expect.arrayContaining(made.map((m) => m.id)));
+    expect((await call("GET", "/feed?before=2020-01-01T00:00:00.000Z", dave)).status).toBe(400);
+  });
+
   it("likes (once per person) and comments", async () => {
     const feed = await call<FeedPage>("GET", "/feed", carol);
     const item = feed.body.items.find((i) => i.user.username === "dave" && i.review)!;
@@ -408,7 +440,8 @@ describe("social", () => {
   });
 
   it("estimates hours from typical lengths in stats", async () => {
-    const s = await call<StatsDto>("GET", "/users/dave/stats?range=all", carol);
+    // As dave: his private game log counts towards his own stats.
+    const s = await call<StatsDto>("GET", "/users/dave/stats?range=all", dave);
     const byType = Object.fromEntries(s.body.mediums.map((m) => [m.type, m]));
     expect(byType.movie).toMatchObject({ count: 1, hours: 2 }); // a film counts as two hours
     expect(byType.game).toMatchObject({ count: 1, hours: 3 }); // games log real hours
@@ -416,6 +449,35 @@ describe("social", () => {
     expect(byType.show).toMatchObject({ count: 2, hours: 2 }); // 2 episodes × 48 min, rounded
     expect(s.body.worksLogged).toBe(4);
     expect(s.body.averageRating).toBe(80);
+  });
+
+  it("keeps private logs off other people's view of stats, year in review and review counts", async () => {
+    await call("PUT", `/me/entries/${ids.w.lone}`, dave, { status: "completed", review: "Secret thoughts", shared: false });
+    const year = new Date().getUTCFullYear();
+    for (const viewer of [carol, undefined]) {
+      const s = await call<StatsDto>("GET", "/users/dave/stats?range=all", viewer);
+      expect(s.body.mediums.map((m) => m.type)).not.toContain("game");
+      expect(s.body.mediums.map((m) => m.type)).not.toContain("book");
+      expect(s.body.diary.map((d) => d.work.slug)).not.toContain("lone");
+      const y = await call<YearInReviewDto>("GET", `/users/dave/year/${year}`, viewer);
+      expect(y.body.mediums.map((m) => m.type)).not.toContain("game");
+      const p = await call<ProfileDto>("GET", "/users/dave", viewer);
+      expect(p.body.counts.reviews).toBe(1);
+    }
+    const own = await call<StatsDto>("GET", "/users/dave/stats?range=all", dave);
+    expect(own.body.mediums.map((m) => m.type)).toEqual(expect.arrayContaining(["game", "book"]));
+    expect((await call<ProfileDto>("GET", "/users/dave", dave)).body.counts.reviews).toBe(2);
+  });
+
+  it("survives two first logs of the same work at once", async () => {
+    const [eve] = await database.db.insert(users).values({ username: "eve" }).returning();
+    const body = { status: "completed", rating: 70 };
+    const [a, b] = await Promise.all([
+      call<UserEntryDto>("PUT", `/me/entries/${ids.w.film1}`, eve!.id, body),
+      call<UserEntryDto>("PUT", `/me/entries/${ids.w.film1}`, eve!.id, body),
+    ]);
+    expect([a.status, b.status]).toEqual([200, 200]);
+    expect(a.body.id).toBe(b.body.id);
   });
 
   it("finds works and franchises by native title, and people by name", async () => {
@@ -429,7 +491,11 @@ describe("social", () => {
     expect(games.body.works).toEqual([]);
   });
 
-  it("saves the favourite four and rejects duplicates or a fifth", async () => {
+  it("saves the favourite four and rejects duplicates, a fifth, or works not logged", async () => {
+    await call("PUT", `/me/entries/${ids.w.film1}`, carol, { status: "completed" });
+    await call("PUT", `/me/entries/${ids.w.show}`, carol, { status: "in_progress", progress: 1 });
+    const notLogged = await call<{ error: string }>("PUT", "/me/favourites", carol, { workIds: [ids.w.film1, ids.w.game] });
+    expect(notLogged.status).toBe(400);
     const ok = await call<MeDto>("PUT", "/me/favourites", carol, { workIds: [ids.w.film1, ids.w.show] });
     expect(ok.body.favourites.map((w) => w.slug)).toEqual(["film1", "show"]);
     expect((await call("PUT", "/me/favourites", carol, { workIds: [ids.w.film1, ids.w.film1] })).status).toBe(400);
