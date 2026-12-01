@@ -38,7 +38,9 @@ have to clean up old commits.
 4. **Check that it builds:** `pnpm typecheck` and `pnpm test`.
 5. **Push and open a PR into `main`:** `git push`, then `gh pr create --base main`
    (or use the GitHub UI). Fill in the PR template with a real title and description.
-6. **Get at least one approval** from a teammate.
+6. **Wait for CI to pass and get at least one approval** from a teammate. CI runs the
+   typecheck and all tests on every PR (the ✅ or ❌ next to your latest commit). Don't merge
+   on a red ❌.
 7. **The author merges with "Squash and merge".** GitHub deletes the branch.
    Go back to step 1 for your next piece of work.
 
