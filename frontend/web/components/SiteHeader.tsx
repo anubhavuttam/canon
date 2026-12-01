@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MEDIA_PLURALS, MEDIA_TYPES, type MeDto, type MediaType } from "@canon/core";
+import { SignOutButton } from "./SignOutButton";
 import { Avatar, Icon, ICONS, Logo } from "./ui";
 
 /** Top bar from the mockup: logo, one search box across every medium, Log something, account menu. */
@@ -46,9 +47,11 @@ export function SiteHeader({ me, q, medium }: { me: MeDto | null; q?: string; me
         </form>
 
         <div className="flex items-center gap-2">
-          <Link href="/log" className="rounded-full px-3.5 py-3 text-sm font-semibold no-underline hover:bg-soft">
-            Log something
-          </Link>
+          {me && (
+            <Link href="/log" className="rounded-full px-3.5 py-3 text-sm font-semibold no-underline hover:bg-soft">
+              Log something
+            </Link>
+          )}
           {me ? (
             <details className="relative">
               <summary
@@ -73,10 +76,21 @@ export function SiteHeader({ me, q, medium }: { me: MeDto | null; q?: string; me
                 {isEditor && (
                   <Link href="/editor" className="border-t border-line px-4 py-2.5 no-underline hover:bg-soft">Editor tools</Link>
                 )}
+                <SignOutButton />
               </nav>
             </details>
           ) : (
-            <span className="text-sm text-muted">Signed out</span>
+            <>
+              <Link href="/sign-in" className="rounded-full px-3.5 py-3 text-sm font-semibold no-underline hover:bg-soft">
+                Sign in
+              </Link>
+              <Link
+                href="/sign-up"
+                className="rounded-full bg-accent px-4 py-3 text-sm font-semibold text-white no-underline hover:text-white hover:opacity-90"
+              >
+                Sign up
+              </Link>
+            </>
           )}
         </div>
       </div>

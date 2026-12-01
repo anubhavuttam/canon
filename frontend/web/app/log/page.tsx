@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { LogPicker } from "../../components/LogPicker";
 import { personalApi } from "../../lib/api";
+import { requireMe } from "../../lib/session";
 
 export const metadata: Metadata = { title: "Log something" };
 
 export default async function LogPage() {
+  await requireMe("/log");
   const upNext = await personalApi.upNext().catch(() => []);
   const suggestions = upNext.flatMap((c) => (c.next ? [c.next.work] : []));
   return (

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteHeader } from "../components/SiteHeader";
-import { personalApi } from "../lib/api";
+import { getMe } from "../lib/session";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const me = await personalApi.me().catch(() => null);
+  const me = await getMe().catch(() => null);
   return (
     <html lang="en">
       <head>

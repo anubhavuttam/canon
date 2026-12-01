@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { SettingsForm } from "../../components/SettingsForm";
 import { personalApi } from "../../lib/api";
+import { requireMe } from "../../lib/session";
 
 export const metadata: Metadata = { title: "Settings", robots: { index: false } };
 
 export default async function SettingsPage() {
-  const me = await personalApi.me().catch(() => null);
-  if (!me) return <main className="mx-auto max-w-[720px] px-6 py-10 text-muted">Sign in to change your settings.</main>;
+  const me = await requireMe("/settings");
   const logged = await personalApi.loggedWorks(me.username).catch(() => []);
   return (
     <main className="mx-auto max-w-[720px] px-6 pb-16 pt-10">

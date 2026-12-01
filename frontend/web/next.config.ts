@@ -1,10 +1,20 @@
 import type { NextConfig } from "next";
 
+const apiUrl = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+
 const nextConfig: NextConfig = {
   // Shared workspace packages ship TypeScript source; Next compiles them.
   transpilePackages: ["@canon/core"],
   images: {
     remotePatterns: [],
+  },
+  // The browser only ever talks to this site. /api/* is passed to the API server, so the
+  // sign-in cookie is first-party and no cross-origin cookies or CORS are needed.
+  async rewrites() {
+    return [
+      { source: "/api/auth/:path*", destination: `${apiUrl}/api/auth/:path*` },
+      { source: "/api/:path*", destination: `${apiUrl}/:path*` },
+    ];
   },
 };
 

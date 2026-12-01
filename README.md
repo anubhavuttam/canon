@@ -44,7 +44,7 @@ cd data-engineering && uv sync && uv run pytest
 
 **Windows PowerShell:** if you see "running scripts is disabled on this system", either type `pnpm.cmd` / `npm.cmd` instead of `pnpm` / `npm`, or allow local scripts once with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
-- Web: http://localhost:3000 (Up next on the home page; the seeded `demo` user is an editor, so `/editor` works locally)
+- Web: http://localhost:3000. Sign up for your own account, or sign in as the seeded demo user with **`demo@example.com` / `canon-demo`** (development only; demo is an editor, so `/editor` works). Password reset links are printed in the API log until email sending is set up.
 - API docs: http://localhost:4000/docs
 - Mobile: `pnpm dev:mobile`, then open in Expo Go (set `EXPO_PUBLIC_API_URL` to your computer's LAN IP for a real phone, `http://10.0.2.2:4000` for the Android emulator)
 
@@ -119,11 +119,12 @@ Done (see [docs/phase-1-technical-plan.md](docs/phase-1-technical-plan.md) for t
 - **Franchise page (7)**, **chronological + release order and progress (8)**, **Up next (9)**, **spoiler-safe mode (10)**
 - **Editor tools (11, part)**: approve / unpublish / reorder chronological drafts, revision history with rollback, fix release dates and same-day order
 - Stats, year in review, compare taste and lists from the design mockup (planned for later phases, built early to match the mockup)
-- API rate limiting (429), and the dev `x-user-id` header is ignored in production
+- **Sign up and sign in (1)**: [Better Auth](https://better-auth.com) inside the API, sessions in Postgres. Email or username + password, sign out, password reset (links are logged until an email provider is added), Google sign-in when `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are set. The website reaches the API through `/api/*` on its own domain (Next.js rewrites), so the session cookie is first-party.
+- API rate limiting (429; sign-in endpoints have a tighter limit), and the dev `x-user-id` header is ignored in production
 
 Still to do for phase 1:
 
-- **Auth (1)**: Better Auth (email + Google) with sessions in Postgres. Until then everything acts as the seeded `demo` user in development.
+- **Auth follow-ups**: send reset emails through a real provider (Resend or similar), email verification, and real sign-in for the mobile app (Better Auth's Expo plugin; until then mobile uses the dev `x-user-id` header)
 - **Catalogue importers (4)**: the `data-engineering/` sources (Wikidata, TVmaze, TMDB, IGDB, Open Library, GCD) are still skeletons
 - Diary edit/delete of single entries, creating lists from the UI (the API exists: `POST /me/lists`), watchlist view
 - Editor tools: merge duplicate works, add missing works, edit franchise editorial content, roll back catalogue edits from the UI

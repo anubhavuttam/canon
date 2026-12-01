@@ -44,7 +44,7 @@ export class ApiError extends Error {
 }
 
 export interface ApiClientOptions {
-  /** Dev-only auth: sent as x-user-id until real auth (Better Auth) is wired in. */
+  /** Dev-only: sent as x-user-id (ignored in production). The website uses its session cookie instead. */
   userId?: string;
   fetch?: typeof fetch;
 }
