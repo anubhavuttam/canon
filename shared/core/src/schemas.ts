@@ -100,6 +100,8 @@ export type SetFavouritesInput = z.infer<typeof setFavouritesInput>;
 
 /** GET /feed */
 export const feedQuery = z.object({
+  /** "following": people you follow (never you). "mine": your own logs and lists, private ones included. */
+  scope: z.enum(["following", "mine"]).default("following"),
   medium: z.enum(MEDIA_TYPES).optional(),
   /** Cursor from the previous page: `nextCursor` as returned, treated as opaque. */
   before: z.string().regex(/^\d{1,19}_[0-9a-f-]{36}$/i, "Invalid cursor").optional(),
@@ -120,6 +122,16 @@ export const searchAllQuery = z.object({
   q: z.string().trim().min(1).max(200),
   medium: z.enum(MEDIA_TYPES).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(12),
+});
+
+/** GET /people: find someone by username or display name. A leading "@" is ignored. */
+export const peopleQuery = z.object({
+  q: z
+    .string()
+    .trim()
+    .transform((s) => s.replace(/^@+/, "").trim())
+    .pipe(z.string().min(1).max(64)),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
 });
 
 /** POST /me/lists */

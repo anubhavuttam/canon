@@ -107,13 +107,13 @@ Built to the design mockup ("Franchise Page Mockup" canvas): Plus Jakarta Sans, 
 
 | Screen | Path | What it does |
 |---|---|---|
-| Home feed | `/` | What you and the people you follow logged (filter by medium, paged), likes and comments, "finished the anime, jumped to the manga" items, new lists. Side panel: **Up next** with one-tap "+1", franchises you follow, people with your taste |
+| Home feed | `/` | What the people you follow logged (filter by medium, paged), likes and comments, "finished the anime, jumped to the manga" items, new lists. Side panel: **Up next** with one-tap "+1", **Your activity** (your latest logs and lists, private ones included), franchises you follow, people with your taste |
 | Franchise page | `/franchise/:slug` | Gallery, highlights, your progress and why the next step is next, every version as posters in **chronological or release order** (filter by medium), adaptation map, how each version rates, reviews, where fans started, content notes, lists |
 | Log dialog | `?log=:work` on a franchise page, or `/log/:work` | Status for the medium, exact progress (episode chips, hours, chapters), half-star rating on your scale, date, rewatch, platform, review with spoiler flag, share to followers or keep private |
 | Log something | `/log` | Search any work to log; your Up next as quick picks |
 | Profile and stats | `/u/:username` | Profile card, follow, compare taste, favourite four, franchises across mediums, where your time went, logs per month, how you rate, recent diary, everything logged by medium |
 | Year in review | `/u/:username/year/:year` | Shareable 9:16 story card, dark or light, with a taste type |
-| Also | `/search`, `/u/:username/followers`, `/following`, `/compare`, `/lists/:id`, `/franchises`, `/settings`, `/editor` | |
+| Also | `/search`, `/people` (find people by name or @username and follow them), `/u/:username/followers`, `/following`, `/compare`, `/lists/:id`, `/franchises`, `/settings`, `/editor` | |
 
 Hours in stats are estimates: anime episodes 24 min, series episodes 48 min, manga chapters 5 min, comic issues 15 min, book pages 1.2 min, films 2 h; games use the hours you log.
 
@@ -124,8 +124,8 @@ The seed adds three franchises and nine **sample people** with sample logs, revi
 Done (see [docs/phase-1-technical-plan.md](docs/phase-1-technical-plan.md) for the feature list):
 
 - **Profiles (2)**: `/u/:username` with public fields only (settings never leave the API), favourite four, logged works filterable by medium
-- **Follows and feed (3)**: follow and unfollow people, followers and following lists, feed of followed people + you, newest first, paged; likes and comments
-- **Search (5)**: one box across works, franchises and people; finds works by English, native or alternate title (進撃の巨人 → Attack on Titan)
+- **Follows and feed (3)**: follow and unfollow people, followers and following lists, feed of followed people (your own activity is separate: `GET /feed?scope=mine`), newest first, paged; likes and comments
+- **Search (5)**: one box across works, franchises and people; finds works by English, native or alternate title (進撃の巨人 → Attack on Titan); `GET /people?q=` finds people by username or display name
 - **Logging, full or partial (6)**: status, exact progress, rating, date, rewatch, platform, review, private entries; remove from log; averages stay right after edits and deletes (tested)
 - **Franchise page (7)**, **chronological + release order and progress (8)**, **Up next (9)**, **spoiler-safe mode (10)**
 - **Editor tools (11, part)**: approve / unpublish / reorder chronological drafts, revision history with rollback, fix release dates and same-day order

@@ -99,6 +99,9 @@ export default async function SearchPage({ searchParams }: Props) {
                 </li>
               ))}
             </ul>
+            <Link href={`/people?${new URLSearchParams({ q }).toString()}`} className="mt-3 inline-block text-sm font-semibold">
+              Follow people matching &ldquo;{q}&rdquo;
+            </Link>
           </section>
         )}
       </main>
