@@ -181,3 +181,36 @@ def test_the_shared_fixture_matches_the_bundle_model():
     path = Path(__file__).parent / "fixtures" / "sample-bundle.json"
     bundle = Bundle.model_validate_json(path.read_text(encoding="utf-8"))
     assert len(bundle.works) == 4 and bundle.relations[0].from_ == "tvmaze_season:900021"
+
+
+def test_a_show_keeps_its_season_1_work_when_a_second_season_airs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    def fetcher_in(name: str) -> Fetcher:
+        return Fetcher(cache_dir=tmp_path / name, client=httpx.Client(transport=httpx.MockTransport(handler)), sleep=lambda s: None)
+
+    seasons = TVMAZE["_embedded"]["seasons"]
+    # Before: only season 1 has aired, so the show is one work keyed by its Wikidata item.
+    monkeypatch.setitem(TVMAZE["_embedded"], "seasons", [seasons[0], seasons[2]])
+    before, _ = run(SPEC, fetcher_in("before"), out_dir=tmp_path / "out", now=NOW, log=lambda *_: None)
+    show = next(w for w in before.works if w.key == "wikidata:Q20")
+    assert show.title == "Sample"
+    assert {(e.source, e.id) for e in show.external_ids} >= {("wikidata", "Q20"), ("tvmaze", "500"), ("tvmaze_season", "5001")}
+
+    # After: season 2 airs, so the show is split. Season 1 carries the same TVmaze season ID, which is
+    # what promotion matches on, so the existing work is reused instead of a second Season 1 appearing.
+    monkeypatch.setitem(TVMAZE["_embedded"], "seasons", seasons)
+    after, _ = run(SPEC, fetcher_in("after"), out_dir=tmp_path / "out2", now=NOW, log=lambda *_: None)
+    season1 = next(w for w in after.works if w.key == "tvmaze_season:5001")
+    assert ("tvmaze_season", "5001") in {(e.source, e.id) for e in season1.external_ids}
+
+
+def test_only_https_covers_are_kept(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    seasons = [dict(s) for s in TVMAZE["_embedded"]["seasons"]]
+    seasons[0]["image"] = {"original": "http://static.tvmaze.com/s1.jpg"}
+    monkeypatch.setitem(TVMAZE, "image", {"original": "javascript:alert(1)"})
+    monkeypatch.setitem(TVMAZE["_embedded"], "seasons", seasons)
+    f = Fetcher(cache_dir=tmp_path / "raw", client=httpx.Client(transport=httpx.MockTransport(handler)), sleep=lambda s: None)
+    bundle, _ = run(SPEC, f, out_dir=tmp_path / "out", now=NOW, log=lambda *_: None)
+    works = {w.key: w for w in bundle.works}
+    assert works["tvmaze_season:5001"].cover_url is None
+    assert works["tvmaze_season:5002"].cover_url is None
+    assert bundle.report["matchesByMethod"]["cover dropped (not https)"] == 2

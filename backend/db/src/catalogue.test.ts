@@ -129,8 +129,54 @@ describe("catalogue import", () => {
     expect((await workBySlug("sample-saga-game-2"))!.title).toBe("Sample Saga II");
   });
 
+  it("reuses a one-season show's work as Season 1 when a second season airs", async () => {
+    const show = {
+      key: "wikidata:Q900050",
+      slug: "sample-show",
+      type: "show",
+      title: "Sample Show",
+      progressUnit: "episode",
+      totalUnits: 8,
+      externalIds: [
+        { source: "wikidata", id: "Q900050" },
+        { source: "tvmaze", id: "950" },
+        { source: "tvmaze_season", id: "9501" },
+      ],
+    };
+    const link = (work: string, position: number) => ({ franchise: "franchise:sample-saga", work, position });
+    await importCatalogue(
+      db(),
+      bundle("show-1", (b) => {
+        b.works = [show];
+        b.franchiseWorks = [link(show.key, 10)];
+        b.relations = [];
+      }),
+    );
+    const before = await workBySlug("sample-show");
+
+    // Next run: the show is split into seasons; Season 1 carries only its TVmaze season ID.
+    const result = await importCatalogue(
+      db(),
+      bundle("show-2", (b) => {
+        b.works = [
+          { ...show, key: "tvmaze_season:9501", slug: "sample-show-season-1", title: "Sample Show: Season 1", externalIds: [{ source: "tvmaze_season", id: "9501" }] },
+          { ...show, key: "tvmaze_season:9502", slug: "sample-show-season-2", title: "Sample Show: Season 2", externalIds: [{ source: "tvmaze_season", id: "9502" }] },
+        ];
+        b.franchiseWorks = [link("tvmaze_season:9501", 10), link("tvmaze_season:9502", 11)];
+        b.relations = [{ from: "tvmaze_season:9502", to: "tvmaze_season:9501", kind: "sequel", source: "tvmaze" }];
+      }),
+    );
+    expect(result.worksCreated).toBe(1);
+    expect(await workBySlug("sample-show-season-1")).toBeUndefined();
+    const season2 = await workBySlug("sample-show-season-2");
+    const [rel] = await db().select().from(workRelations).where(eq(workRelations.fromWorkId, season2!.id));
+    expect(rel).toMatchObject({ toWorkId: before!.id, kind: "sequel" });
+  });
+
   it("rejects a malformed bundle before anything is written, and won't promote a run twice", async () => {
     await expect(stageCatalogue(db(), bundle("bad", (b) => (b.works[0].type = "podcast")))).rejects.toThrow();
+    await expect(stageCatalogue(db(), bundle("bad", (b) => (b.works[0].coverUrl = "javascript:alert(1)")))).rejects.toThrow();
+    await expect(stageCatalogue(db(), bundle("bad", (b) => (b.works[0].coverUrl = "http://example.com/a.jpg")))).rejects.toThrow(/https/);
     await expect(stageCatalogue(db(), bundle("bad", (b) => (b.relations[0].to = "wikidata:Q404")))).rejects.toThrow(/unknown work/);
     expect(await db().select().from(catalogueRuns).where(eq(catalogueRuns.runId, "bad"))).toEqual([]);
 

@@ -61,7 +61,12 @@ export const catalogueBundleSchema = z.object({
       releaseDatePrecision: z.enum(DATE_PRECISIONS).nullish(),
       progressUnit: z.enum(PROGRESS_UNITS),
       totalUnits: z.number().int().positive().nullish(),
-      coverUrl: z.string().url().nullish(),
+      // Shown in <img src>: https only (no javascript:, data: or mixed content).
+      coverUrl: z
+        .string()
+        .url()
+        .refine((u) => u.startsWith("https://"), "cover URLs must use https")
+        .nullish(),
       altTitles: z.array(z.object({ title: z.string().min(1), language: z.string().nullish() })).default([]),
       externalIds: z.array(z.object({ source: z.string().min(1), id: z.string().min(1) })).default([]),
       provenance: z.array(provenance).default([]),

@@ -137,7 +137,7 @@ Done (see [docs/phase-1-technical-plan.md](docs/phase-1-technical-plan.md) for t
 Still to do for phase 1:
 
 - **Auth follow-ups**: send reset emails through a real provider (Resend or similar), email verification, and real sign-in for the mobile app (Better Auth's Expo plugin; until then mobile uses the dev `x-user-id` header)
-- **Catalogue importers (4), next steps**: TMDB and IGDB run once their keys are set (not yet tried with real keys); GCD comics, chronological drafts from Wikidata series positions, fuzzy matching for works without a Wikidata ID, and a weekly scheduled run
+- **Catalogue importers (4), next steps**: TMDB and IGDB run once their keys are set (not yet tried with real keys); GCD comics, chronological drafts from Wikidata series positions, fuzzy matching for works without a Wikidata ID, a weekly scheduled run, and removing a work's `catalogue_sources` rows when the "merge duplicate works" tool deletes it (they have no foreign key)
 - Diary edit/delete of single entries, creating lists from the UI (the API exists: `POST /me/lists`), watchlist view
 - Editor tools: merge duplicate works, add missing works, edit franchise editorial content, roll back catalogue edits from the UI
 - **Mobile**: the Expo app still shows the old franchise screen; it needs the new screens

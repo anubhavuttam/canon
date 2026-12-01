@@ -130,7 +130,9 @@ def _split_seasons(base: Work, item: wikidata.Item, show: tvmaze.Show, matched: 
         work.total_units = s.episodes if s.episodes and s.episodes > 0 else (base.total_units if only_one else None)
         work.cover_url = s.image or show.image
         if only_one:
-            work.external_ids.append(ExternalId(source="tvmaze", id=str(show.id)))
+            # The season ID too, so that when a second season airs this work is still found as Season 1
+            # (promotion matches works by external ID) instead of a new Season 1 being created.
+            work.external_ids += [ExternalId(source="tvmaze", id=str(show.id)), ExternalId(source="tvmaze_season", id=str(s.id))]
         else:
             # The Wikidata item is the whole series, so it can't name any one season.
             work.external_ids = [ExternalId(source="tvmaze_season", id=str(s.id))]
@@ -218,6 +220,12 @@ def build_works(fetcher: Fetcher, ex: Extracted, log=print) -> Matched:
             first.synopsis = synopsis(found.extract)
             first.provenance.append(Provenance(source="wikipedia", source_id=found.title, licence=wikipedia.LICENCE, fetched_at=found.fetched_at, fields=["synopsis"]))
             matched.methods["wikipedia via Wikidata sitelink"] += 1
+
+    # Covers end up in <img src> on the site: only https URLs are kept.
+    for w in matched.works.values():
+        if w.cover_url and not w.cover_url.startswith("https://"):
+            w.cover_url = None
+            matched.methods["cover dropped (not https)"] += 1
 
     # Dates the quality gate would reject are dropped from the row instead of losing the work.
     for w in list(matched.works.values()):
