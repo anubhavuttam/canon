@@ -1,0 +1,116 @@
+# Franchises the catalogue is built from. Each needs a Wikidata "media franchise" item (wikidata),
+# and/or series (P179 targets) and single items for franchises Wikidata links poorly.
+#
+#   slug           URL slug on Canon (kept stable: changing it creates a new franchise)
+#   name           display name
+#   wikidata       the franchise item: works with P8345 = it, or in a series that has it, are members
+#   series         extra series whose works belong here
+#   items          extra works to include (also skips the min_sitelinks filter)
+#   exclude        works to leave out
+#   min_sitelinks  works linked from fewer Wikipedia/Wikimedia sites are left out (rough popularity filter)
+#
+# Run: cd data-engineering && uv run canon-data build   (then: pnpm db:import)
+
+[defaults]
+min_sitelinks = 3
+
+[[franchise]]
+slug = "dune"
+name = "Dune"
+wikidata = "Q18011049"
+
+[[franchise]]
+slug = "the-witcher"
+name = "The Witcher"
+series = ["Q11835640", "Q18935909"]  # the books, the video games
+items = ["Q47500433"]                # the Netflix series
+
+[[franchise]]
+slug = "fallout"
+name = "Fallout"
+wikidata = "Q125507102"
+
+[[franchise]]
+slug = "halo"
+name = "Halo"
+wikidata = "Q1747150"
+series = ["Q1747150", "Q3126185"]  # the games list the franchise as their series; the novels
+items = ["Q55279915"]                # the TV series
+
+[[franchise]]
+slug = "avatar-the-last-airbender"
+name = "Avatar: The Last Airbender"
+wikidata = "Q60518601"
+
+[[franchise]]
+slug = "game-of-thrones"
+name = "Game of Thrones"
+wikidata = "Q17164884"
+series = ["Q45875"]                             # A Song of Ice and Fire (the novels)
+items = ["Q23572", "Q72930269", "Q120277524"]   # Game of Thrones, House of the Dragon, A Knight of the Seven Kingdoms
+
+[[franchise]]
+slug = "the-hunger-games"
+name = "The Hunger Games"
+wikidata = "Q11885031"
+series = ["Q11885031", "Q11679"]  # the films, the novels
+
+[[franchise]]
+slug = "percy-jackson"
+name = "Percy Jackson"
+wikidata = "Q5027225"
+series = ["Q213167", "Q7167417"]  # Percy Jackson & the Olympians: the novels, the films
+items = ["Q96749211"]             # the Disney+ series
+
+[[franchise]]
+slug = "the-expanse"
+name = "The Expanse"
+wikidata = "Q131519400"
+series = ["Q19610143"]  # the novels
+
+[[franchise]]
+slug = "frieren"
+name = "Frieren: Beyond Journey's End"
+wikidata = "Q120087412"
+
+[[franchise]]
+slug = "demon-slayer"
+name = "Demon Slayer: Kimetsu no Yaiba"
+wikidata = "Q105037706"
+
+[[franchise]]
+slug = "jujutsu-kaisen"
+name = "Jujutsu Kaisen"
+wikidata = "Q105037395"
+items = ["Q109914608"]  # Jujutsu Kaisen 0 (film)
+
+[[franchise]]
+slug = "chainsaw-man"
+name = "Chainsaw Man"
+wikidata = "Q111985678"
+items = ["Q123906765"]  # Chainsaw Man – The Movie: Reze Arc
+
+[[franchise]]
+slug = "fullmetal-alchemist"
+name = "Fullmetal Alchemist"
+wikidata = "Q107201417"
+
+[[franchise]]
+slug = "death-note"
+name = "Death Note"
+wikidata = "Q104623150"
+
+[[franchise]]
+slug = "spy-x-family"
+name = "Spy × Family"
+wikidata = "Q110178062"
+
+[[franchise]]
+slug = "cowboy-bebop"
+name = "Cowboy Bebop"
+wikidata = "Q232246"
+
+[[franchise]]
+slug = "one-piece"
+name = "One Piece"
+wikidata = "Q673"

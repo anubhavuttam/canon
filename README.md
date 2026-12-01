@@ -42,13 +42,23 @@ pip install uv           # or see uv's docs for the standalone installer
 cd data-engineering && uv sync && uv run pytest
 ```
 
+**Real catalogue data** (franchises listed in `data-engineering/franchises.toml`):
+
+```bash
+# once: add CANON_CONTACT=<a URL or email> to .env (Wikimedia requires a contact in the User-Agent)
+pnpm data:build          # Wikidata + TVmaze + Open Library + Wikipedia → data-engineering/data/out/<run>/catalogue.json
+pnpm db:import           # stage + promote the newest bundle (stop pnpm dev first with the embedded database)
+```
+
+The first build takes a few minutes (requests are spaced out to respect each source's limits); reruns read the cached responses. Add `TMDB_API_KEY` and `IGDB_CLIENT_ID` / `IGDB_CLIENT_SECRET` to `.env` for film posters and game covers.
+
 **Windows PowerShell:** if you see "running scripts is disabled on this system", either type `pnpm.cmd` / `npm.cmd` instead of `pnpm` / `npm`, or allow local scripts once with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
 - Web: http://localhost:3000. Sign up for your own account, or sign in as the seeded demo user with **`demo@example.com` / `canon-demo`** (development only; demo is an editor, so `/editor` works). Password reset links are printed in the API log until email sending is set up.
 - API docs: http://localhost:4000/docs
 - Mobile: `pnpm dev:mobile`, then open in Expo Go (set `EXPO_PUBLIC_API_URL` to your computer's LAN IP for a real phone, `http://10.0.2.2:4000` for the Android emulator)
 
-Catalogue data is imported by the Python pipeline in `data-engineering/` (see its README). AniList and MyAnimeList are not used as sources: their terms don't allow it for a tracker like Canon.
+Catalogue data is imported by the Python pipeline in `data-engineering/` (see its README): it writes a checked bundle, and `pnpm db:import` stages it in the `staging` schema and promotes it into the product tables in one transaction. Imports match works by external ID and only fill empty fields, so editors' changes are kept. AniList and MyAnimeList are not used as sources: their terms don't allow it for a tracker like Canon.
 
 ## Database: embedded first, real Postgres when you need it
 
@@ -67,7 +77,8 @@ pnpm --filter @canon/db exec drizzle-kit generate
 - `franchises` + `franchise_works` — groups works into one story world
 - `work_relations` — "**from** is a **kind** of **to**": adaptation, sequel, prequel, spin-off, side story, remake, alternative
 - `work_titles` — alternate and native titles for search (進撃の巨人 = Attack on Titan)
-- `external_ids` — AniList / MAL / IGDB / TMDB ids mapped to our own UUIDv7 ids
+- `external_ids` — Wikidata / TVmaze season / TMDB / IGDB / Open Library ids mapped to our own UUIDv7 ids
+- `catalogue_sources` — where each imported work came from (source, id, licence, fetch time, fields, run); `staging.catalogue_runs` keeps every imported bundle and what promotion changed
 - `user_entries` — one per user + work: status, rating (0–100, shown however the user likes), progress
 - `log_events` — the diary (rewatches, reviews, progress)
 - `viewing_orders` + `viewing_order_steps` — per franchise: a **release** order (generated from release dates by the worker) and a **chronological** order (a draft until an editor publishes it). Each step records which source placed it
@@ -121,11 +132,12 @@ Done (see [docs/phase-1-technical-plan.md](docs/phase-1-technical-plan.md) for t
 - Stats, year in review, compare taste and lists from the design mockup (planned for later phases, built early to match the mockup)
 - **Sign up and sign in (1)**: [Better Auth](https://better-auth.com) inside the API, sessions in Postgres. Email or username + password, sign out, password reset (links are logged until an email provider is added), Google sign-in when `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are set. The website reaches the API through `/api/*` on its own domain (Next.js rewrites), so the session cookie is first-party.
 - API rate limiting (429; sign-in endpoints have a tighter limit), and the dev `x-user-id` header is ignored in production
+- **Catalogue importers (4, part)**: `data-engineering/` builds franchises from Wikidata (types, dates, cross-site IDs, sequel and adaptation links), splits TV and anime into TVmaze seasons with episode counts and posters, adds Open Library covers and Wikipedia synopses, runs the quality gate, and writes a bundle that `pnpm db:import` promotes
 
 Still to do for phase 1:
 
 - **Auth follow-ups**: send reset emails through a real provider (Resend or similar), email verification, and real sign-in for the mobile app (Better Auth's Expo plugin; until then mobile uses the dev `x-user-id` header)
-- **Catalogue importers (4)**: the `data-engineering/` sources (Wikidata, TVmaze, TMDB, IGDB, Open Library, GCD) are still skeletons
+- **Catalogue importers (4), next steps**: TMDB and IGDB run once their keys are set (not yet tried with real keys); GCD comics, chronological drafts from Wikidata series positions, fuzzy matching for works without a Wikidata ID, and a weekly scheduled run
 - Diary edit/delete of single entries, creating lists from the UI (the API exists: `POST /me/lists`), watchlist view
 - Editor tools: merge duplicate works, add missing works, edit franchise editorial content, roll back catalogue edits from the UI
 - **Mobile**: the Expo app still shows the old franchise screen; it needs the new screens
