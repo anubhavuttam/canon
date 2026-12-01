@@ -14,12 +14,13 @@ import { FollowUserButton } from "../../../components/FollowUserButton";
 import { ActivityChart, TimeSplit } from "../../../components/StatsCharts";
 import { ArtTile, Avatar, MediumChip } from "../../../components/ui";
 import { personalApi } from "../../../lib/api";
+import { loadProfile } from "../../../lib/loaders";
 
 type Props = { params: Promise<{ username: string }>; searchParams: Promise<{ range?: string; medium?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
-  const p = await personalApi.profile(username).catch(() => null);
+  const p = await loadProfile(username).catch(() => null);
   return { title: p ? `${p.user.displayName ?? p.user.username} (@${p.user.username})` : "Profile" };
 }
 
@@ -31,7 +32,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
   const medium = (MEDIA_TYPES as readonly string[]).includes(sp.medium ?? "") ? (sp.medium as MediaType) : undefined;
   const year = new Date().getFullYear();
   const [profile, stats, logged] = await Promise.all([
-    personalApi.profile(username),
+    loadProfile(username),
     personalApi.stats(username, { range, year }).catch(() => null),
     personalApi.loggedWorks(username, medium).catch(() => []),
   ]);

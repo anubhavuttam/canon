@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { MEDIA_LABELS, starAverage, type CommentDto, type FeedItem } from "@canon/core";
 import { browserApi } from "../lib/browser-api";
+import { errorMessage } from "../lib/errors";
 import { ArtTile, Avatar, Icon, ICONS, MediaDot, timeAgo } from "./ui";
 
 export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
@@ -14,6 +15,7 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
   const [count, setCount] = useState(item.comments);
   const [draft, setDraft] = useState("");
   const [showSpoiler, setShowSpoiler] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const canReact = item.kind !== "list";
 
@@ -35,17 +37,33 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
   const toggleComments = () => {
     const next = !open;
     setOpen(next);
-    if (next && comments === null) startTransition(async () => setComments(await browserApi.comments(item.id)));
+    if (next && comments === null) {
+      setError(null);
+      startTransition(async () => {
+        try {
+          setComments(await browserApi.comments(item.id));
+        } catch (e) {
+          // Closing and reopening tries again, since comments are still null.
+          setError(errorMessage(e, "Couldn't load comments. Close and reopen to try again."));
+        }
+      });
+    }
   };
 
   const send = () => {
     const body = draft.trim();
-    if (!body) return;
+    if (!body || pending) return;
+    setError(null);
     startTransition(async () => {
-      const c = await browserApi.addComment(item.id, body);
-      setComments((cs) => [...(cs ?? []), c]);
-      setCount((n) => n + 1);
-      setDraft("");
+      try {
+        const c = await browserApi.addComment(item.id, body);
+        setComments((cs) => [...(cs ?? []), c]);
+        setCount((n) => n + 1);
+        setDraft("");
+      } catch (e) {
+        // The draft stays in the box so nothing typed is lost.
+        setError(errorMessage(e, "Couldn't post your comment. Try again."));
+      }
     });
   };
 
@@ -71,7 +89,10 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
               {MEDIA_LABELS[item.medium]}
             </span>
             <span aria-hidden="true">·</span>
-            <time dateTime={item.createdAt}>{timeAgo(item.createdAt, new Date(now))}</time>
+            {/* Older items show a date ("14 Nov"), which can differ by a day between the server's time zone and yours. */}
+            <time dateTime={item.createdAt} suppressHydrationWarning>
+              {timeAgo(item.createdAt, new Date(now))}
+            </time>
           </div>
 
           {item.kind === "log" && item.work && (
@@ -169,7 +190,7 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
 
           {open && (
             <div className={`mt-2 flex flex-col gap-3 rounded-[14px] bg-soft p-4 ${pending ? "opacity-70" : ""}`}>
-              {comments === null && <p className="m-0 text-sm text-muted">Loading comments</p>}
+              {comments === null && !error && <p className="m-0 text-sm text-muted">Loading comments</p>}
               {comments?.map((c) => (
                 <div key={c.id} className="flex gap-2.5">
                   <Avatar user={c.user} size={28} />
@@ -182,6 +203,11 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
                 </div>
               ))}
               {comments?.length === 0 && <p className="m-0 text-sm text-muted">No comments yet.</p>}
+              {error && (
+                <p role="alert" className="m-0 text-sm text-accent">
+                  {error}
+                </p>
+              )}
               <form
                 className="flex gap-2"
                 onSubmit={(e) => {

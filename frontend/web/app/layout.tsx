@@ -1,9 +1,19 @@
 import type { Metadata } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteHeader } from "../components/SiteHeader";
 import { getMe } from "../lib/session";
 import "./globals.css";
+
+// Self-hosted at build time (no request to Google per visit, no render-blocking stylesheet), with a
+// size-matched fallback so text doesn't jump when the font arrives. globals.css uses --font-jakarta.
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+  variable: "--font-jakarta",
+});
 
 export const metadata: Metadata = {
   title: { default: "canon", template: "%s · canon" },
@@ -13,14 +23,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const me = await getMe().catch(() => null);
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" className={jakarta.variable}>
       <body className="min-h-screen font-sans antialiased">
         <SiteHeader me={me} />
         {children}

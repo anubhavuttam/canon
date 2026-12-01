@@ -3,19 +3,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MEDIA_LABELS, describeUnits, starAverage } from "@canon/core";
 import { ArtTile, Avatar } from "../../../components/ui";
-import { personalApi } from "../../../lib/api";
+import { loadList } from "../../../lib/loaders";
 
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const list = await personalApi.getList(id).catch(() => null);
+  const list = await loadList(id).catch(() => null);
   return { title: list?.title ?? "List", description: list?.description ?? undefined };
 }
 
 export default async function ListPage({ params }: Props) {
   const { id } = await params;
-  const list = await personalApi.getList(id);
+  const list = await loadList(id);
   if (!list) notFound();
   return (
     <main className="mx-auto max-w-[1120px] px-6 pb-16 pt-10">

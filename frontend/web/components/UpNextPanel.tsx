@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { describeProgress, describeUnits, type UpNextCard } from "@canon/core";
 import { browserApi } from "../lib/browser-api";
+import { errorMessage } from "../lib/errors";
 import { ArtTile } from "./ui";
 
 const BUMP: Record<string, string> = { episode: "+1 ep", chapter: "+1 ch", issue: "+1 issue", hour: "+1 h", volume: "+1 vol", page: "+10 pp" };
@@ -14,17 +15,22 @@ export function UpNextPanel({ cards }: { cards: UpNextCard[] }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
+  // Which franchise's "+1" failed, and why. Without the catch, React would hand the error to the
+  // error boundary and replace the whole page.
+  const [failed, setFailed] = useState<{ id: string; text: string } | null>(null);
 
-  const bump = (card: UpNextCard) => {
-    const next = card.next!;
+  const bump = (card: UpNextCard, next: NonNullable<UpNextCard["next"]>) => {
     const w = next.work;
     const step = w.progressUnit === "page" ? 10 : 1;
     const progress = (next.entry?.progress ?? 0) + step;
     setBusy(card.franchise.id);
+    setFailed(null);
     startTransition(async () => {
       try {
         await browserApi.upsertEntry(w.id, w.progressUnit === "none" ? { status: "completed" } : { status: "in_progress", progress });
         router.refresh();
+      } catch (e) {
+        setFailed({ id: card.franchise.id, text: errorMessage(e, "Couldn't log that. Try again.") });
       } finally {
         setBusy(null);
       }
@@ -68,13 +74,18 @@ export function UpNextPanel({ cards }: { cards: UpNextCard[] }) {
               <div className="mt-1.5 h-1 overflow-hidden rounded-sm bg-line">
                 <div className="h-full rounded-sm bg-accent" style={{ width: `${pct}%` }} />
               </div>
+              {failed?.id === c.franchise.id && (
+                <p role="alert" className="mb-0 mt-1.5 text-[13px] text-accent">
+                  {failed.text}
+                </p>
+              )}
             </div>
             {n && (
               <button
                 type="button"
                 disabled={pending}
                 aria-label={n.work.progressUnit === "none" ? `Mark ${n.work.title} done` : `Log one more for ${n.work.title}`}
-                onClick={() => bump(c)}
+                onClick={() => bump(c, n)}
                 className="h-10 min-w-[52px] rounded-full border border-ink bg-white px-3 text-[13px] font-bold hover:bg-soft"
               >
                 {n.work.progressUnit === "none" ? "Done" : (BUMP[n.work.progressUnit] ?? "+1")}

@@ -25,6 +25,7 @@ import { SpoilerText } from "../../../components/SpoilerText";
 import { ArtTile, Avatar, Icon, ICONS } from "../../../components/ui";
 import { api, personalApi } from "../../../lib/api";
 import { relationText, shortTitle, withParams } from "../../../lib/franchise";
+import { getMe } from "../../../lib/session";
 
 type Search = { order?: string; medium?: string; log?: string; reviews?: string };
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Search> };
@@ -82,7 +83,7 @@ export default async function FranchisePage({ params, searchParams }: Props) {
   const requested = asOrderKind(sp.order);
   const [franchise, me] = await Promise.all([
     personalApi.getFranchise(slug, { order: requested, reviews: sp.reviews === "all" ? "all" : undefined }),
-    personalApi.me().catch(() => null),
+    getMe().catch(() => null),
   ]);
   if (!franchise) notFound();
 
@@ -275,15 +276,15 @@ export default async function FranchisePage({ params, searchParams }: Props) {
               Source: {order.sourceUrl ? <a href={order.sourceUrl}>{order.source}</a> : order.source}
             </p>
           )}
-          <div role="tablist" aria-label="Filter by medium" className="mb-6 flex gap-6 overflow-x-auto border-b border-line">
+          {/* Links that filter the page, so a nav with aria-current, not ARIA tabs (which promise arrow keys and tab panels). */}
+          <nav aria-label="Filter by medium" className="mb-6 flex gap-6 overflow-x-auto border-b border-line">
             {[undefined, ...f.media].map((m) => {
               const sel = m === filter;
               const n = m ? f.works.filter((w) => w.type === m).length : f.works.length;
               return (
                 <Link
                   key={m ?? "all"}
-                  role="tab"
-                  aria-selected={sel}
+                  aria-current={sel ? "page" : undefined}
                   href={withParams(here, current, { medium: m }) + "#works"}
                   scroll={false}
                   className={`min-h-11 whitespace-nowrap border-b-2 px-0.5 py-3 text-[15px] no-underline ${sel ? "border-ink font-bold text-ink" : "border-transparent font-medium text-muted"}`}
@@ -292,7 +293,7 @@ export default async function FranchisePage({ params, searchParams }: Props) {
                 </Link>
               );
             })}
-          </div>
+          </nav>
 
           <ol className="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-x-5 gap-y-7">
             {shownSteps.map((s) => {
@@ -512,6 +513,7 @@ export default async function FranchisePage({ params, searchParams }: Props) {
           ratingScale={me?.ratingScale ?? "stars5"}
           closeHref={withParams(here, current, {})}
           hideSynopsis={f.spoilerSafe && nextIndex != null && logStepIndex > nextIndex && steps[logStepIndex]?.state !== "done"}
+          signInHref={me ? null : `/sign-in?next=${encodeURIComponent(logHref(logWork))}`}
         />
       )}
     </>

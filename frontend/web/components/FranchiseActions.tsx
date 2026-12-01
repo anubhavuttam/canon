@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ORDER_LABELS, type OrderKind } from "@canon/core";
 import { browserApi } from "../lib/browser-api";
+import { errorMessage } from "../lib/errors";
 import { Icon, ICONS } from "./ui";
 
 const linkButton = "flex items-center gap-2 rounded-lg bg-transparent px-3 py-2.5 text-sm font-semibold underline hover:bg-soft";
@@ -71,6 +72,7 @@ export function FollowFranchiseButton({ slug, following, shownOrder }: { slug: s
 export function UpNextOrderNote({ slug, upNextOrder, shownOrder }: { slug: string; upNextOrder: OrderKind | null; shownOrder: OrderKind | null }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
   if (!upNextOrder) return null;
   return (
     <p className={`m-0 text-center text-[13px] text-muted ${pending ? "opacity-60" : ""}`}>
@@ -80,17 +82,28 @@ export function UpNextOrderNote({ slug, upNextOrder, shownOrder }: { slug: strin
           {" "}
           <button
             type="button"
+            disabled={pending}
             className="font-semibold text-ink underline"
-            onClick={() =>
+            onClick={() => {
+              setError(null);
               startTransition(async () => {
-                await browserApi.followFranchise(slug, { preferredOrder: shownOrder });
-                router.refresh();
-              })
-            }
+                try {
+                  await browserApi.followFranchise(slug, { preferredOrder: shownOrder });
+                  router.refresh();
+                } catch (e) {
+                  setError(errorMessage(e, "Couldn't change the order. Try again."));
+                }
+              });
+            }}
           >
             Use the {ORDER_LABELS[shownOrder].toLowerCase()} instead
           </button>
         </>
+      )}
+      {error && (
+        <span role="alert" className="mt-1 block text-accent">
+          {error}
+        </span>
       )}
     </p>
   );

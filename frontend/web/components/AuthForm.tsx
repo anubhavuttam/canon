@@ -79,37 +79,47 @@ export function AuthForm({ mode, google = false }: { mode: Mode; google?: boolea
     router.refresh();
   };
 
+  const run = async () => {
+    const fail = (message?: string) => setError(message || "Something went wrong. Try again.");
+    if (mode === "sign-up") {
+      const { error } = await authClient.signUp.email({
+        name: form.name.trim(),
+        username: form.username.trim(),
+        email: form.email.trim(),
+        password: form.password,
+      });
+      return error ? fail(error.message) : finish();
+    }
+    if (mode === "sign-in") {
+      const login = form.login.trim();
+      const { error } = login.includes("@")
+        ? await authClient.signIn.email({ email: login, password: form.password })
+        : await authClient.signIn.username({ username: login, password: form.password });
+      return error ? fail(error.status === 401 ? "That email or username and password don't match." : error.message) : finish();
+    }
+    if (mode === "forgot") {
+      const { error } = await authClient.requestPasswordReset({
+        email: form.email.trim(),
+        // Better Auth adds ?token= to this URL and keeps ?next=, so the person ends up back where they started.
+        redirectTo: `${window.location.origin}${withNext("/reset-password")}`,
+      });
+      return error ? fail(error.message) : setDone(true);
+    }
+    if (!token) return fail("This reset link is missing its token. Ask for a new one.");
+    const { error } = await authClient.resetPassword({ token, newPassword: form.password });
+    return error ? fail(error.message) : setDone(true);
+  };
+
   const submit = () => {
+    if (pending) return;
     setError(null);
     startTransition(async () => {
-      const fail = (message?: string) => setError(message || "Something went wrong. Try again.");
-      if (mode === "sign-up") {
-        const { error } = await authClient.signUp.email({
-          name: form.name.trim(),
-          username: form.username.trim(),
-          email: form.email.trim(),
-          password: form.password,
-        });
-        return error ? fail(error.message) : finish();
+      try {
+        await run();
+      } catch {
+        // Better Auth reports server errors in `error`; a throw means the request never got through.
+        setError("Can't reach canon right now. Check your connection and try again.");
       }
-      if (mode === "sign-in") {
-        const login = form.login.trim();
-        const { error } = login.includes("@")
-          ? await authClient.signIn.email({ email: login, password: form.password })
-          : await authClient.signIn.username({ username: login, password: form.password });
-        return error ? fail(error.status === 401 ? "That email or username and password don't match." : error.message) : finish();
-      }
-      if (mode === "forgot") {
-        const { error } = await authClient.requestPasswordReset({
-          email: form.email.trim(),
-          // Better Auth adds ?token= to this URL and keeps ?next=, so the person ends up back where they started.
-          redirectTo: `${window.location.origin}${withNext("/reset-password")}`,
-        });
-        return error ? fail(error.message) : setDone(true);
-      }
-      if (!token) return fail("This reset link is missing its token. Ask for a new one.");
-      const { error } = await authClient.resetPassword({ token, newPassword: form.password });
-      return error ? fail(error.message) : setDone(true);
     });
   };
 

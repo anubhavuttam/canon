@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { DATE_PRECISIONS, MEDIA_LABELS, type DatePrecision, type FlaggedWorkDto } from "@canon/core";
 import { browserApi } from "../lib/browser-api";
+import { errorMessage } from "../lib/errors";
 
 /** Fix a missing or partial release date. The release order rebuilds automatically. */
 export function FlaggedWorkRow({ item }: { item: FlaggedWorkDto }) {
@@ -20,7 +21,7 @@ export function FlaggedWorkRow({ item }: { item: FlaggedWorkDto }) {
         await browserApi.editor.updateWorkDate(item.work.id, { releaseDate: date, releaseDatePrecision: precision });
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Couldn't save");
+        setError(errorMessage(e, "Couldn't save the date. Try again."));
       }
     });
   };

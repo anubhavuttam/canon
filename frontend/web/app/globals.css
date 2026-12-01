@@ -8,7 +8,7 @@
   --color-line-strong: #dddddd;
   --color-edge: #b0b0b0;
   --color-soft: #f7f7f7;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta, "Plus Jakarta Sans"), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {

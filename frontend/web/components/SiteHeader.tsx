@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MEDIA_PLURALS, MEDIA_TYPES, type MeDto, type MediaType } from "@canon/core";
+import { AccountMenu } from "./AccountMenu";
 import { SignOutButton } from "./SignOutButton";
 import { Avatar, Icon, ICONS, Logo } from "./ui";
 
@@ -53,7 +54,7 @@ export function SiteHeader({ me, q, medium }: { me: MeDto | null; q?: string; me
             </Link>
           )}
           {me ? (
-            <details className="relative">
+            <AccountMenu>
               <summary
                 aria-label="Account menu"
                 className="flex h-11 cursor-pointer list-none items-center gap-2.5 rounded-full border border-line-strong bg-white py-1.5 pl-3.5 pr-1.5 hover:shadow-md [&::-webkit-details-marker]:hidden"
@@ -78,7 +79,7 @@ export function SiteHeader({ me, q, medium }: { me: MeDto | null; q?: string; me
                 )}
                 <SignOutButton />
               </nav>
-            </details>
+            </AccountMenu>
           ) : (
             <>
               <Link href="/sign-in" className="rounded-full px-3.5 py-3 text-sm font-semibold no-underline hover:bg-soft">

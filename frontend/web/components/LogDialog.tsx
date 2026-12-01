@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type KeyboardEvent, type MouseEvent } from "react";
 import {
   MEDIA_LABELS,
   describeUnits,
@@ -17,6 +17,7 @@ import {
   type WorkSummary,
 } from "@canon/core";
 import { browserApi } from "../lib/browser-api";
+import { errorMessage } from "../lib/errors";
 import { ArtTile, Icon, ICONS } from "./ui";
 
 export interface LogDialogProps {
@@ -32,6 +33,8 @@ export interface LogDialogProps {
   closeHref: string;
   /** Spoiler-safe: the synopsis is after the user's current step. */
   hideSynopsis?: boolean;
+  /** Set for signed-out visitors: they can read the work, and Save asks them to sign in (and come back here). */
+  signInHref?: string | null;
 }
 
 const PLATFORMS = ["PS5", "PS4", "PS3", "PC", "Xbox Series X|S", "Xbox One", "Switch", "Switch 2", "Mobile"];
@@ -39,6 +42,14 @@ const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
+const noSubscribe = () => () => {};
+/**
+ * Today in the visitor's own time zone. The server can't know it (its "today" can be a day off
+ * around midnight), so it renders nothing and the browser fills it in while hydrating.
+ */
+const useLocalToday = () => useSyncExternalStore(noSubscribe, today, () => null);
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary';
 
 function Star({ fill }: { fill: "full" | "half" | "none" }) {
   const id = `half${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -64,10 +75,12 @@ function Star({ fill }: { fill: "full" | "half" | "none" }) {
 }
 
 /** The log dialog: status, exact progress, rating, date, rewatch, review, share. */
-export function LogDialog({ work, franchise, relation, entry, ratingScale, closeHref, hideSynopsis }: LogDialogProps) {
+export function LogDialog({ work, franchise, relation, entry, ratingScale, closeHref, hideSynopsis, signInHref }: LogDialogProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const closeRef = useRef<HTMLAnchorElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
+  const localToday = useLocalToday();
 
   const choices = statusChoices(work.type);
   const initialChoice = entry
@@ -80,7 +93,9 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
   const [choice, setChoice] = useState(initialChoice);
   const [progress, setProgress] = useState(entry?.progress ?? 0);
   const [stars, setStars] = useState<number>(entry?.rating != null ? Math.round(entry.rating / 10) / 2 : 0);
-  const [loggedOn, setLoggedOn] = useState(today);
+  // null until the person picks a date: then it's today, wherever they are.
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const loggedOn = pickedDate ?? localToday ?? "";
   const [repeat, setRepeat] = useState(false);
   const [platform, setPlatform] = useState(entry?.platform ?? "PS5");
   const [review, setReview] = useState("");
@@ -88,6 +103,7 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
   const [shared, setShared] = useState(true);
   const [saved, setSaved] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [askSignIn, setAskSignIn] = useState(false);
 
   useEffect(() => closeRef.current?.focus(), []);
 
@@ -110,6 +126,9 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
   const verb = selected.label;
 
   function save() {
+    if (pending) return;
+    // Signed out: the API would only answer "Sign in required", so say it here, with the way in.
+    if (signInHref) return setAskSignIn(true);
     setError(null);
     startTransition(async () => {
       try {
@@ -120,7 +139,7 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
           rating: score,
           ...(review.trim() && { review: review.trim(), containsSpoilers: spoilers }),
           isRewatch: repeat,
-          loggedOn,
+          loggedOn: loggedOn || today(),
           ...(work.type === "game" && { platform }),
           fullCompletion: Boolean(selected.fullCompletion),
           shared,
@@ -130,12 +149,14 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
         setReview("");
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Couldn't save");
+        setError(errorMessage(e, "Couldn't save your log. Try again."));
       }
     });
   }
 
   function remove() {
+    if (pending) return;
+    if (!window.confirm(`Remove ${work.title} from your log? Your status, progress and rating for it will be deleted. This can't be undone.`)) return;
     setError(null);
     startTransition(async () => {
       try {
@@ -143,29 +164,51 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
         router.push(closeHref, { scroll: false });
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Couldn't remove");
+        setError(errorMessage(e, "Couldn't remove it from your log. Try again."));
       }
     });
   }
+
+  /** A typed review isn't saved until "Save log", so ask before throwing it away. */
+  const mayLeave = () => !review.trim() || window.confirm("Discard your review? It hasn't been saved yet.");
+  const guardLeave = (e: MouseEvent) => {
+    if (!mayLeave()) e.preventDefault();
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Escape") {
+      if (mayLeave()) router.push(closeHref, { scroll: false });
+      return;
+    }
+    // Keep Tab inside the dialog (it's modal), wrapping from the last control to the first and back.
+    if (e.key !== "Tab" || !dialogRef.current) return;
+    const items = [...dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)];
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (!first || !last) return;
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
 
   const pill = (on: boolean) =>
     `h-11 rounded-full border px-[18px] text-sm font-semibold ${on ? "border-ink bg-ink text-white" : "border-line-strong bg-white text-ink hover:border-ink"}`;
 
   return (
-    <div
-      className="fixed inset-0 z-50 overflow-y-auto bg-[rgba(34,34,34,.55)] px-4 py-12"
-      onKeyDown={(e) => {
-        if (e.key === "Escape") router.push(closeHref, { scroll: false });
-      }}
-    >
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[rgba(34,34,34,.55)] px-4 py-12" onKeyDown={onKeyDown}>
       <section
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="log-title"
         className={`mx-auto max-w-[920px] overflow-hidden rounded-2xl bg-white shadow-[0_12px_40px_rgba(0,0,0,.25)] ${pending ? "opacity-80" : ""}`}
       >
         <header className="flex items-center justify-between gap-3 border-b border-line py-3.5 pl-6 pr-4">
-          <Link ref={closeRef} href={closeHref} scroll={false} aria-label="Close" className="grid h-11 w-11 place-items-center rounded-full hover:bg-soft">
+          <Link ref={closeRef} href={closeHref} scroll={false} onClick={guardLeave} aria-label="Close" className="grid h-11 w-11 place-items-center rounded-full hover:bg-soft">
             <Icon d={ICONS.close} size={16} strokeWidth={2.5} />
           </Link>
           <h1 id="log-title" className="m-0 text-base font-bold">
@@ -328,8 +371,8 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
                   <input
                     type="date"
                     value={loggedOn}
-                    max={today()}
-                    onChange={(e) => setLoggedOn(e.target.value || today())}
+                    max={localToday ?? undefined}
+                    onChange={(e) => setPickedDate(e.target.value || null)}
                     className="border-0 bg-transparent p-0 text-[15px] outline-none"
                   />
                 </span>
@@ -376,7 +419,7 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
                 Remove from log
               </button>
             )}
-            <Link href={closeHref} scroll={false} className="flex h-12 items-center px-[18px] text-[15px] font-semibold underline">
+            <Link href={closeHref} scroll={false} onClick={guardLeave} className="flex h-12 items-center px-[18px] text-[15px] font-semibold underline">
               {saved ? "Done" : "Cancel"}
             </Link>
             <button type="button" onClick={save} disabled={pending} className="h-12 rounded-[10px] bg-accent px-[26px] text-base font-semibold text-white disabled:opacity-60">
@@ -384,10 +427,19 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
             </button>
           </div>
         </footer>
-        {(saved || error) && (
+        {(saved || error || askSignIn) && (
           <div role="status" className="mx-7 mb-[22px] flex items-center gap-3 rounded-xl bg-soft px-4 py-3.5 text-sm">
             {saved && !error && <Icon d={ICONS.check} size={20} strokeWidth={2.5} className="text-[#1f7a4d]" />}
-            <span className={error ? "text-accent" : ""}>{error ?? saved}</span>
+            {askSignIn && signInHref ? (
+              <span>
+                Sign in to save this to your log.{" "}
+                <Link href={signInHref} onClick={guardLeave} className="font-semibold">
+                  Sign in
+                </Link>
+              </span>
+            ) : (
+              <span className={error ? "text-accent" : ""}>{error ?? saved}</span>
+            )}
           </div>
         )}
       </section>
