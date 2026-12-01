@@ -11,7 +11,8 @@
   "scripts": {
     "setup": "tsx src/scripts/setup.ts",
     "seed": "tsx src/scripts/seed.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "reset": "tsx src/scripts/reset.ts"
   },
   "dependencies": {
     "@canon/core": "workspace:*",

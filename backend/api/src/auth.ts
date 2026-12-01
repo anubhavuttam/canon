@@ -1,38 +1,40 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { eq } from "drizzle-orm";
+import type { UserRole } from "@canon/core";
 import { users, type Db } from "@canon/db";
 
 declare module "fastify" {
   interface FastifyRequest {
     userId: string | null;
+    userRole: UserRole | null;
   }
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * DEV-ONLY auth placeholder.
- * - `x-user-id: <uuid>` header picks the user.
- * - Without it, outside production, requests act as the seeded "demo" user.
- * Replace with Better Auth (sessions stored in your own Postgres) before launch.
+ * DEV-ONLY auth placeholder, until Better Auth (sessions in Postgres) replaces it.
+ * - Outside production, `x-user-id: <uuid>` picks the user; without it, requests act as
+ *   the seeded "demo" user.
+ * - In production the header is ignored, so nobody is signed in until real auth lands.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- accept an instance with any type provider
 export function registerAuth(app: FastifyInstance<any, any, any, any, any>, db: Db) {
-  let demoUserId: string | null | undefined;
+  const isProduction = () => process.env.NODE_ENV === "production";
 
   app.decorateRequest("userId", null);
+  app.decorateRequest("userRole", null);
   app.addHook("onRequest", async (req) => {
+    if (isProduction()) return;
     const header = req.headers["x-user-id"];
-    if (typeof header === "string" && UUID.test(header)) {
-      req.userId = header;
-      return;
-    }
-    if (process.env.NODE_ENV === "production") return;
-    if (demoUserId === undefined) {
-      const [demo] = await db.select({ id: users.id }).from(users).where(eq(users.username, "demo")).limit(1);
-      demoUserId = demo?.id ?? null;
-    }
-    req.userId = demoUserId ?? null;
+    const [user] =
+      typeof header === "string" && UUID.test(header)
+        ? await db.select({ id: users.id, role: users.role }).from(users).where(eq(users.id, header)).limit(1)
+        : typeof header === "string"
+          ? [] // a malformed id never falls back to the demo user
+          : await db.select({ id: users.id, role: users.role }).from(users).where(eq(users.username, "demo")).limit(1);
+    req.userId = user?.id ?? null;
+    req.userRole = user?.role ?? null;
   });
 }
 
@@ -43,4 +45,15 @@ export function requireUser(req: FastifyRequest, reply: FastifyReply): string | 
     return null;
   }
   return req.userId;
+}
+
+/** Editor tools: editors and admins only. Sends 401/403 and returns null otherwise. */
+export function requireEditor(req: FastifyRequest, reply: FastifyReply): string | null {
+  const userId = requireUser(req, reply);
+  if (!userId) return null;
+  if (req.userRole !== "editor" && req.userRole !== "admin") {
+    void reply.code(403).send({ error: "Editors only" });
+    return null;
+  }
+  return userId;
 }

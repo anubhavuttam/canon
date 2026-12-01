@@ -24,7 +24,7 @@ tests/           pytest
 
 ## Setup
 
-Requires [uv](https://docs.astral.sh/uv/); it installs Python 3.12 for this project.
+Requires [uv](https://docs.astral.sh/uv/) (`pip install uv` works); it installs Python 3.12 for this project, pinned in `.python-version`.
 
 ```bash
 cd data-engineering

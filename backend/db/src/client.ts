@@ -27,9 +27,9 @@ export function loadRootEnv(): void {
  * DATABASE_URL unset → embedded Postgres (PGlite) in <repo>/.data/pglite. No install needed,
  *                      but only ONE process can open it at a time.
  */
-export async function openDatabase(): Promise<Database> {
+export async function openDatabase(options: { inMemory?: boolean } = {}): Promise<Database> {
   loadRootEnv();
-  const url = process.env.DATABASE_URL;
+  const url = options.inMemory ? undefined : process.env.DATABASE_URL;
 
   if (url) {
     const { default: pg } = await import("pg");
@@ -47,12 +47,18 @@ export async function openDatabase(): Promise<Database> {
     };
   }
 
-  const dir = process.env.PGLITE_DIR ?? `${repoRoot}.data/pglite`;
-  mkdirSync(dir, { recursive: true });
   const { PGlite } = await import("@electric-sql/pglite");
   const { pg_trgm } = await import("@electric-sql/pglite/contrib/pg_trgm");
   const { drizzle } = await import("drizzle-orm/pglite");
-  const client = new PGlite(dir, { extensions: { pg_trgm } });
+  let client: InstanceType<typeof PGlite>;
+  if (options.inMemory) {
+    // Throwaway database for tests.
+    client = new PGlite({ extensions: { pg_trgm } });
+  } else {
+    const dir = process.env.PGLITE_DIR ?? `${repoRoot}.data/pglite`;
+    mkdirSync(dir, { recursive: true });
+    client = new PGlite(dir, { extensions: { pg_trgm } });
+  }
   await client.waitReady;
   const db = drizzle(client, { schema });
   return {

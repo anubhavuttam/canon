@@ -1,9 +1,9 @@
-import { desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { searchQuery, type WorkDetail, type WorkSummary } from "@canon/core";
-import { franchises, franchiseWorks, workRelations, works, workTitles, type Db } from "@canon/db";
-import { toWorkSummary } from "../mappers";
+import { franchises, franchiseWorks, userEntries, workRelations, works, workTitles, type Db } from "@canon/db";
+import { toEntryDto, toWorkSummary } from "../mappers";
 
 export const workRoutes =
   (db: Db): FastifyPluginAsyncZod =>
@@ -33,7 +33,7 @@ export const workRoutes =
           return;
         }
 
-        const [titles, outgoing, incoming, inFranchises] = await Promise.all([
+        const [titles, outgoing, incoming, inFranchises, myEntry] = await Promise.all([
           db.select().from(workTitles).where(eq(workTitles.workId, work.id)),
           db
             .select({ rel: workRelations, other: works })
@@ -50,11 +50,20 @@ export const workRoutes =
             .from(franchiseWorks)
             .innerJoin(franchises, eq(franchises.id, franchiseWorks.franchiseId))
             .where(eq(franchiseWorks.workId, work.id)),
+          req.userId
+            ? db
+                .select()
+                .from(userEntries)
+                .where(and(eq(userEntries.userId, req.userId), eq(userEntries.workId, work.id)))
+                .limit(1)
+                .then((r) => r[0] ?? null)
+            : null,
         ]);
 
         return {
           ...toWorkSummary(work),
           synopsis: work.synopsis,
+          myEntry: myEntry ? toEntryDto(myEntry) : null,
           altTitles: titles.filter((t) => !t.isPrimary).map((t) => ({ title: t.title, language: t.language })),
           relations: [...outgoing, ...incoming].map(({ rel, other }) => ({ ...rel, otherWork: toWorkSummary(other) })),
           franchises: inFranchises,

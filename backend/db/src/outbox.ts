@@ -1,12 +1,19 @@
 import { asc, eq, isNull, sql } from "drizzle-orm";
 import type { Db, Tx } from "./client";
+import { rebuildReleaseOrder } from "./orders";
 import { outboxEvents, works } from "./schema";
 
 // Event types written by the API. Add new ones here (feed fan-out, notifications, search indexing…).
-export type OutboxEvent = {
-  type: "entry.rating_changed";
-  payload: { workId: string; oldRating: number | null; newRating: number | null };
-};
+export type OutboxEvent =
+  | {
+      type: "entry.rating_changed";
+      payload: { workId: string; oldRating: number | null; newRating: number | null };
+    }
+  | {
+      /** A franchise gained or lost works, or a work's release date / same-day position changed. */
+      type: "franchise.works_changed";
+      payload: { franchiseId: string };
+    };
 
 export async function enqueue(tx: Tx, event: OutboxEvent): Promise<void> {
   await tx.insert(outboxEvents).values({ type: event.type, payload: event.payload });
@@ -43,8 +50,11 @@ export async function processOutbox(db: Db, batch = 100): Promise<number> {
             .where(eq(works.id, workId));
           break;
         }
+        case "franchise.works_changed":
+          await rebuildReleaseOrder(tx, event.payload.franchiseId);
+          break;
         default:
-          console.warn(`outbox: unknown event type "${row.type}", marking processed`);
+          console.warn(`outbox: unknown event type "${(row as { type: string }).type}", marking processed`);
       }
       await tx.update(outboxEvents).set({ processedAt: new Date() }).where(eq(outboxEvents.id, row.id));
     }

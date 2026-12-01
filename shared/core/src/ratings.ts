@@ -28,3 +28,21 @@ export function formatRating(score: number | null, scale: RatingScale = "stars5"
   if (scale === "ten") return `${v.toFixed(1)}/10`;
   return `${v}/100`;
 }
+
+export const RATING_SCALES: RatingScale[] = ["stars5", "ten", "hundred"];
+export const RATING_SCALE_LABELS: Record<RatingScale, string> = {
+  stars5: "5 stars",
+  ten: "10 points",
+  hundred: "100 points",
+};
+
+/** "4 / 5", "8 / 10", "80 / 100": a 0–100 score on the user's scale. */
+export function scoreOnScale(score: number, scale: RatingScale): string {
+  const max = scale === "stars5" ? 5 : scale === "ten" ? 10 : 100;
+  return `${fromScore(score, scale)} / ${max}`;
+}
+
+/** "★ 4.5" for a 0–100 average shown as stars. */
+export function starAverage(score: number | null): string {
+  return score == null ? "–" : `★ ${(Math.round((score / 20) * 10) / 10).toFixed(1)}`;
+}

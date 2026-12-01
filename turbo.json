@@ -1,16 +1,31 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalEnv": ["DATABASE_URL", "PGLITE_DIR", "API_URL", "NEXT_PUBLIC_API_URL", "EXPO_PUBLIC_API_URL"],
+  "globalEnv": [
+    "DATABASE_URL",
+    "PGLITE_DIR",
+    "API_URL",
+    "NEXT_PUBLIC_API_URL",
+    "EXPO_PUBLIC_API_URL"
+  ],
   "tasks": {
     "dev": {
       "cache": false,
       "persistent": true
     },
     "build": {
-      "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "dist/**"
+      ]
     },
     "typecheck": {
+      "outputs": []
+    },
+    "test": {
       "outputs": []
     }
   }
