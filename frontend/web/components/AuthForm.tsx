@@ -102,7 +102,8 @@ export function AuthForm({ mode, google = false }: { mode: Mode; google?: boolea
       if (mode === "forgot") {
         const { error } = await authClient.requestPasswordReset({
           email: form.email.trim(),
-          redirectTo: `${window.location.origin}/reset-password`,
+          // Better Auth adds ?token= to this URL and keeps ?next=, so the person ends up back where they started.
+          redirectTo: `${window.location.origin}${withNext("/reset-password")}`,
         });
         return error ? fail(error.message) : setDone(true);
       }
@@ -118,7 +119,7 @@ export function AuthForm({ mode, google = false }: { mode: Mode; google?: boolea
         <p className="rounded-2xl border border-line bg-soft p-5 text-[15px]">
           If an account uses <strong>{form.email.trim()}</strong>, a reset link is on its way. It works for one hour.
         </p>
-        <Link href="/sign-in" className="mt-6 text-sm font-semibold">Back to sign in</Link>
+        <Link href={withNext("/sign-in")} className="mt-6 text-sm font-semibold">Back to sign in</Link>
       </Card>
     );
   }
@@ -126,7 +127,7 @@ export function AuthForm({ mode, google = false }: { mode: Mode; google?: boolea
     return (
       <Card mode={mode}>
         <p className="rounded-2xl border border-line bg-soft p-5 text-[15px]">Your password is changed. Sign in with the new one.</p>
-        <Link href="/sign-in" className={`${primary} mt-6 grid place-items-center no-underline hover:text-white`}>Sign in</Link>
+        <Link href={withNext("/sign-in")} className={`${primary} mt-6 grid place-items-center no-underline hover:text-white`}>Sign in</Link>
       </Card>
     );
   }
@@ -181,7 +182,7 @@ export function AuthForm({ mode, google = false }: { mode: Mode; google?: boolea
             <span className="flex items-baseline justify-between">
               {mode === "reset" ? "New password" : "Password"}
               {mode === "sign-in" && (
-                <Link href="/forgot-password" className="text-xs font-semibold">Forgot password?</Link>
+                <Link href={withNext("/forgot-password")} className="text-xs font-semibold">Forgot password?</Link>
               )}
             </span>
             <input
@@ -214,7 +215,7 @@ export function AuthForm({ mode, google = false }: { mode: Mode; google?: boolea
         {mode === "sign-up" && (
           <>Already have an account? <Link href={withNext("/sign-in")} className="font-semibold">Sign in</Link></>
         )}
-        {(mode === "forgot" || mode === "reset") && <Link href="/sign-in" className="font-semibold">Back to sign in</Link>}
+        {(mode === "forgot" || mode === "reset") && <Link href={withNext("/sign-in")} className="font-semibold">Back to sign in</Link>}
       </p>
     </Card>
   );

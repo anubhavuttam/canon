@@ -333,6 +333,48 @@ describe("security", () => {
     expect(codes).toEqual([200, 200, 429]);
     await limited.close();
   });
+
+  it("rate-limits each visitor behind the web proxy, and ignores X-Forwarded-For from anyone else", async () => {
+    const limited = await buildApp(database.db, { logger: false, rateLimitMax: 1 });
+    const hit = (remoteAddress: string, xff?: string) =>
+      limited.inject({ method: "GET", url: "/health", remoteAddress, headers: xff ? { "x-forwarded-for": xff } : {} });
+    // Through the proxy on this computer: two visitors get a limit each.
+    expect((await hit("127.0.0.1", "203.0.113.1")).statusCode).toBe(200);
+    expect((await hit("127.0.0.1", "203.0.113.2")).statusCode).toBe(200);
+    expect((await hit("127.0.0.1", "203.0.113.1")).statusCode).toBe(429);
+    // Straight from the internet: the header is ignored, so it can't dodge the limit.
+    expect((await hit("198.51.100.7", "203.0.113.3")).statusCode).toBe(200);
+    expect((await hit("198.51.100.7", "203.0.113.4")).statusCode).toBe(429);
+    await limited.close();
+  });
+
+  it("only allows the website's origin for CORS", async () => {
+    const prev = process.env.NODE_ENV;
+    process.env.NODE_ENV = "production";
+    const prod = await buildApp(database.db, {
+      logger: false,
+      auth: { baseURL: "https://canon.example", secret: "test-secret-test-secret-test-secret-0123" },
+    });
+    try {
+      const from = async (origin: string) =>
+        (await prod.inject({ method: "GET", url: "/health", headers: { origin } })).headers["access-control-allow-origin"];
+      expect(await from("https://canon.example")).toBe("https://canon.example");
+      expect(await from("https://evil.example")).toBeUndefined();
+      expect(await from("http://localhost:8081")).toBeUndefined();
+    } finally {
+      process.env.NODE_ENV = prev;
+      await prod.close();
+    }
+  });
+
+  it("ignores the dev x-user-id header when the site isn't on localhost, even without NODE_ENV=production", async () => {
+    const deployed = await buildApp(database.db, {
+      logger: false,
+      auth: { baseURL: "https://staging.canon.example", secret: "test-secret-test-secret-test-secret-0123" },
+    });
+    expect((await deployed.inject({ method: "GET", url: "/me", headers: as(ids.alice) })).statusCode).toBe(401);
+    await deployed.close();
+  });
 });
 
 beforeEach(() => {

@@ -3,6 +3,7 @@ import type { MeDto } from "@canon/core";
 import { applySchema, authSessions, openDatabase, users, type Database } from "@canon/db";
 import { eq } from "drizzle-orm";
 import { buildApp, type App } from "./app";
+import { authConfigFromEnv } from "./better-auth";
 
 // Sign-up, sign-in, sign-out and password reset through Better Auth, against in-memory Postgres.
 
@@ -123,6 +124,29 @@ describe("sign-up and sign-in", () => {
       expect((await me(cookie)).json<MeDto>().username).toBe("prod_user");
     } finally {
       process.env.NODE_ENV = prev;
+    }
+  });
+
+  it("requires a real secret unless the site runs on localhost in development", () => {
+    const saved = { url: process.env.BETTER_AUTH_URL, secret: process.env.BETTER_AUTH_SECRET, env: process.env.NODE_ENV };
+    const restore = (key: string, value: string | undefined) => (value === undefined ? delete process.env[key] : (process.env[key] = value));
+    try {
+      delete process.env.BETTER_AUTH_SECRET;
+      process.env.NODE_ENV = "development";
+      process.env.BETTER_AUTH_URL = "http://localhost:3000";
+      expect(() => authConfigFromEnv()).not.toThrow();
+      // A deploy that forgot NODE_ENV=production still fails closed.
+      process.env.BETTER_AUTH_URL = "https://staging.canon.example";
+      expect(() => authConfigFromEnv()).toThrow(/BETTER_AUTH_SECRET/);
+      process.env.NODE_ENV = "production";
+      process.env.BETTER_AUTH_URL = "http://localhost:3000";
+      expect(() => authConfigFromEnv()).toThrow(/BETTER_AUTH_SECRET/);
+      process.env.BETTER_AUTH_SECRET = "a-real-secret-a-real-secret-a-real-secret";
+      expect(() => authConfigFromEnv()).not.toThrow();
+    } finally {
+      restore("BETTER_AUTH_URL", saved.url);
+      restore("BETTER_AUTH_SECRET", saved.secret);
+      restore("NODE_ENV", saved.env);
     }
   });
 

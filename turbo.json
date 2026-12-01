@@ -10,7 +10,11 @@
     "BETTER_AUTH_SECRET",
     "GOOGLE_CLIENT_ID",
     "GOOGLE_CLIENT_SECRET",
-    "WEB_URL"
+    "WEB_URL",
+    "TRUST_PROXY",
+    "RATE_LIMIT_MAX",
+    "AUTH_RATE_LIMIT_MAX",
+    "CORS_ORIGINS"
   ],
   "tasks": {
     "dev": {

@@ -3,7 +3,7 @@ import { fromNodeHeaders } from "better-auth/node";
 import { eq } from "drizzle-orm";
 import type { UserRole } from "@canon/core";
 import { users, type Db } from "@canon/db";
-import type { Auth } from "./better-auth";
+import { isLocalDevelopment, type Auth } from "./better-auth";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -18,13 +18,14 @@ const AUTH_PREFIX = "/api/auth/";
 /**
  * Who is making the request:
  * 1. A Better Auth session cookie (the web app; sessions are stored in Postgres).
- * 2. Outside production only: `x-user-id: <uuid>`, for tests, scripts and the mobile app until it
- *    gets real sign-in. In production the header is ignored.
+ * 2. Local development only: `x-user-id: <uuid>`, for tests, scripts and the mobile app until it
+ *    gets real sign-in. Ignored when NODE_ENV is production or the site isn't on localhost.
  * Nobody else is signed in. (The old fallback to the seeded "demo" user is gone: sign in as demo instead.)
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- accept an instance with any type provider
 export function registerAuth(app: FastifyInstance<any, any, any, any, any>, db: Db, auth: Auth) {
-  const isProduction = () => process.env.NODE_ENV === "production";
+  // Read per request so tests can switch NODE_ENV.
+  const devHeaderAllowed = () => isLocalDevelopment(auth.options.baseURL);
 
   app.decorateRequest("userId", null);
   app.decorateRequest("userRole", null);
@@ -36,7 +37,7 @@ export function registerAuth(app: FastifyInstance<any, any, any, any, any>, db: 
       const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
       userId = session?.user.id ?? null;
     }
-    if (!userId && !isProduction()) {
+    if (!userId && devHeaderAllowed()) {
       const header = req.headers["x-user-id"];
       if (typeof header === "string" && UUID.test(header)) userId = header;
     }

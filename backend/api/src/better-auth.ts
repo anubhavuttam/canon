@@ -18,16 +18,41 @@ export interface AuthOptions {
 
 const DEV_SECRET = "canon-dev-only-secret-change-me-in-production-0123456789";
 
-export function authConfigFromEnv(): AuthOptions {
-  const isProduction = process.env.NODE_ENV === "production";
-  const secret = process.env.BETTER_AUTH_SECRET;
-  if (isProduction && !secret) throw new Error("BETTER_AUTH_SECRET must be set in production");
+/** True for a URL on this computer (localhost, 127.0.0.1, ::1, *.localhost). */
+export function isLocalUrl(url: string | undefined): boolean {
+  if (!url) return false;
+  try {
+    const host = new URL(url).hostname;
+    return host === "localhost" || host.endsWith(".localhost") || host === "127.0.0.1" || host === "[::1]";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Development shortcuts (the fixed secret, the x-user-id header) only work when the site runs on
+ * localhost and NODE_ENV isn't production. A deploy that forgets NODE_ENV still fails closed.
+ */
+export function isLocalDevelopment(baseURL: string | undefined): boolean {
+  return process.env.NODE_ENV !== "production" && isLocalUrl(baseURL);
+}
+
+/** Sign-in settings from env, with `overrides` on top (tests use these). Throws if a real secret is missing. */
+export function authConfigFromEnv(overrides: Partial<AuthOptions> = {}): AuthOptions {
   const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
-  return {
+  const config: AuthOptions = {
     baseURL: process.env.BETTER_AUTH_URL ?? process.env.WEB_URL ?? "http://localhost:3000",
-    secret: secret ?? DEV_SECRET,
+    secret: process.env.BETTER_AUTH_SECRET,
     google: GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET ? { clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET } : null,
+    ...overrides,
   };
+  if (!config.secret) {
+    if (!isLocalDevelopment(config.baseURL)) {
+      throw new Error(`BETTER_AUTH_SECRET must be set (the site runs at ${config.baseURL}, or NODE_ENV is production)`);
+    }
+    config.secret = DEV_SECRET;
+  }
+  return config;
 }
 
 const USERNAME_RE = /[^a-z0-9_.]/g;
