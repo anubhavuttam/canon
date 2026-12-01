@@ -98,6 +98,7 @@ export function createApiClient(baseUrl: string, options: ApiClientOptions = {})
     getWork: (slug: string) => orNull(request<WorkDetail>(`/works/${encodeURIComponent(slug)}`)),
     searchWorks: (q: string) => request<WorkSummary[]>(`/works/search${qs({ q })}`),
     search: (q: string, medium?: MediaType) => request<SearchResults>(`/search${qs({ q, medium })}`),
+    people: (q: string, limit?: number) => request<(UserSummary & { followedByMe: boolean })[]>(`/people${qs({ q, limit })}`),
 
     me: () => orNull(request<MeDto>("/me")),
     updateMe: (input: UpdateMeInput) => request<MeDto>("/me", json("PATCH", input)),
@@ -116,7 +117,8 @@ export function createApiClient(baseUrl: string, options: ApiClientOptions = {})
     franchiseUpdates: () => request<FranchiseUpdateDto[]>("/me/franchise-updates"),
     createList: (input: CreateListInput) => request<ListDto>("/me/lists", json("POST", input)),
 
-    feed: (opts: { medium?: MediaType; before?: string; limit?: number } = {}) => request<FeedPage>(`/feed${qs(opts)}`),
+    feed: (opts: { scope?: "following" | "mine"; medium?: MediaType; before?: string; limit?: number } = {}) =>
+      request<FeedPage>(`/feed${qs(opts)}`),
     like: (logId: string) => request<{ likes: number }>(`/logs/${logId}/like`, { method: "PUT" }),
     unlike: (logId: string) => request<{ likes: number }>(`/logs/${logId}/like`, { method: "DELETE" }),
     comments: (logId: string) => request<CommentDto[]>(`/logs/${logId}/comments`),

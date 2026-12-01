@@ -1,11 +1,12 @@
 import { and, asc, desc, eq, exists, ilike, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
-import { searchAllQuery, type ListDto, type MediaType, type SearchResults } from "@canon/core";
-import { franchises, franchiseWorks, listItems, lists, users, works, workTitles, type Db } from "@canon/db";
+import { peopleQuery, searchAllQuery, type ListDto, type MediaType, type SearchResults, type UserSummary } from "@canon/core";
+import { follows, franchises, franchiseWorks, listItems, lists, users, works, workTitles, type Db } from "@canon/db";
 import { toUserSummary, toWorkSummary } from "../mappers";
 
-const escapeLike = (q: string) => `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
+const escapeLikeText = (q: string) => q.replace(/[%_\\]/g, (c) => `\\${c}`);
+const escapeLike = (q: string) => `%${escapeLikeText(q)}%`;
 
 export const searchRoutes =
   (db: Db): FastifyPluginAsyncZod =>
@@ -82,6 +83,42 @@ export const searchRoutes =
         people: peopleRows.map(toUserSummary),
       };
     });
+
+    // Find people by username or display name: the exact username first, then names that start
+    // with the query, then any other match, alphabetically within each group.
+    app.get(
+      "/people",
+      { schema: { querystring: peopleQuery } },
+      async (req): Promise<(UserSummary & { followedByMe: boolean })[]> => {
+        const { q, limit } = req.query;
+        const contains = escapeLike(q);
+        const startsWith = `${escapeLikeText(q)}%`;
+        const rows = await db
+          .select()
+          .from(users)
+          .where(or(ilike(users.username, contains), ilike(users.displayName, contains)))
+          .orderBy(
+            sql`case
+              when lower(${users.username}) = lower(${q}) then 0
+              when ${users.username} ilike ${startsWith} or ${users.displayName} ilike ${startsWith} then 1
+              else 2
+            end`,
+            asc(users.username),
+          )
+          .limit(limit);
+        const ids = rows.map((u) => u.id);
+        const viewerId = req.userId;
+        const mine =
+          viewerId && ids.length
+            ? await db
+                .select({ id: follows.followeeId })
+                .from(follows)
+                .where(and(eq(follows.followerId, viewerId), inArray(follows.followeeId, ids)))
+            : [];
+        const followed = new Set(mine.map((m) => m.id));
+        return rows.map((u) => ({ ...toUserSummary(u), followedByMe: followed.has(u.id) }));
+      },
+    );
 
     app.get("/lists/:id", { schema: { params: z.object({ id: z.string().uuid() }) } }, async (req, reply): Promise<ListDto | undefined> => {
       const [row] = await db

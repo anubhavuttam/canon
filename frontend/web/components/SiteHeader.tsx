@@ -73,6 +73,7 @@ export function SiteHeader({ me, q, medium }: { me: MeDto | null; q?: string; me
                   Year in review
                 </Link>
                 <Link href="/franchises" className="px-4 py-2.5 no-underline hover:bg-soft">Browse franchises</Link>
+                <Link href="/people" className="px-4 py-2.5 no-underline hover:bg-soft">Find people</Link>
                 <Link href="/settings" className="px-4 py-2.5 no-underline hover:bg-soft">Settings</Link>
                 {isEditor && (
                   <Link href="/editor" className="border-t border-line px-4 py-2.5 no-underline hover:bg-soft">Editor tools</Link>
