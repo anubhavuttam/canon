@@ -396,10 +396,15 @@ describe("social", () => {
     await db.insert(workRelations).values({ fromWorkId: ids.w.show!, toWorkId: ids.w.prequel!, kind: "adaptation" });
   });
 
-  it("follows people, and the feed shows only them and you", async () => {
+  it("follows people, and the feed shows only them", async () => {
     await call("PUT", `/me/entries/${ids.w.film1}`, dave, { status: "completed", rating: 80, review: "Great" });
     let feed = await call<FeedPage>("GET", "/feed", carol);
     expect(feed.body.items.some((i) => i.user.username === "dave")).toBe(false);
+    // Your own logs are never in the following feed; they're under scope=mine.
+    expect((await call<FeedPage>("GET", "/feed", dave)).body.items).toEqual([]);
+    const own = await call<FeedPage>("GET", "/feed?scope=mine", dave);
+    expect(own.body.items.length).toBeGreaterThan(0);
+    expect(own.body.items.every((i) => i.user.username === "dave")).toBe(true);
 
     expect((await call("PUT", "/users/dave/follow", carol)).body).toEqual({ followers: 1 });
     feed = await call<FeedPage>("GET", "/feed", carol);
@@ -412,7 +417,7 @@ describe("social", () => {
     await call("PUT", `/me/entries/${ids.w.game}`, dave, { status: "in_progress", progress: 3, shared: false });
     const theirs = await call<FeedPage>("GET", "/feed", carol);
     expect(theirs.body.items.some((i) => i.work?.slug === "game")).toBe(false);
-    const mine = await call<FeedPage>("GET", "/feed", dave);
+    const mine = await call<FeedPage>("GET", "/feed?scope=mine", dave);
     const priv = mine.body.items.find((i) => i.work?.slug === "game")!;
     expect(priv).toBeDefined();
     expect((await call("PUT", `/logs/${priv.id}/like`, carol)).status).toBe(404);
@@ -420,13 +425,14 @@ describe("social", () => {
   });
 
   it("filters the feed by medium and pages with a cursor", async () => {
-    const films = await call<FeedPage>("GET", "/feed?medium=movie", dave);
+    const films = await call<FeedPage>("GET", "/feed?scope=mine&medium=movie", dave);
     expect(films.body.items.length).toBeGreaterThan(0);
     expect(films.body.items.every((i) => i.medium === "movie")).toBe(true);
-    const page1 = await call<FeedPage>("GET", "/feed?limit=1", dave);
+    expect((await call("GET", "/feed?scope=everyone", dave)).status).toBe(400);
+    const page1 = await call<FeedPage>("GET", "/feed?scope=mine&limit=1", dave);
     expect(page1.body.items).toHaveLength(1);
     expect(page1.body.nextCursor).not.toBeNull();
-    const page2 = await call<FeedPage>("GET", `/feed?limit=1&before=${encodeURIComponent(page1.body.nextCursor!)}`, dave);
+    const page2 = await call<FeedPage>("GET", `/feed?scope=mine&limit=1&before=${encodeURIComponent(page1.body.nextCursor!)}`, dave);
     expect(page2.body.items).toHaveLength(1);
     expect(page2.body.items[0]!.id).not.toBe(page1.body.items[0]!.id);
   });
@@ -441,7 +447,7 @@ describe("social", () => {
     const seen: string[] = [];
     let cursor: string | null = null;
     do {
-      const url: string = `/feed?limit=1${cursor ? `&before=${encodeURIComponent(cursor)}` : ""}`;
+      const url: string = `/feed?scope=mine&limit=1${cursor ? `&before=${encodeURIComponent(cursor)}` : ""}`;
       const page: { body: FeedPage } = await call<FeedPage>("GET", url, dave);
       seen.push(...page.body.items.map((i) => i.id));
       cursor = page.body.nextCursor;
@@ -531,6 +537,20 @@ describe("social", () => {
     expect(people.body.people.map((p) => p.username)).toContain("carol");
     const games = await call<SearchResults>("GET", `/search?q=${encodeURIComponent("進撃")}&medium=game`);
     expect(games.body.works).toEqual([]);
+  });
+
+  it("finds people by username or name, exact username first, with who you follow", async () => {
+    type Person = { username: string; followedByMe: boolean };
+    // "@" is ignored; carol follows dave (earlier test), so dave comes back as followed.
+    const byName = await call<Person[]>("GET", "/people?q=%40Dave", carol);
+    expect(byName.status).toBe(200);
+    expect(byName.body[0]).toMatchObject({ username: "dave", followedByMe: true });
+    const byDisplayName = await call<Person[]>("GET", "/people?q=caro");
+    expect(byDisplayName.body.map((p) => p.username)).toContain("carol");
+    expect(byDisplayName.body.every((p) => p.followedByMe === false)).toBe(true);
+    // LIKE wildcards are matched literally.
+    expect((await call<Person[]>("GET", "/people?q=%25")).body).toEqual([]);
+    expect((await call("GET", "/people?q=%40")).status).toBe(400);
   });
 
   it("saves the favourite four and rejects duplicates, a fifth, or works not logged", async () => {

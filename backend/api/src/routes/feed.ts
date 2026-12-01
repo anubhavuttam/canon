@@ -49,16 +49,17 @@ const newestFirst = (a: { micros: string; id: string }, b: { micros: string; id:
 export const feedRoutes =
   (db: Db): FastifyPluginAsyncZod =>
   async (app) => {
-    // Fan-out on read: what you and the people you follow logged, newest first, paged.
-    // At large scale, switch to precomputed per-user timelines written by the outbox worker.
+    // Fan-out on read, newest first, paged: what the people you follow logged ("following"), or
+    // your own activity ("mine"). At large scale, switch to precomputed per-user timelines written
+    // by the outbox worker.
     app.get("/feed", { schema: { querystring: feedQuery } }, async (req, reply): Promise<FeedPage | undefined> => {
       const userId = requireUser(req, reply);
       if (!userId) return;
-      const { medium, before, limit } = req.query;
+      const { scope, medium, before, limit } = req.query;
       const cursor = before ? { micros: before.split("_")[0]!, id: before.split("_")[1]!.toLowerCase() } : undefined;
       const followees = db.select({ id: follows.followeeId }).from(follows).where(eq(follows.followerId, userId));
       const fromCircle = (col: typeof logEvents.userId | typeof lists.userId) =>
-        or(eq(col, userId), inArray(col, followees));
+        scope === "mine" ? eq(col, userId) : inArray(col, followees);
 
       const [logRows, listRows] = await Promise.all([
         db

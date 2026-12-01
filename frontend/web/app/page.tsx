@@ -1,15 +1,34 @@
 import Link from "next/link";
-import { MEDIA_COLORS, MEDIA_PLURALS, MEDIA_TYPES, type MediaType } from "@canon/core";
+import { MEDIA_COLORS, MEDIA_PLURALS, MEDIA_TYPES, starAverage, type FeedItem, type MediaType } from "@canon/core";
 import { FeedCard } from "../components/FeedCard";
+import { FindPeople } from "../components/FindPeople";
 import { FollowUserButton } from "../components/FollowUserButton";
 import { SignedOutHome } from "../components/SignedOutHome";
 import { MediumNav } from "../components/MediumNav";
 import { UpNextPanel } from "../components/UpNextPanel";
-import { Avatar } from "../components/ui";
+import { Avatar, timeAgo } from "../components/ui";
 import { api, personalApi } from "../lib/api";
 import { getMe } from "../lib/session";
 
 type Props = { searchParams: Promise<{ medium?: string; before?: string }> };
+
+/** Feed actions are written as "<user> <action>"; in your own list they start the line instead. */
+const yourAction = (action: string) => {
+  const own = action.replace(/^wants to /, "want to ");
+  return own.charAt(0).toUpperCase() + own.slice(1);
+};
+
+/** "2 h ago · ★ 4.0 · 3 likes · 1 comment" for a row in Your activity. */
+function activityDetail(item: FeedItem, now: Date): string {
+  return [
+    timeAgo(item.createdAt, now),
+    item.rating != null && starAverage(item.rating),
+    item.likes > 0 && `${item.likes} ${item.likes === 1 ? "like" : "likes"}`,
+    item.comments > 0 && `${item.comments} ${item.comments === 1 ? "comment" : "comments"}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 export default async function HomePage({ searchParams }: Props) {
   const sp = await searchParams;
@@ -17,13 +36,15 @@ export default async function HomePage({ searchParams }: Props) {
   const me = await getMe().catch(() => undefined);
   if (me === null) return <SignedOutHome franchises={await api.listFranchises().catch(() => null)} />;
   const medium = (MEDIA_TYPES as readonly string[]).includes(sp.medium ?? "") ? (sp.medium as MediaType) : undefined;
-  const [feed, upNext, updates, people] = await Promise.all([
+  const [feed, mine, upNext, updates, people] = await Promise.all([
     personalApi.feed({ medium, before: sp.before }).catch(() => null),
+    personalApi.feed({ scope: "mine", limit: 5 }).catch(() => null),
     personalApi.upNext().catch(() => []),
     personalApi.franchiseUpdates().catch(() => []),
     personalApi.suggestions().catch(() => []),
   ]);
-  const now = new Date().toISOString();
+  const nowDate = new Date();
+  const now = nowDate.toISOString();
   const items = feed?.items ?? [];
 
   return (
@@ -49,7 +70,7 @@ export default async function HomePage({ searchParams }: Props) {
             <div className="mt-6 rounded-2xl border border-dashed border-edge p-8 text-center">
               <div className="text-[17px] font-semibold">Nothing in {medium ? MEDIA_PLURALS[medium] : "your feed"} yet</div>
               <div className="mt-1.5 text-sm text-muted">
-                Follow a few people who are into it, or <Link href="/">switch back to All</Link>.
+                <Link href="/people">Follow a few people</Link> who are into it, or <Link href="/">switch back to All</Link>.
               </div>
             </div>
           )}
@@ -68,6 +89,38 @@ export default async function HomePage({ searchParams }: Props) {
 
         <aside className="flex flex-[1_1_300px] flex-col gap-7">
           <UpNextPanel cards={upNext} />
+
+          {me && mine && (
+            <section aria-labelledby="h-yours">
+              <h2 id="h-yours" className="mb-3.5 mt-0 text-lg font-bold">
+                Your activity
+              </h2>
+              {mine.items.length === 0 ? (
+                <p className="m-0 text-sm text-muted">
+                  Nothing logged yet. <Link href="/log">Log something</Link> and it shows up here.
+                </p>
+              ) : (
+                <>
+                  <div className="flex flex-col gap-3.5">
+                    {mine.items.map((item) => (
+                      <Link key={`${item.kind}-${item.id}`} href={item.targetHref} className="flex gap-3 no-underline">
+                        <span aria-hidden="true" className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: MEDIA_COLORS[item.medium] }} />
+                        <div className="min-w-0">
+                          <div className="text-sm">
+                            {yourAction(item.action)} <span className="font-semibold">{item.target}</span>
+                          </div>
+                          <div className="text-[13px] text-muted">{activityDetail(item, nowDate)}</div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                  <Link href={`/u/${me.username}`} className="mt-3 inline-block text-sm font-semibold">
+                    See all on your profile
+                  </Link>
+                </>
+              )}
+            </section>
+          )}
 
           {updates.length > 0 && (
             <section aria-labelledby="h-news">
@@ -88,23 +141,34 @@ export default async function HomePage({ searchParams }: Props) {
             </section>
           )}
 
-          {people.length > 0 && (
-            <section aria-labelledby="h-sugg" className="border-t border-line pt-6">
-              <h2 id="h-sugg" className="mb-3.5 mt-0 text-lg font-bold">
-                People with your taste
-              </h2>
-              {people.map((p) => (
-                <div key={p.id} className="flex items-center gap-3 py-2">
-                  <Avatar user={p} size={40} />
-                  <div className="min-w-0 flex-1">
-                    <Link href={`/u/${p.username}`} className="text-sm font-semibold no-underline">
-                      {p.username}
-                    </Link>
-                    <div className="text-[13px] text-muted">{p.why}</div>
-                  </div>
-                  <FollowUserButton username={p.username} following={p.followedByMe} />
-                </div>
-              ))}
+          {/* Always there when signed in, so following someone from Find people (which refreshes
+              the page and can empty the suggestions) doesn't remove the search box mid-use. */}
+          {me && (
+            <section
+              aria-labelledby={people.length > 0 ? "h-sugg" : undefined}
+              aria-label={people.length > 0 ? undefined : "Find people"}
+              className="border-t border-line pt-6"
+            >
+              {people.length > 0 && (
+                <>
+                  <h2 id="h-sugg" className="mb-3.5 mt-0 text-lg font-bold">
+                    People with your taste
+                  </h2>
+                  {people.map((p) => (
+                    <div key={p.id} className="flex items-center gap-3 py-2">
+                      <Avatar user={p} size={40} />
+                      <div className="min-w-0 flex-1">
+                        <Link href={`/u/${p.username}`} className="text-sm font-semibold no-underline">
+                          {p.username}
+                        </Link>
+                        <div className="text-[13px] text-muted">{p.why}</div>
+                      </div>
+                      <FollowUserButton username={p.username} following={p.followedByMe} />
+                    </div>
+                  ))}
+                </>
+              )}
+              <FindPeople meId={me.id} />
             </section>
           )}
         </aside>
