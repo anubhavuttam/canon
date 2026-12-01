@@ -11,12 +11,15 @@
     "dev:worker": "pnpm --filter @canon/worker dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
-    "db:setup": "pnpm --filter @canon/db setup",
-    "db:seed": "pnpm --filter @canon/db seed",
-    "sync:anilist": "pnpm --filter @canon/worker sync:anilist"
+    "db:setup": "pnpm --filter @canon/db run setup",
+    "db:seed": "pnpm --filter @canon/db run seed",
+    "db:reset": "pnpm --filter @canon/db run reset",
+    "test": "turbo run test"
   },
   "pnpm": {
-    "ignoredBuiltDependencies": ["esbuild"],
+    "ignoredBuiltDependencies": [
+      "esbuild"
+    ],
     "overrides": {
       "@types/react": "^19.1.8"
     }

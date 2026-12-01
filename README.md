@@ -6,49 +6,56 @@ Log and rate every version of the stories you love — games, shows, films, anim
 
 ```
 canon/
-├── apps/
-│   ├── api/       Fastify REST API (TypeScript) · OpenAPI docs at /docs
-│   ├── web/       Next.js website (server-rendered, so franchise pages are indexable)
-│   ├── mobile/    Expo (React Native) app for iOS and Android
-│   └── worker/    Outbox worker + AniList import script
-├── packages/
-│   ├── core/      Shared types, media vocabulary, rating helpers, typed API client
-│   └── db/        Postgres schema (Drizzle), setup SQL, outbox, seed data
-└── docker-compose.yml   Optional real Postgres + Redis
+├── frontend/
+│   ├── web/              Next.js website (server-rendered, so franchise pages are indexable)
+│   └── mobile/           Expo (React Native) app for iOS and Android
+├── backend/
+│   ├── api/              Fastify REST API (TypeScript) · OpenAPI docs at /docs
+│   ├── worker/           Outbox worker (rating totals, order rebuilds)
+│   └── db/               Postgres schema (Drizzle), setup SQL, outbox, seed data
+├── shared/
+│   └── core/             Shared types, media vocabulary, rating helpers, typed API client
+├── data-engineering/     Python pipeline: extract → clean → match → quality gate → staging
+├── docs/                 Plans and design docs (start with phase-1-technical-plan.md)
+└── infra/                docker-compose (optional real Postgres + Redis), later CI and deploy configs
 ```
 
-Web and mobile import the same `@canon/core` package, so a change to a type or helper is checked across every app.
+Web and mobile import the same `@canon/core` package (in `shared/core`), so a change to a type or helper is checked across every app. The phase 1 plan, data sources and system design are in [docs/phase-1-technical-plan.md](docs/phase-1-technical-plan.md).
 
 ## Quick start
 
-Requires **Node.js 20.18+** (22 LTS recommended). Docker is optional.
+Requires **Node.js 20.18+** (22 LTS recommended) and **pnpm 10**. For the Python pipeline, **[uv](https://docs.astral.sh/uv/)** (it installs Python 3.12 for `data-engineering/`, pinned in `.python-version`). Docker is optional.
 
 ```bash
 npm install -g pnpm@10   # Node 25+ no longer ships Corepack
 pnpm install
-pnpm db:seed             # creates the schema + The Last of Us sample franchise
+pnpm db:seed             # creates the schema + sample franchises (The Last of Us, Star Wars)
 pnpm dev                 # API on :4000, web on :3000
+```
+
+```bash
+pnpm test                # Vitest: shared logic + API against an in-memory Postgres
+pnpm typecheck
+pnpm db:reset            # deletes the local embedded database (never touches DATABASE_URL); then db:seed
+
+pip install uv           # or see uv's docs for the standalone installer
+cd data-engineering && uv sync && uv run pytest
 ```
 
 **Windows PowerShell:** if you see "running scripts is disabled on this system", either type `pnpm.cmd` / `npm.cmd` instead of `pnpm` / `npm`, or allow local scripts once with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
-- Web: http://localhost:3000
+- Web: http://localhost:3000 (Up next on the home page; the seeded `demo` user is an editor, so `/editor` works locally)
 - API docs: http://localhost:4000/docs
 - Mobile: `pnpm dev:mobile`, then open in Expo Go (set `EXPO_PUBLIC_API_URL` to your computer's LAN IP for a real phone, `http://10.0.2.2:4000` for the Android emulator)
 
-Import a franchise from AniList (stop `pnpm dev` first when using embedded PGlite):
-
-```bash
-pnpm sync:anilist "Frieren"
-pnpm sync:anilist "Chainsaw Man" --manga
-```
+Catalogue data is imported by the Python pipeline in `data-engineering/` (see its README). AniList and MyAnimeList are not used as sources: their terms don't allow it for a tracker like Canon.
 
 ## Database: embedded first, real Postgres when you need it
 
 - **No `DATABASE_URL`** → embedded Postgres ([PGlite](https://pglite.dev)) stored in `.data/pglite`. Zero setup, but **only one process can open it** — so the API runs the outbox worker itself, and scripts need the API stopped.
-- **`DATABASE_URL` set** → a real Postgres server (`docker compose up -d`, Neon, Supabase, RDS…). Then you can run `pnpm dev` and `pnpm dev:worker` side by side and scale each.
+- **`DATABASE_URL` set** → a real Postgres server (`docker compose -f infra/docker-compose.yml up -d`, Neon, Supabase, RDS…). Then you can run `pnpm dev` and `pnpm dev:worker` side by side and scale each.
 
-The schema lives in two places for now: `packages/db/src/schema.ts` (Drizzle, used by code) and `packages/db/sql/0000_init.sql` (applied on start, idempotent). Once you're on a real Postgres, switch to generated migrations:
+The schema lives in two places for now: `backend/db/src/schema.ts` (Drizzle, used by code) and `backend/db/sql/NNNN_*.sql` (applied in order on start, each idempotent). Once you're on a real Postgres, switch to generated migrations:
 
 ```bash
 pnpm --filter @canon/db exec drizzle-kit generate
@@ -56,14 +63,19 @@ pnpm --filter @canon/db exec drizzle-kit generate
 
 ## Data model
 
-- `works` — one item (a game, a season, a manga…), with `progress_unit` (episode / chapter / hour…) so every medium logs naturally
+- `works` — one item (a game, a season, a manga…), with `progress_unit` (episode / chapter / hour…) so every medium logs naturally, and `release_date` + `release_date_precision` (day / month / year; first release anywhere)
 - `franchises` + `franchise_works` — groups works into one story world
 - `work_relations` — "**from** is a **kind** of **to**": adaptation, sequel, prequel, spin-off, side story, remake, alternative
 - `work_titles` — alternate and native titles for search (進撃の巨人 = Attack on Titan)
 - `external_ids` — AniList / MAL / IGDB / TMDB ids mapped to our own UUIDv7 ids
 - `user_entries` — one per user + work: status, rating (0–100, shown however the user likes), progress
 - `log_events` — the diary (rewatches, reviews, progress)
-- `follows`, `outbox_events`
+- `viewing_orders` + `viewing_order_steps` — per franchise: a **release** order (generated from release dates by the worker) and a **chronological** order (a draft until an editor publishes it). Each step records which source placed it
+- `viewing_order_revisions`, `catalogue_revisions` — every editor change, for history and rollback
+- `franchise_follows` — franchises a user follows and which order drives their **Up next**
+- `follows` (people), `log_likes`, `log_comments`, `lists` + `list_items`, `user_favourites` (favourite four)
+- Editorial franchise content on `franchises`: tagline, creators, highlights, content notes, adaptation map
+- `outbox_events`
 
 ## Choices made for scale
 
@@ -78,9 +90,44 @@ pnpm --filter @canon/db exec drizzle-kit generate
 
 **Next steps when traffic grows:** read replicas + PgBouncer → Redis caching → Typesense for search → precomputed feeds (fan-out on write) → partition `log_events` by date → split databases by domain.
 
-## Not done yet
+## Screens (web)
 
-- **Auth is a dev placeholder** (`x-user-id` header, falls back to the seeded `demo` user outside production). Add [Better Auth](https://www.better-auth.com) with sessions in Postgres before launch.
-- No IGDB / TMDB importers yet (games, films, TV) — follow the AniList one in `apps/worker`.
-- Check each data source's API terms (AniList, IGDB, TMDB) before commercial use, including rules for poster images.
-- The mobile app pins Expo SDK 53; run `npx expo install expo@latest --fix` in `apps/mobile` to move to the newest SDK.
+Built to the design mockup ("Franchise Page Mockup" canvas): Plus Jakarta Sans, accent `#C1273F`, one colour per medium.
+
+| Screen | Path | What it does |
+|---|---|---|
+| Home feed | `/` | What you and the people you follow logged (filter by medium, paged), likes and comments, "finished the anime, jumped to the manga" items, new lists. Side panel: **Up next** with one-tap "+1", franchises you follow, people with your taste |
+| Franchise page | `/franchise/:slug` | Gallery, highlights, your progress and why the next step is next, every version as posters in **chronological or release order** (filter by medium), adaptation map, how each version rates, reviews, where fans started, content notes, lists |
+| Log dialog | `?log=:work` on a franchise page, or `/log/:work` | Status for the medium, exact progress (episode chips, hours, chapters), half-star rating on your scale, date, rewatch, platform, review with spoiler flag, share to followers or keep private |
+| Log something | `/log` | Search any work to log; your Up next as quick picks |
+| Profile and stats | `/u/:username` | Profile card, follow, compare taste, favourite four, franchises across mediums, where your time went, logs per month, how you rate, recent diary, everything logged by medium |
+| Year in review | `/u/:username/year/:year` | Shareable 9:16 story card, dark or light, with a taste type |
+| Also | `/search`, `/u/:username/followers`, `/following`, `/compare`, `/lists/:id`, `/franchises`, `/settings`, `/editor` | |
+
+Hours in stats are estimates: anime episodes 24 min, series episodes 48 min, manga chapters 5 min, comic issues 15 min, book pages 1.2 min, films 2 h; games use the hours you log.
+
+The seed adds three franchises and nine **sample people** with sample logs, reviews, likes, comments and a list, so every screen has something to show. All of that activity is made up.
+
+## Phase 1 status
+
+Done (see [docs/phase-1-technical-plan.md](docs/phase-1-technical-plan.md) for the feature list):
+
+- **Profiles (2)**: `/u/:username` with public fields only (settings never leave the API), favourite four, logged works filterable by medium
+- **Follows and feed (3)**: follow and unfollow people, followers and following lists, feed of followed people + you, newest first, paged; likes and comments
+- **Search (5)**: one box across works, franchises and people; finds works by English, native or alternate title (進撃の巨人 → Attack on Titan)
+- **Logging, full or partial (6)**: status, exact progress, rating, date, rewatch, platform, review, private entries; remove from log; averages stay right after edits and deletes (tested)
+- **Franchise page (7)**, **chronological + release order and progress (8)**, **Up next (9)**, **spoiler-safe mode (10)**
+- **Editor tools (11, part)**: approve / unpublish / reorder chronological drafts, revision history with rollback, fix release dates and same-day order
+- Stats, year in review, compare taste and lists from the design mockup (planned for later phases, built early to match the mockup)
+- API rate limiting (429), and the dev `x-user-id` header is ignored in production
+
+Still to do for phase 1:
+
+- **Auth (1)**: Better Auth (email + Google) with sessions in Postgres. Until then everything acts as the seeded `demo` user in development.
+- **Catalogue importers (4)**: the `data-engineering/` sources (Wikidata, TVmaze, TMDB, IGDB, Open Library, GCD) are still skeletons
+- Diary edit/delete of single entries, creating lists from the UI (the API exists: `POST /me/lists`), watchlist view
+- Editor tools: merge duplicate works, add missing works, edit franchise editorial content, roll back catalogue edits from the UI
+- **Mobile**: the Expo app still shows the old franchise screen; it needs the new screens
+- Credits page with each source's attribution, error tracking (Sentry), privacy policy, Playwright end-to-end test
+- TMDB and IGDB are free only for non-commercial use; sign their commercial terms (or replace them) before Canon earns money. Check image rules per source before caching covers.
+- The mobile app pins Expo SDK 53; run `npx expo install expo@latest --fix` in `frontend/mobile` to move to the newest SDK.

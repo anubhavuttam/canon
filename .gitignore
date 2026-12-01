@@ -10,3 +10,11 @@ dist/
 .env.*
 !.env.example
 .DS_Store
+
+# Python (data-engineering)
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+data-engineering/data/*
+!data-engineering/data/.gitkeep

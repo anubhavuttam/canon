@@ -1,0 +1,160 @@
+import { and, desc, eq } from "drizzle-orm";
+import { z } from "zod";
+import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
+import { normalizeEntry, upsertEntryInput, type UserEntryDto } from "@canon/core";
+import { enqueue, franchiseFollows, franchiseWorks, logEvents, userEntries, works, type Db } from "@canon/db";
+import { requireUser } from "../auth";
+import { toEntryDto } from "../mappers";
+
+const workIdParams = z.object({ workId: z.string().uuid() });
+
+export const entryRoutes =
+  (db: Db): FastifyPluginAsyncZod =>
+  async (app) => {
+    app.get("/me/entries", async (req, reply): Promise<UserEntryDto[] | undefined> => {
+      const userId = requireUser(req, reply);
+      if (!userId) return;
+      const rows = await db
+        .select()
+        .from(userEntries)
+        .where(eq(userEntries.userId, userId))
+        .orderBy(desc(userEntries.updatedAt))
+        .limit(500);
+      return rows.map(toEntryDto);
+    });
+
+    // Log / rate / update progress (full or partial). One transaction writes the entry, a diary
+    // event and an outbox event; rating averages and other side effects happen async.
+    app.put(
+      "/me/entries/:workId",
+      { schema: { params: workIdParams, body: upsertEntryInput } },
+      async (req, reply): Promise<UserEntryDto | undefined> => {
+        const userId = requireUser(req, reply);
+        if (!userId) return;
+        const { workId } = req.params;
+        const body = req.body;
+
+        const [work] = await db
+          .select({ id: works.id, progressUnit: works.progressUnit, totalUnits: works.totalUnits })
+          .from(works)
+          .where(eq(works.id, workId))
+          .limit(1);
+        if (!work) {
+          await reply.code(404).send({ error: "Work not found" });
+          return;
+        }
+        // Reaching the total completes the work; "completed" fills the progress; over-counts are clamped.
+        const { status, progress } = normalizeEntry(work, {
+          status: body.status,
+          progress: work.progressUnit === "none" ? undefined : body.progress,
+        });
+
+        const entry = await db.transaction(async (tx) => {
+          // Lock the row so two quick edits can't both read the same old rating.
+          const lockEntry = async () =>
+            (
+              await tx
+                .select()
+                .from(userEntries)
+                .where(and(eq(userEntries.userId, userId), eq(userEntries.workId, workId)))
+                .for("update")
+                .limit(1)
+            )[0];
+          let existing = await lockEntry();
+          // First log: claim the row. FOR UPDATE locks nothing when there is no row yet, so two
+          // first logs at once (a double-click) would both insert; here the second waits for the
+          // first to commit, then locks and updates its row like any later log.
+          let created: typeof userEntries.$inferSelect | undefined;
+          if (!existing) {
+            [created] = await tx
+              .insert(userEntries)
+              .values({ userId, workId, status })
+              .onConflictDoNothing({ target: [userEntries.userId, userEntries.workId] })
+              .returning();
+            if (!created) existing = await lockEntry();
+          }
+
+          const changes = {
+            status,
+            ...(body.rating !== undefined && { rating: body.rating }),
+            ...(progress !== undefined && { progress }),
+            ...(body.startedAt !== undefined && { startedAt: body.startedAt }),
+            ...(body.finishedAt !== undefined && { finishedAt: body.finishedAt }),
+            ...(body.platform !== undefined && { platform: body.platform }),
+            // "100% complete" only makes sense on a completed entry.
+            fullCompletion: status === "completed" ? (body.fullCompletion ?? existing?.fullCompletion ?? false) : false,
+          };
+
+          const [saved] = await tx
+            .update(userEntries)
+            .set({ ...changes, updatedAt: new Date() })
+            .where(eq(userEntries.id, (existing ?? created)!.id))
+            .returning();
+
+          await tx.insert(logEvents).values({
+            entryId: saved!.id,
+            userId,
+            workId,
+            ...(body.loggedOn && { loggedOn: body.loggedOn }),
+            rating: body.rating ?? null,
+            review: body.review?.trim() ? body.review.trim() : null,
+            containsSpoilers: body.containsSpoilers ?? false,
+            isRewatch: body.isRewatch ?? false,
+            progressDelta: saved!.progress - (existing?.progress ?? 0),
+            status: saved!.status,
+            progress: saved!.progress,
+            platform: saved!.platform,
+            shared: body.shared ?? true,
+          });
+
+          const oldRating = existing?.rating ?? null;
+          if (body.rating !== undefined && body.rating !== oldRating) {
+            await enqueue(tx, { type: "entry.rating_changed", payload: { workId, oldRating, newRating: body.rating } });
+          }
+
+          // The first log of a work follows its franchises, so they show up in Up next.
+          if (!existing) {
+            const inFranchises = await tx
+              .select({ franchiseId: franchiseWorks.franchiseId })
+              .from(franchiseWorks)
+              .where(eq(franchiseWorks.workId, workId));
+            if (inFranchises.length) {
+              await tx
+                .insert(franchiseFollows)
+                .values(inFranchises.map((f) => ({ userId, franchiseId: f.franchiseId })))
+                .onConflictDoNothing();
+            }
+          }
+          return saved!;
+        });
+
+        return toEntryDto(entry);
+      },
+    );
+
+    // Remove a work from the user's log entirely (entry + its diary events).
+    app.delete("/me/entries/:workId", { schema: { params: workIdParams } }, async (req, reply) => {
+      const userId = requireUser(req, reply);
+      if (!userId) return;
+      const { workId } = req.params;
+      const deleted = await db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select()
+          .from(userEntries)
+          .where(and(eq(userEntries.userId, userId), eq(userEntries.workId, workId)))
+          .for("update")
+          .limit(1);
+        if (!existing) return false;
+        await tx.delete(userEntries).where(eq(userEntries.id, existing.id));
+        if (existing.rating != null) {
+          await enqueue(tx, {
+            type: "entry.rating_changed",
+            payload: { workId, oldRating: existing.rating, newRating: null },
+          });
+        }
+        return true;
+      });
+      if (!deleted) return reply.code(404).send({ error: "Not in your log" });
+      return reply.code(204).send();
+    });
+  };
