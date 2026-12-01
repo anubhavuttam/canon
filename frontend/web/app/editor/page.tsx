@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { EditorOrderCard } from "../../components/EditorOrderCard";
 import { FlaggedWorkRow } from "../../components/FlaggedWorkRow";
 import { personalApi } from "../../lib/api";
+import { requireMe } from "../../lib/session";
 
 export const metadata: Metadata = { title: "Editor tools", robots: { index: false } };
 
 export default async function EditorPage() {
-  const me = await personalApi.me().catch(() => null);
+  const me = await requireMe("/editor");
   if (me?.role !== "editor" && me?.role !== "admin") {
     return <main className="mx-auto max-w-[1120px] px-6 py-10 text-muted">Editor tools are for Canon editors.</main>;
   }

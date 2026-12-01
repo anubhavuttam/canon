@@ -2,15 +2,20 @@ import Link from "next/link";
 import { MEDIA_COLORS, MEDIA_PLURALS, MEDIA_TYPES, type MediaType } from "@canon/core";
 import { FeedCard } from "../components/FeedCard";
 import { FollowUserButton } from "../components/FollowUserButton";
+import { SignedOutHome } from "../components/SignedOutHome";
 import { MediumNav } from "../components/MediumNav";
 import { UpNextPanel } from "../components/UpNextPanel";
 import { Avatar } from "../components/ui";
-import { personalApi } from "../lib/api";
+import { api, personalApi } from "../lib/api";
+import { getMe } from "../lib/session";
 
 type Props = { searchParams: Promise<{ medium?: string; before?: string }> };
 
 export default async function HomePage({ searchParams }: Props) {
   const sp = await searchParams;
+  // undefined = the API is down (the feed below shows that); null = signed out.
+  const me = await getMe().catch(() => undefined);
+  if (me === null) return <SignedOutHome franchises={await api.listFranchises().catch(() => null)} />;
   const medium = (MEDIA_TYPES as readonly string[]).includes(sp.medium ?? "") ? (sp.medium as MediaType) : undefined;
   const [feed, upNext, updates, people] = await Promise.all([
     personalApi.feed({ medium, before: sp.before }).catch(() => null),

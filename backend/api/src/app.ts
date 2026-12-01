@@ -5,7 +5,8 @@ import swaggerUi from "@fastify/swagger-ui";
 import Fastify from "fastify";
 import { jsonSchemaTransform, serializerCompiler, validatorCompiler, type ZodTypeProvider } from "fastify-type-provider-zod";
 import type { Db } from "@canon/db";
-import { registerAuth } from "./auth";
+import { authRoutes, registerAuth } from "./auth";
+import { authConfigFromEnv, createAuth, type AuthOptions } from "./better-auth";
 import { editorRoutes } from "./routes/editor";
 import { entryRoutes } from "./routes/entries";
 import { feedRoutes } from "./routes/feed";
@@ -19,6 +20,8 @@ export interface AppOptions {
   /** Requests per minute per IP (default RATE_LIMIT_MAX or 300). */
   rateLimitMax?: number;
   logger?: boolean;
+  /** Overrides for sign-in settings (tests capture reset emails this way). Defaults come from env. */
+  auth?: Partial<AuthOptions>;
 }
 
 export async function buildApp(db: Db, options: AppOptions = {}) {
@@ -40,7 +43,9 @@ export async function buildApp(db: Db, options: AppOptions = {}) {
   });
   await app.register(swaggerUi, { routePrefix: "/docs" });
 
-  registerAuth(app, db);
+  const auth = createAuth(db, { ...authConfigFromEnv(), ...options.auth });
+  registerAuth(app, db, auth);
+  await authRoutes(app, auth);
 
   app.get("/health", async () => ({ ok: true }));
   await app.register(franchiseRoutes(db));

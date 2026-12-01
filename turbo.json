@@ -5,7 +5,12 @@
     "PGLITE_DIR",
     "API_URL",
     "NEXT_PUBLIC_API_URL",
-    "EXPO_PUBLIC_API_URL"
+    "EXPO_PUBLIC_API_URL",
+    "BETTER_AUTH_URL",
+    "BETTER_AUTH_SECRET",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "WEB_URL"
   ],
   "tasks": {
     "dev": {

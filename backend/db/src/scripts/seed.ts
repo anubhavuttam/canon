@@ -1,4 +1,5 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
+import { hashPassword } from "better-auth/crypto";
 import {
   normalizeEntry,
   type DatePrecision,
@@ -9,6 +10,7 @@ import {
 } from "@canon/core";
 import {
   applySchema,
+  authAccounts,
   createOrder,
   enqueue,
   follows,
@@ -542,6 +544,9 @@ async function logActivity(tx: Tx, userId: string, workKey: string, stamp: strin
   return saved!;
 }
 
+const DEMO_EMAIL = "demo@example.com";
+const DEMO_PASSWORD = "canon-demo";
+
 await db.transaction(async (tx) => {
   const [demo] = await tx
     .insert(users)
@@ -560,6 +565,24 @@ await db.transaction(async (tx) => {
       .update(users)
       .set({ bio: "Games that become shows, shows that become games. Catching up on Attack on Titan.", createdAt: new Date("2022-03-01T12:00:00Z") })
       .where(eq(users.id, demoId));
+  }
+
+  // Local sign-in as the demo user (development only): demo@example.com / canon-demo
+  if (process.env.NODE_ENV !== "production") {
+    await tx
+      .update(users)
+      .set({ email: DEMO_EMAIL, emailVerified: true, displayUsername: "demo" })
+      .where(and(eq(users.id, demoId), isNull(users.email)));
+    const [credential] = await tx
+      .select({ id: authAccounts.id })
+      .from(authAccounts)
+      .where(and(eq(authAccounts.userId, demoId), eq(authAccounts.providerId, "credential")))
+      .limit(1);
+    if (!credential) {
+      await tx
+        .insert(authAccounts)
+        .values({ userId: demoId, accountId: demoId, providerId: "credential", password: await hashPassword(DEMO_PASSWORD) });
+    }
   }
 
   for (const f of FRANCHISES) await seedFranchise(tx, f, demoId);
@@ -667,4 +690,5 @@ while ((await processOutbox(db)) > 0) {
   // drain
 }
 console.log("Seeded: The Last of Us, Star Wars, Attack on Titan, and sample people.");
+if (process.env.NODE_ENV !== "production") console.log(`Sign in as the demo user: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
 await database.close();
