@@ -13,6 +13,9 @@ dependencies = [
     "rapidfuzz",
 ]
 
+[project.scripts]
+canon-data = "canon_data.cli:main"
+
 [dependency-groups]
 dev = ["pytest"]
 

@@ -6,6 +6,7 @@ import {
   integer,
   jsonb,
   pgEnum,
+  pgSchema,
   pgTable,
   primaryKey,
   smallint,
@@ -447,3 +448,39 @@ export const listItems = pgTable(
   },
   (t) => [primaryKey({ columns: [t.listId, t.workId] }), index("list_items_work").on(t.workId)],
 );
+
+// ---- Catalogue imports (sql/0004_catalogue_import.sql) ----
+
+/** Where each imported work or franchise came from, so any source can be removed or relicensed later. */
+export const catalogueSources = pgTable(
+  "catalogue_sources",
+  {
+    entity: text("entity").$type<"work" | "franchise">().notNull(),
+    entityId: uuid("entity_id").notNull(),
+    source: text("source").notNull(),
+    sourceId: text("source_id").notNull(),
+    licence: text("licence").notNull(),
+    fields: jsonb("fields").$type<string[]>().notNull().default([]),
+    fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull(),
+    runId: text("run_id").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.entity, t.entityId, t.source, t.sourceId] }),
+    index("catalogue_sources_source").on(t.source, t.sourceId),
+    index("catalogue_sources_run").on(t.runId),
+  ],
+);
+
+/** data-engineering writes only here; promotion copies checked rows into the product tables. */
+export const staging = pgSchema("staging");
+
+export const catalogueRuns = staging.table("catalogue_runs", {
+  runId: text("run_id").primaryKey(),
+  generatedAt: timestamp("generated_at", { withTimezone: true }).notNull(),
+  bundle: jsonb("bundle").notNull(),
+  report: jsonb("report").$type<Record<string, unknown>>().notNull().default({}),
+  status: text("status").$type<"staged" | "promoted">().notNull().default("staged"),
+  result: jsonb("result"),
+  stagedAt: timestamp("staged_at", { withTimezone: true }).notNull().defaultNow(),
+  promotedAt: timestamp("promoted_at", { withTimezone: true }),
+});

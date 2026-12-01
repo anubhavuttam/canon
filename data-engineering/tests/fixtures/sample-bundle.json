@@ -1,0 +1,100 @@
+{
+ "version": 1,
+ "runId": "20260101T000000Z",
+ "generatedAt": "2026-01-01T00:00:00+00:00",
+ "sources": [
+  {"source": "wikidata", "licence": "CC0-1.0", "url": "https://www.wikidata.org", "attribution": null},
+  {"source": "tvmaze", "licence": "CC-BY-SA-4.0", "url": "https://www.tvmaze.com", "attribution": "TV data and images from TVmaze"}
+ ],
+ "franchises": [
+  {
+   "key": "franchise:sample-saga",
+   "slug": "sample-saga",
+   "name": "Sample Saga",
+   "description": "A test franchise.",
+   "provenance": [{"source": "wikidata", "sourceId": "Q900001", "licence": "CC0-1.0", "fetchedAt": "2026-01-01T00:00:00+00:00", "fields": ["works"]}]
+  }
+ ],
+ "works": [
+  {
+   "key": "wikidata:Q900010",
+   "slug": "sample-saga-book",
+   "type": "book",
+   "title": "Sample Saga",
+   "synopsis": "The novel that started it.",
+   "releaseDate": "1990-01-01",
+   "releaseDatePrecision": "year",
+   "progressUnit": "page",
+   "totalUnits": 412,
+   "coverUrl": "https://covers.openlibrary.org/b/id/1-L.jpg",
+   "altTitles": [],
+   "externalIds": [{"source": "wikidata", "id": "Q900010"}, {"source": "openlibrary", "id": "OL900010W"}],
+   "provenance": [
+    {"source": "wikidata", "sourceId": "Q900010", "licence": "CC0-1.0", "fetchedAt": "2026-01-01T00:00:00+00:00", "fields": ["title", "type", "releaseDate"]},
+    {"source": "openlibrary", "sourceId": "OL900010W", "licence": "Open Library (no rights asserted)", "fetchedAt": "2026-01-01T00:00:00+00:00", "fields": ["coverUrl", "synopsis"]}
+   ]
+  },
+  {
+   "key": "tvmaze_season:900021",
+   "slug": "sample-saga-season-1",
+   "type": "anime",
+   "title": "Sample Saga: Season 1",
+   "synopsis": "The adaptation begins.",
+   "releaseDate": "2020-04-05",
+   "releaseDatePrecision": "day",
+   "progressUnit": "episode",
+   "totalUnits": 12,
+   "coverUrl": "https://static.tvmaze.com/uploads/images/original_untouched/1/1.jpg",
+   "altTitles": [{"title": "サンプル・サーガ", "language": "ja"}],
+   "externalIds": [{"source": "tvmaze_season", "id": "900021"}],
+   "provenance": [
+    {"source": "wikidata", "sourceId": "Q900020", "licence": "CC0-1.0", "fetchedAt": "2026-01-01T00:00:00+00:00", "fields": ["type"]},
+    {"source": "tvmaze", "sourceId": "season:900021", "licence": "CC-BY-SA-4.0", "fetchedAt": "2026-01-01T00:00:00+00:00", "fields": ["title", "releaseDate", "totalUnits", "synopsis", "coverUrl"]}
+   ]
+  },
+  {
+   "key": "tvmaze_season:900022",
+   "slug": "sample-saga-season-2",
+   "type": "anime",
+   "title": "Sample Saga: Season 2",
+   "synopsis": null,
+   "releaseDate": "2022-04-03",
+   "releaseDatePrecision": "day",
+   "progressUnit": "episode",
+   "totalUnits": null,
+   "coverUrl": null,
+   "altTitles": [],
+   "externalIds": [{"source": "tvmaze_season", "id": "900022"}],
+   "provenance": [
+    {"source": "tvmaze", "sourceId": "season:900022", "licence": "CC-BY-SA-4.0", "fetchedAt": "2026-01-01T00:00:00+00:00", "fields": ["title", "releaseDate"]}
+   ]
+  },
+  {
+   "key": "wikidata:Q900030",
+   "slug": "sample-saga-game",
+   "type": "game",
+   "title": "Sample Saga",
+   "synopsis": null,
+   "releaseDate": null,
+   "releaseDatePrecision": null,
+   "progressUnit": "hour",
+   "totalUnits": null,
+   "coverUrl": null,
+   "altTitles": [],
+   "externalIds": [{"source": "wikidata", "id": "Q900030"}, {"source": "igdb", "id": "sample-saga"}],
+   "provenance": [{"source": "wikidata", "sourceId": "Q900030", "licence": "CC0-1.0", "fetchedAt": "2026-01-01T00:00:00+00:00", "fields": ["title", "type"]}]
+  }
+ ],
+ "franchiseWorks": [
+  {"franchise": "franchise:sample-saga", "work": "wikidata:Q900010", "position": 0},
+  {"franchise": "franchise:sample-saga", "work": "tvmaze_season:900021", "position": 1},
+  {"franchise": "franchise:sample-saga", "work": "tvmaze_season:900022", "position": 2},
+  {"franchise": "franchise:sample-saga", "work": "wikidata:Q900030", "position": 3}
+ ],
+ "relations": [
+  {"from": "tvmaze_season:900021", "to": "wikidata:Q900010", "kind": "adaptation", "source": "wikidata"},
+  {"from": "tvmaze_season:900022", "to": "tvmaze_season:900021", "kind": "sequel", "source": "tvmaze"}
+ ],
+ "rejects": [{"source": "wikidata", "sourceId": "Q900099", "reason": "unknown media type: Q131436 (board game)"}],
+ "report": {"works": 4, "passed": true}
+}

@@ -12,7 +12,9 @@
     "setup": "tsx src/scripts/setup.ts",
     "seed": "tsx src/scripts/seed.ts",
     "typecheck": "tsc --noEmit",
-    "reset": "tsx src/scripts/reset.ts"
+    "reset": "tsx src/scripts/reset.ts",
+    "import": "tsx src/scripts/import-catalogue.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "@canon/core": "workspace:*",
@@ -20,13 +22,15 @@
     "better-auth": "1.7.29",
     "drizzle-orm": "^0.45.4",
     "pg": "^8.16.0",
-    "uuidv7": "^1.0.2"
+    "uuidv7": "^1.0.2",
+    "zod": "^3.25.0"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
     "@types/pg": "^8.15.4",
     "drizzle-kit": "^0.31.1",
     "tsx": "^4.20.3",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.7"
   }
 }
