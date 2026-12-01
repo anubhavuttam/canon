@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PeopleList } from "../../../../components/PeopleList";
 import { personalApi } from "../../../../lib/api";
+import { getMe } from "../../../../lib/session";
 
 type Props = { params: Promise<{ username: string }> };
 
@@ -12,7 +13,7 @@ export default async function FollowersPage({ params }: Props) {
   const [profile, people, me] = await Promise.all([
     personalApi.profile(username),
     personalApi.followers(username).catch(() => []),
-    personalApi.me().catch(() => null),
+    getMe().catch(() => null),
   ]);
   if (!profile) notFound();
   return (

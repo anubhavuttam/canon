@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { MEDIA_LABELS, formatReleaseDate, type EditorOrderDto, type OrderRevisionDto } from "@canon/core";
 import { browserApi } from "../lib/browser-api";
+import { errorMessage } from "../lib/errors";
 
 const STATUS_STYLE = {
   draft: "bg-amber-100 text-amber-900",
@@ -29,7 +30,7 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
         if (revisions) setRevisions(await browserApi.editor.revisions(order.id));
         router.refresh();
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Couldn't save");
+        setError(errorMessage(e, "Couldn't save that change. Try again."));
       }
     });
   };
@@ -98,6 +99,9 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
             placeholder="What changed? (required)"
+            aria-label="What changed? (required)"
+            required
+            maxLength={500}
             className="min-w-64 flex-1 rounded-lg border border-line px-3 py-2 text-sm"
           />
           <button
@@ -116,7 +120,7 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
           >
             Save order
           </button>
-          <button type="button" onClick={() => setSteps(order.steps)} className="text-sm font-semibold underline">
+          <button type="button" disabled={pending} onClick={() => setSteps(order.steps)} className="text-sm font-semibold underline">
             Undo changes
           </button>
         </div>

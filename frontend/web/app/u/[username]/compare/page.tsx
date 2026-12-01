@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { MEDIA_LABELS, starAverage } from "@canon/core";
 import { ArtTile, Avatar } from "../../../../components/ui";
 import { personalApi } from "../../../../lib/api";
+import { requireMe } from "../../../../lib/session";
 
 type Props = { params: Promise<{ username: string }> };
 
@@ -10,8 +11,10 @@ export const metadata = { title: "Compare taste" };
 
 export default async function ComparePage({ params }: Props) {
   const { username } = await params;
-  const [data, me] = await Promise.all([personalApi.compare(username), personalApi.me().catch(() => null)]);
-  if (!data || !me) notFound();
+  // Comparing needs your own logs: signed-out visitors sign in and come back, rather than seeing "not found".
+  const me = await requireMe(`/u/${encodeURIComponent(username)}/compare`);
+  const data = await personalApi.compare(username);
+  if (!data) notFound();
   const them = data.them;
   const name = them.displayName ?? them.username;
 

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { MEDIA_LABELS, RATING_SCALES, RATING_SCALE_LABELS, scoreOnScale, type MeDto, type RatingScale, type WorkSummary } from "@canon/core";
 import { browserApi } from "../lib/browser-api";
+import { errorMessage } from "../lib/errors";
 
 export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] }) {
   const router = useRouter();
@@ -16,6 +17,7 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   const save = () => {
+    if (pending) return;
     setMessage(null);
     startTransition(async () => {
       try {
@@ -24,7 +26,7 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
         setMessage({ ok: true, text: "Saved." });
         router.refresh();
       } catch (e) {
-        setMessage({ ok: false, text: e instanceof Error ? e.message : "Couldn't save" });
+        setMessage({ ok: false, text: errorMessage(e, "Couldn't save your settings. Try again.") });
       }
     });
   };
