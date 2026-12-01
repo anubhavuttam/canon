@@ -1,0 +1,24 @@
+# Optional: real Postgres + Redis for when you outgrow embedded PGlite
+# (e.g. to run the API and worker at the same time). Start with: docker compose -f infra/docker-compose.yml up -d
+name: canon
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: canon
+      POSTGRES_PASSWORD: canon
+      POSTGRES_DB: canon
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # Not used by the starter yet; reserved for caching, rate limiting and BullMQ queues.
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:

@@ -12,8 +12,7 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "db:setup": "pnpm --filter @canon/db setup",
-    "db:seed": "pnpm --filter @canon/db seed",
-    "sync:anilist": "pnpm --filter @canon/worker sync:anilist"
+    "db:seed": "pnpm --filter @canon/db seed"
   },
   "pnpm": {
     "ignoredBuiltDependencies": ["esbuild"],

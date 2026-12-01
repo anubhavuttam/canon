@@ -18,14 +18,14 @@ importers:
         specifier: ^5.8.3
         version: 5.8.3
 
-  apps/api:
+  backend/api:
     dependencies:
       '@canon/core':
         specifier: workspace:*
-        version: link:../../packages/core
+        version: link:../../shared/core
       '@canon/db':
         specifier: workspace:*
-        version: link:../../packages/db
+        version: link:../db
       '@fastify/cors':
         specifier: ^11.0.1
         version: 11.4.3
@@ -58,11 +58,67 @@ importers:
         specifier: ^5.8.3
         version: 5.8.3
 
-  apps/mobile:
+  backend/db:
     dependencies:
       '@canon/core':
         specifier: workspace:*
-        version: link:../../packages/core
+        version: link:../../shared/core
+      '@electric-sql/pglite':
+        specifier: ^0.3.4
+        version: 0.3.16
+      drizzle-orm:
+        specifier: ^0.44.2
+        version: 0.44.7(@electric-sql/pglite@0.3.16)(@types/pg@8.23.1)(pg@8.23.1)
+      pg:
+        specifier: ^8.16.0
+        version: 8.23.1
+      uuidv7:
+        specifier: ^1.0.2
+        version: 1.2.1
+    devDependencies:
+      '@types/node':
+        specifier: ^22.15.0
+        version: 22.20.7
+      '@types/pg':
+        specifier: ^8.15.4
+        version: 8.23.1
+      drizzle-kit:
+        specifier: ^0.31.1
+        version: 0.31.11
+      tsx:
+        specifier: ^4.20.3
+        version: 4.23.15
+      typescript:
+        specifier: ^5.8.3
+        version: 5.8.3
+
+  backend/worker:
+    dependencies:
+      '@canon/core':
+        specifier: workspace:*
+        version: link:../../shared/core
+      '@canon/db':
+        specifier: workspace:*
+        version: link:../db
+      drizzle-orm:
+        specifier: ^0.44.2
+        version: 0.44.7(@electric-sql/pglite@0.3.16)(@types/pg@8.23.1)(pg@8.23.1)
+    devDependencies:
+      '@types/node':
+        specifier: ^22.15.0
+        version: 22.20.7
+      tsx:
+        specifier: ^4.20.3
+        version: 4.23.15
+      typescript:
+        specifier: ^5.8.3
+        version: 5.8.3
+
+  frontend/mobile:
+    dependencies:
+      '@canon/core':
+        specifier: workspace:*
+        version: link:../../shared/core
       expo:
         specifier: ~53.0.0
         version: 53.0.27(@babel/core@7.29.16)(react-native@0.79.7(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.0.0))(react@19.0.0)
@@ -86,11 +142,11 @@ importers:
         specifier: ~5.8.3
         version: 5.8.3
 
-  apps/web:
+  frontend/web:
     dependencies:
       '@canon/core':
         specifier: workspace:*
-        version: link:../../packages/core
+        version: link:../../shared/core
       next:
         specifier: ^15.3.4
         version: 15.5.29(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -120,68 +176,12 @@ importers:
         specifier: ^5.8.3
         version: 5.8.3
 
-  apps/worker:
-    dependencies:
-      '@canon/core':
-        specifier: workspace:*
-        version: link:../../packages/core
-      '@canon/db':
-        specifier: workspace:*
-        version: link:../../packages/db
-      drizzle-orm:
-        specifier: ^0.44.2
-        version: 0.44.7(@electric-sql/pglite@0.3.16)(@types/pg@8.23.1)(pg@8.23.1)
-    devDependencies:
-      '@types/node':
-        specifier: ^22.15.0
-        version: 22.20.7
-      tsx:
-        specifier: ^4.20.3
-        version: 4.23.15
-      typescript:
-        specifier: ^5.8.3
-        version: 5.8.3
-
-  packages/core:
+  shared/core:
     dependencies:
       zod:
         specifier: ^3.25.0
         version: 3.25.76
     devDependencies:
-      typescript:
-        specifier: ^5.8.3
-        version: 5.8.3
-
-  packages/db:
-    dependencies:
-      '@canon/core':
-        specifier: workspace:*
-        version: link:../core
-      '@electric-sql/pglite':
-        specifier: ^0.3.4
-        version: 0.3.16
-      drizzle-orm:
-        specifier: ^0.44.2
-        version: 0.44.7(@electric-sql/pglite@0.3.16)(@types/pg@8.23.1)(pg@8.23.1)
-      pg:
-        specifier: ^8.16.0
-        version: 8.23.1
-      uuidv7:
-        specifier: ^1.0.2
-        version: 1.2.1
-    devDependencies:
-      '@types/node':
-        specifier: ^22.15.0
-        version: 22.20.7
-      '@types/pg':
-        specifier: ^8.15.4
-        version: 8.23.1
-      drizzle-kit:
-        specifier: ^0.31.1
-        version: 0.31.11
-      tsx:
-        specifier: ^4.20.3
-        version: 4.23.15
       typescript:
         specifier: ^5.8.3
         version: 5.8.3
