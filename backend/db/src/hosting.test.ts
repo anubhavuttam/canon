@@ -38,8 +38,8 @@ describe("hosted database settings", () => {
   });
 
   it("always uses TLS for a hosted database, and checks the server when given its certificate", () => {
-    expect(connectionConfig("postgres://canon:canon@localhost:5432/canon", undefined)).not.toHaveProperty("ssl");
-    const plain = connectionConfig(hosted, undefined);
+    expect(connectionConfig("postgres://canon:canon@localhost:5432/canon", "")).not.toHaveProperty("ssl");
+    const plain = connectionConfig(hosted, "");
     expect(plain.ssl).toEqual({ rejectUnauthorized: false });
     expect(plain.connectionString).not.toContain("sslmode");
     expect(plain.connectionString).toContain("p%40ss");
@@ -51,7 +51,7 @@ describe("hosted database settings", () => {
   it("won't run the live site without checking the server's certificate", () => {
     vi.stubEnv("VERCEL", "1");
     try {
-      expect(() => connectionConfig(hosted, undefined)).toThrow(/DATABASE_CA_CERT/);
+      expect(() => connectionConfig(hosted, "")).toThrow(/DATABASE_CA_CERT/);
       expect(() => connectionConfig(hosted, "-----BEGIN CERTIFICATE-----")).not.toThrow();
     } finally {
       vi.unstubAllEnvs();
