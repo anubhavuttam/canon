@@ -110,8 +110,16 @@ def _season_title(show_title: str, season: tvmaze.Season, only_one: bool) -> str
 
 
 def _split_seasons(base: Work, item: wikidata.Item, show: tvmaze.Show, matched: Matched) -> list[Work]:
-    """One work per TVmaze season. Unaired seasons (no premiere date and no episodes) are left out."""
-    seasons = [s for s in show.seasons if s.premiere or s.episodes]
+    """One work per TVmaze season.
+
+    Left out: unaired seasons we know nothing about (no premiere date and no episodes), and undated
+    seasons of a show that has ended. The second kind never aired: Death Note has a leftover "season 2"
+    whose episodes are already counted in season 1.
+    """
+    seasons = [s for s in show.seasons if s.premiere or (s.episodes and not show.ended)]
+    never_aired = sum(1 for s in show.seasons if s.episodes and s not in seasons)
+    if never_aired:
+        matched.methods["tvmaze season left out (undated, show ended)"] += never_aired
     if not seasons:
         return []
     show_title = base.title
@@ -126,7 +134,10 @@ def _split_seasons(base: Work, item: wikidata.Item, show: tvmaze.Show, matched: 
         work.key = f"tvmaze_season:{s.id}" if not only_one else base.key
         work.title = _season_title(show_title, s, only_one)
         work.synopsis = summary
-        work.release_date, work.release_date_precision = (date, precision) if date else (base.release_date, base.release_date_precision)
+        # The series' own date is when it began, so it can only stand in for an undated only season.
+        # An announced season 5 has no date yet.
+        if date or not only_one:
+            work.release_date, work.release_date_precision = date, precision
         work.total_units = s.episodes if s.episodes and s.episodes > 0 else (base.total_units if only_one else None)
         work.cover_url = s.image or show.image
         if only_one:

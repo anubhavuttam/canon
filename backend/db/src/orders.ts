@@ -1,7 +1,7 @@
-import { and, asc, eq, sql } from "drizzle-orm";
-import type { OrderStatus } from "@canon/core";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import type { DatePrecision, OrderStatus, RelationKind } from "@canon/core";
 import type { Db, Tx } from "./client";
-import { franchiseWorks, viewingOrderRevisions, viewingOrders, viewingOrderSteps, works } from "./schema";
+import { franchiseWorks, viewingOrderRevisions, viewingOrders, viewingOrderSteps, workRelations, works } from "./schema";
 
 type Executor = Db | Tx;
 
@@ -18,18 +18,85 @@ export interface OrderSnapshot {
   steps: { workId: string; note: string | null; noteSpoiler: boolean; placedBy: string }[];
 }
 
+interface DatedWork {
+  workId: string;
+  releaseDate: string | null;
+  releaseDatePrecision: DatePrecision | null;
+}
+
+// "A is a … of B" means A came out after B. (A prequel is about the story, so it says nothing here.)
+const CAME_AFTER: readonly RelationKind[] = ["sequel", "adaptation", "remake"];
+
+/**
+ * Places works whose date is only known to the year or month. They are stored as that period's first
+ * day, which would put a sequel from "2006" before a first film from June 2006. Such a work is moved
+ * after the works it follows, adapts or remakes, but never out of its own year or month.
+ * Works with an exact date or none stay where they are. `rows` must already be in date order.
+ */
+export function placeVagueDates<T extends DatedWork>(
+  rows: T[],
+  relations: { fromWorkId: string; toWorkId: string; kind: RelationKind }[],
+): T[] {
+  const byId = new Map(rows.map((r) => [r.workId, r]));
+  const earlier = new Map<string, string[]>();
+  for (const r of relations) {
+    if (!CAME_AFTER.includes(r.kind) || !byId.has(r.toWorkId)) continue;
+    earlier.set(r.fromWorkId, [...(earlier.get(r.fromWorkId) ?? []), r.toWorkId]);
+  }
+
+  // `date` is where a work sorts; `after` puts it behind the work that gave it that date.
+  const places = new Map<string, { date: string; after: number }>();
+  const place = (row: T): { date: string; after: number } => {
+    const known = places.get(row.workId);
+    if (known) return known;
+    const own = { date: row.releaseDate ?? "9999-12-31", after: 0 };
+    places.set(row.workId, own); // also ends the recursion if relations form a loop
+    const end =
+      row.releaseDate && row.releaseDatePrecision === "year"
+        ? `${row.releaseDate.slice(0, 4)}-12-31`
+        : row.releaseDate && row.releaseDatePrecision === "month"
+          ? `${row.releaseDate.slice(0, 7)}-31`
+          : null;
+    if (!end) return own;
+    for (const id of earlier.get(row.workId) ?? []) {
+      const other = place(byId.get(id)!);
+      if (other.date > end || other.date < own.date) continue;
+      own.after = other.date > own.date ? other.after + 1 : Math.max(own.after, other.after + 1);
+      own.date = other.date;
+    }
+    return own;
+  };
+  for (const row of rows) place(row);
+
+  // The sort is stable, so everything else keeps its order.
+  return [...rows].sort((a, b) => {
+    const [x, y] = [place(a), place(b)];
+    return x.date < y.date ? -1 : x.date > y.date ? 1 : x.after - y.after;
+  });
+}
+
 /**
  * Regenerates a franchise's release order from release dates.
  * Ties (same day, or no date) fall back to the editor-set franchise position, then title.
+ * Dates known only to the year or month also use the works' relations (placeVagueDates).
  * Runs in the worker on `franchise.works_changed`; always published.
  */
 export async function rebuildReleaseOrder(tx: Executor, franchiseId: string): Promise<void> {
-  const rows = await tx
-    .select({ workId: works.id })
+  const dated = await tx
+    .select({ workId: works.id, releaseDate: works.releaseDate, releaseDatePrecision: works.releaseDatePrecision })
     .from(franchiseWorks)
     .innerJoin(works, eq(works.id, franchiseWorks.workId))
     .where(eq(franchiseWorks.franchiseId, franchiseId))
     .orderBy(sql`${works.releaseDate} asc nulls last`, asc(franchiseWorks.position), asc(works.title));
+  const ids = dated.map((r) => r.workId);
+  const relations = ids.length
+    ? await tx
+        .select()
+        .from(workRelations)
+        .where(and(inArray(workRelations.fromWorkId, ids), inArray(workRelations.toWorkId, ids)))
+        .orderBy(asc(workRelations.fromWorkId), asc(workRelations.toWorkId), asc(workRelations.kind))
+    : [];
+  const rows = placeVagueDates(dated, relations);
 
   const [order] = await tx
     .insert(viewingOrders)

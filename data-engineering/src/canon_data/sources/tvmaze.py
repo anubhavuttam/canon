@@ -36,6 +36,7 @@ class Show:
     image: str | None
     premiered: str | None
     language: str | None
+    ended: bool
     seasons: list[Season]
     url: str
     fetched_at: str
@@ -84,6 +85,7 @@ def show(fetcher: Fetcher, show_id: str | int, today: str | None = None) -> Show
         image=_image(data.get("image")),
         premiered=data.get("premiered"),
         language=data.get("language"),
+        ended=data.get("status") == "Ended",
         seasons=sorted(seasons, key=lambda s: s.number),
         url=data.get("url") or f"https://www.tvmaze.com/shows/{show_id}",
         fetched_at=res.fetched_at,

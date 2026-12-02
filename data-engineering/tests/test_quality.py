@@ -65,3 +65,11 @@ def test_row_count_drift_needs_a_person_to_accept_it():
     accepted = run_gate(works, FR, links("A"), [], previous_counts={"wikidata": 10}, accept_drift=True)
     assert accepted.passed
     assert accepted.checks["row count drift"].startswith("accepted")
+
+
+def test_a_season_dated_before_the_one_it_follows_is_reported():
+    works = [work("S1", release_date="2019-12-20"), work("S2", release_date="2019-12-20"), work("S3")]
+    rels = [Relation(from_="S2", to="S1", kind="sequel", source="tvmaze"), Relation(from_="S3", to="S2", kind="sequel", source="tvmaze")]
+    gate = run_gate(works, FR, links("S1", "S2", "S3"), rels)
+    assert gate.passed
+    assert "S2" in gate.checks["season dates"] and "S3" not in gate.checks["season dates"]

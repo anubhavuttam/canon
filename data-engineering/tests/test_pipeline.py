@@ -203,6 +203,33 @@ def test_a_show_keeps_its_season_1_work_when_a_second_season_airs(tmp_path: Path
     assert ("tvmaze_season", "5001") in {(e.source, e.id) for e in season1.external_ids}
 
 
+def test_an_undated_season_never_gets_the_shows_start_date(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    def build(name: str):
+        f = Fetcher(cache_dir=tmp_path / name, client=httpx.Client(transport=httpx.MockTransport(handler)), sleep=lambda s: None)
+        bundle, _ = run(SPEC, f, out_dir=tmp_path / f"out-{name}", now=NOW, log=lambda *_: None)
+        return bundle, {w.key: w for w in bundle.works}
+
+    # The series' own date on Wikidata, and a third season with an episode count but no premiere date.
+    monkeypatch.setattr(f"{__name__}.DATES", [*DATES, {"w": uri("Q20"), "dp": lit("P580"), "date": lit("2018-04-01T00:00:00Z"), "prec": lit("11")}])
+    seasons = [dict(s) for s in TVMAZE["_embedded"]["seasons"]]
+    seasons[2]["episodeOrder"] = 8
+    monkeypatch.setitem(TVMAZE["_embedded"], "seasons", seasons)
+
+    # Still running (like The Witcher's season 5): announced, so it's kept without a date and comes last.
+    monkeypatch.setitem(TVMAZE, "status", "Running")
+    bundle, works = build("running")
+    s3 = works["tvmaze_season:5003"]
+    assert (s3.release_date, s3.release_date_precision, s3.total_units) == (None, None, 8)
+    assert max(bundle.franchise_works, key=lambda x: x.position).work == "tvmaze_season:5003"
+    assert bundle.report["checks"]["season dates"] == "ok"
+
+    # Ended (like Death Note's "season 2"): it never aired.
+    monkeypatch.setitem(TVMAZE, "status", "Ended")
+    bundle, works = build("ended")
+    assert "tvmaze_season:5003" not in works and "tvmaze_season:5002" in works
+    assert bundle.report["matchesByMethod"]["tvmaze season left out (undated, show ended)"] == 1
+
+
 def test_only_https_covers_are_kept(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     seasons = [dict(s) for s in TVMAZE["_embedded"]["seasons"]]
     seasons[0]["image"] = {"original": "http://static.tvmaze.com/s1.jpg"}
