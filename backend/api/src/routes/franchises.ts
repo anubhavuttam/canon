@@ -18,6 +18,7 @@ import {
   listItems,
   lists,
   logEvents,
+  placeVagueDates,
   userEntries,
   users,
   viewingOrders,
@@ -118,6 +119,7 @@ export const franchiseRoutes =
                 .select()
                 .from(workRelations)
                 .where(and(inArray(workRelations.fromWorkId, workIds), inArray(workRelations.toWorkId, workIds)))
+                .orderBy(asc(workRelations.fromWorkId), asc(workRelations.toWorkId), asc(workRelations.kind))
             : none<typeof workRelations.$inferSelect>(),
           req.userId && workIds.length
             ? db
@@ -173,6 +175,12 @@ export const franchiseRoutes =
             : none<{ id: string; title: string; owner: string; itemCount: number }>(),
         ]);
 
+        // The same order as the stored release order (rebuildReleaseOrder), also when none is published.
+        const worksInOrder = placeVagueDates(
+          workRows.map(({ work }) => ({ work, workId: work.id, releaseDate: work.releaseDate, releaseDatePrecision: work.releaseDatePrecision })),
+          relations,
+        );
+
         const steps = order ? (stepsByOrder.get(order.id) ?? []) : [];
         const progress = orderProgress(
           steps.map((s) => s.work),
@@ -200,7 +208,7 @@ export const franchiseRoutes =
           slug: franchise.slug,
           name: franchise.name,
           description: franchise.description,
-          works: workRows.map((r) => toWorkSummary(r.work)),
+          works: worksInOrder.map((r) => toWorkSummary(r.work)),
           relations,
           myEntries: myEntries.map(toEntryDto),
           orders: publishedOrders.map(toOrderSummary),

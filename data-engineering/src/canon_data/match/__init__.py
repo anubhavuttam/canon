@@ -113,13 +113,13 @@ def _split_seasons(base: Work, item: wikidata.Item, show: tvmaze.Show, matched: 
     """One work per TVmaze season.
 
     Left out: unaired seasons we know nothing about (no premiere date and no episodes), and undated
-    seasons of a show that has ended. The second kind never aired: Death Note has a leftover "season 2"
-    whose episodes are already counted in season 1.
+    seasons of an ended show with no regular episodes listed. The second kind never aired: Death Note has
+    a leftover "season 2" with an episode order but only two specials listed.
     """
-    seasons = [s for s in show.seasons if s.premiere or (s.episodes and not show.ended)]
+    seasons = [s for s in show.seasons if s.premiere or (s.episodes and (s.listed or not show.ended))]
     never_aired = sum(1 for s in show.seasons if s.episodes and s not in seasons)
     if never_aired:
-        matched.methods["tvmaze season left out (undated, show ended)"] += never_aired
+        matched.methods["tvmaze season left out (undated and no episodes listed, show ended)"] += never_aired
     if not seasons:
         return []
     show_title = base.title

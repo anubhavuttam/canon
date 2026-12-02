@@ -1,6 +1,6 @@
 """Franchises and relations from Wikidata's links.
 
-- follows (P155) / followed by (P156) → sequel
+- follows (P155) / followed by (P156) → sequel (of a show's last dated season, not one only announced)
 - based on (P144) → adaptation
 - seasons split from one series → each season is a sequel of the one before
 
@@ -24,16 +24,19 @@ def relations(ex: Extracted, matched: Matched) -> list[Relation]:
         if frm != to:
             out.setdefault((frm, to, kind), Relation(from_=frm, to=to, kind=kind, source=source))
 
+    def last(keys: list[str]) -> str:
+        return next((k for k in reversed(keys) if matched.works[k].release_date), keys[-1])
+
     for qid, keys in matched.by_item.items():
         if not keys:
             continue
         item = ex.items[qid]
-        head, tail = keys[0], keys[-1]
+        head, tail = keys[0], last(keys)
         for prev, nxt in zip(keys, keys[1:]):
             add(nxt, prev, "sequel", "tvmaze")
         for other in item.statements.get("follows", []):
             if matched.by_item.get(other):
-                add(head, matched.by_item[other][-1], "sequel", "wikidata")
+                add(head, last(matched.by_item[other]), "sequel", "wikidata")
         for other in item.statements.get("followed_by", []):
             if matched.by_item.get(other):
                 add(matched.by_item[other][0], tail, "sequel", "wikidata")

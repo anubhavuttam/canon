@@ -38,3 +38,23 @@ def test_counts_episodes_when_tvmaze_has_no_episode_order(tmp_path: Path):
     f = Fetcher(cache_dir=tmp_path, client=httpx.Client(transport=httpx.MockTransport(handler)), sleep=lambda s: None)
     show = tvmaze.show(f, 7, today="2026-12-01")
     assert [s.episodes for s in show.seasons] == [12, None]  # an unaired season isn't counted
+
+
+def test_checks_the_episode_list_of_undated_seasons_only_when_the_show_has_ended(tmp_path: Path):
+    def show(status: str) -> tvmaze.Show:
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/shows/8":
+                seasons = [
+                    {"id": 81, "number": 1, "episodeOrder": 10, "premiereDate": "2001-01-01"},
+                    {"id": 82, "number": 2, "episodeOrder": 18, "premiereDate": None},
+                    {"id": 83, "number": 3, "episodeOrder": None, "premiereDate": None},
+                ]
+                return httpx.Response(200, json={"id": 8, "name": "Show", "status": status, "_embedded": {"seasons": seasons}})
+            assert status == "Ended", request.url
+            return httpx.Response(200, json={"/seasons/82/episodes": [{"type": "insignificant_special"}], "/seasons/83/episodes": [{"type": "regular"}] * 6}[request.url.path])
+
+        f = Fetcher(cache_dir=tmp_path / status, client=httpx.Client(transport=httpx.MockTransport(handler)), sleep=lambda s: None)
+        return tvmaze.show(f, 8, today="2026-12-01")
+
+    assert [(s.episodes, s.listed) for s in show("Ended").seasons] == [(10, None), (18, None), (6, 6)]
+    assert [(s.episodes, s.listed) for s in show("Running").seasons] == [(10, None), (18, None), (None, None)]

@@ -74,6 +74,10 @@ TVMAZE = {
 }
 
 
+# TVmaze season ID -> its episode list. Only undated seasons of an ended show are looked up in these tests.
+EPISODES: dict[str, list[dict]] = {}
+
+
 def sparql_answer(query: str) -> list[dict]:
     if "SELECT DISTINCT ?w" in query:
         return [{"w": uri(q)} for q in ("Q10", "Q20", "Q30", "Q40", "Q50", "Q60", "Q70")]
@@ -98,6 +102,8 @@ def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"results": {"bindings": sparql_answer(query)}})
     if url.startswith("https://api.tvmaze.com/shows/500"):
         return httpx.Response(200, json=TVMAZE)
+    if request.url.path.startswith("/seasons/"):
+        return httpx.Response(200, json=EPISODES[request.url.path.split("/")[2]])
     if url.startswith("https://en.wikipedia.org/api/rest_v1/page/summary/Sample%20%28manga%29"):
         return httpx.Response(200, json={"type": "standard", "title": "Sample (manga)", "extract": "Sample is a manga by J. K. Author. It is a test. It has chapters. More text."})
     if url.startswith("https://en.wikipedia.org/api/rest_v1/page/summary/"):
@@ -222,12 +228,24 @@ def test_an_undated_season_never_gets_the_shows_start_date(tmp_path: Path, monke
     assert (s3.release_date, s3.release_date_precision, s3.total_units) == (None, None, 8)
     assert max(bundle.franchise_works, key=lambda x: x.position).work == "tvmaze_season:5003"
     assert bundle.report["checks"]["season dates"] == "ok"
+    # The film follows the last season that has a date, not the announced one.
+    assert [r.to for r in bundle.relations if r.from_ == "wikidata:Q30"] == ["tvmaze_season:5002"]
 
-    # Ended (like Death Note's "season 2"): it never aired.
+    # Ended, with only specials listed (like Death Note's "season 2"): it never aired.
+    left_out = "tvmaze season left out (undated and no episodes listed, show ended)"
     monkeypatch.setitem(TVMAZE, "status", "Ended")
+    monkeypatch.setitem(EPISODES, "5003", [{"type": "insignificant_special"}] * 2)
     bundle, works = build("ended")
     assert "tvmaze_season:5003" not in works and "tvmaze_season:5002" in works
-    assert bundle.report["matchesByMethod"]["tvmaze season left out (undated, show ended)"] == 1
+    assert bundle.report["matchesByMethod"][left_out] == 1
+
+    # Ended, with regular episodes listed: it aired, TVmaze just has no dates for it.
+    monkeypatch.setitem(EPISODES, "5003", [{"type": "regular"}] * 8)
+    bundle, works = build("ended-aired")
+    s3 = works["tvmaze_season:5003"]
+    assert (s3.release_date, s3.total_units) == (None, 8)
+    assert ("tvmaze_season:5003", "tvmaze_season:5002") in {(r.from_, r.to) for r in bundle.relations}
+    assert left_out not in bundle.report["matchesByMethod"]
 
 
 def test_only_https_covers_are_kept(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):

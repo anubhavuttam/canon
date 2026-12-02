@@ -73,3 +73,11 @@ def test_a_season_dated_before_the_one_it_follows_is_reported():
     gate = run_gate(works, FR, links("S1", "S2", "S3"), rels)
     assert gate.passed
     assert "S2" in gate.checks["season dates"] and "S3" not in gate.checks["season dates"]
+
+
+def test_a_dated_season_after_an_undated_one_is_reported():
+    works = [work("S1", release_date="2019-12-20"), work("S2"), work("S3", release_date="2021-04-01"), work("S4"), work("S5")]
+    rels = [Relation(from_=f"S{n + 1}", to=f"S{n}", kind="sequel", source="tvmaze") for n in range(1, 5)]
+    gate = run_gate(works, FR, links("S1", "S2", "S3", "S4", "S5"), rels)
+    assert gate.passed
+    assert gate.checks["season dates"].endswith("['S3']")
