@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": { "**": false, "main": true }
+  },
+  "regions": ["bom1"],
+  "services": {
+    "web": {
+      "root": "frontend/web",
+      "framework": "nextjs",
+      "bindings": [{ "type": "service", "service": "api", "format": "url", "env": "API_URL" }]
+    },
+    "api": {
+      "root": "backend/api",
+      "framework": "fastify",
+      "entrypoint": "server.mjs",
+      "buildCommand": "pnpm run build && if [ \"$VERCEL_ENV\" = production ]; then pnpm --filter @canon/db run setup --hosted; fi"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "api" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ],
+  "crons": [{ "path": "/api/cron/outbox", "schedule": "30 20 * * *" }]
+}

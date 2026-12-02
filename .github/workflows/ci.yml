@@ -35,6 +35,10 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      # The same bundle Vercel deploys (vercel.json).
+      - name: Build the API
+        run: pnpm --filter @canon/api build
+
       # API tests run against embedded Postgres (PGlite), so no database service is needed.
       - name: Test
         run: pnpm test

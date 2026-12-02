@@ -4,8 +4,9 @@ import { username } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
 import { authAccounts, authSessions, authVerifications, users, type Db } from "@canon/db";
+import { emailConfigured, sendEmail } from "./email";
 
-/** Where the reset link goes. Real email delivery (Resend or similar) replaces the default logger later. */
+/** Sends the reset link. Default: Resend when RESEND_API_KEY and EMAIL_FROM are set (see email.ts). */
 export type SendResetPassword = (args: { email: string; url: string; token: string }) => Promise<void>;
 
 export interface AuthOptions {
@@ -72,8 +73,18 @@ export function createAuth(db: Db, options: AuthOptions) {
   const sendResetPassword: SendResetPassword =
     options.sendResetPassword ??
     (async ({ email, url }) => {
-      // No email provider yet: the link is printed in the API log in development.
-      console.info(`[auth] Password reset for ${email}: ${url}`);
+      if (emailConfigured()) {
+        await sendEmail({
+          to: email,
+          subject: "Reset your canon password",
+          text: `Someone asked to reset the password for your canon account.\n\nChoose a new password: ${url}\n\nThe link works once, for one hour. If this wasn't you, ignore this email and your password stays the same.`,
+        });
+      } else if (isLocalDevelopment(options.baseURL)) {
+        console.info(`[auth] Password reset for ${email}: ${url}`);
+      } else {
+        // Never log the link on a hosted site: anyone who can read the logs could take over the account.
+        console.error("[auth] Password reset asked for, but no email was sent: set RESEND_API_KEY and EMAIL_FROM");
+      }
     });
 
   return betterAuth({

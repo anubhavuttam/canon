@@ -14,6 +14,7 @@
     "db:setup": "pnpm --filter @canon/db run setup",
     "db:seed": "pnpm --filter @canon/db run seed",
     "db:reset": "pnpm --filter @canon/db run reset",
+    "db:backup": "pnpm --filter @canon/db run backup",
     "db:import": "pnpm --filter @canon/db run import",
     "data:build": "uv --directory data-engineering run canon-data build",
     "test": "turbo run test"

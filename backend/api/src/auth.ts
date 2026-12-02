@@ -19,13 +19,14 @@ const AUTH_PREFIX = "/api/auth/";
  * Who is making the request:
  * 1. A Better Auth session cookie (the web app; sessions are stored in Postgres).
  * 2. Local development only: `x-user-id: <uuid>`, for tests, scripts and the mobile app until it
- *    gets real sign-in. Ignored when NODE_ENV is production or the site isn't on localhost.
+ *    gets real sign-in. Ignored when NODE_ENV is production, the site isn't on localhost, or the
+ *    database is hosted (`allowDevHeader` false): anyone on the same network can reach a local API.
  * Nobody else is signed in. (The old fallback to the seeded "demo" user is gone: sign in as demo instead.)
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- accept an instance with any type provider
-export function registerAuth(app: FastifyInstance<any, any, any, any, any>, db: Db, auth: Auth) {
+export function registerAuth(app: FastifyInstance<any, any, any, any, any>, db: Db, auth: Auth, allowDevHeader = true) {
   // Read per request so tests can switch NODE_ENV.
-  const devHeaderAllowed = () => isLocalDevelopment(auth.options.baseURL);
+  const devHeaderAllowed = () => allowDevHeader && isLocalDevelopment(auth.options.baseURL);
 
   app.decorateRequest("userId", null);
   app.decorateRequest("userRole", null);

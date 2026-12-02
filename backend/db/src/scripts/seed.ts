@@ -406,6 +406,12 @@ const at = (stamp: string) => {
 };
 
 const database = await openDatabase();
+if (database.hosted) {
+  // The demo user is an editor whose password is in the README.
+  console.error("DATABASE_URL is a hosted database: db:seed only adds sample data to a local one. Nothing was changed.");
+  await database.close();
+  process.exit(1);
+}
 await applySchema(database);
 const { db } = database;
 
