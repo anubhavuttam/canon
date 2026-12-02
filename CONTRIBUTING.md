@@ -27,7 +27,18 @@ have to clean up old commits.
 
 ## Workflow
 
-1. **Start a fresh branch from `main`** (also do this after each merged PR):
+1. **Start a fresh branch from `main`** (also do this after each merged PR).
+   `-B` below replaces your local branch, so first check it for commits you never
+   pushed, for example ones made while your last PR waited for approval:
+
+   ```powershell
+   git log --oneline <your-branch> --not --remotes
+   ```
+
+   If that lists any, don't start fresh: bring `main` into your branch as in
+   **When someone else's PR is merged while you're working**, and push with
+   `git push -u origin <your-branch>`. It can also list commits that were already
+   merged; merging is safe either way. Otherwise:
 
    ```powershell
    git checkout main
@@ -84,13 +95,20 @@ git ls-remote --heads origin <your-branch>
 ```
 
 **If that prints nothing**, your branch isn't on GitHub, usually because your last
-PR was merged and GitHub deleted it. `-B` replaces your local branch, so if it has
-commits you never pushed, use the merge steps below instead, with
-`git push -u origin <your-branch>` as the last command. Otherwise, start the branch
-again from your commits:
+PR was merged and GitHub deleted it. `-B` replaces your local branch, so first check
+it for commits you never pushed (you don't need to switch to it):
 
 ```powershell
-git checkout -B <your-branch>
+git log --oneline <your-branch> --not --remotes
+```
+
+If that lists any, use the merge steps below instead, with
+`git push -u origin <your-branch>` as the last command. It can also list commits
+that were already merged; merging is safe either way. If it lists nothing, or Git
+doesn't know the branch, start the branch again from your commits:
+
+```powershell
+git checkout -B <your-branch> main
 git branch -f main origin/main
 git push -u origin <your-branch>
 ```
@@ -108,6 +126,11 @@ git push
 
 If the branch has an open PR, these commits join it. If they don't belong there,
 leave them on your local `main` until that PR is merged, then use the first steps.
+
+If you kept committing on the branch after its PR was merged, this brings the
+merged commits back. Nothing is lost, but if your newer commits change the same
+lines, the PR can show conflicts that the local merge didn't. Run
+`git merge origin/main` before `git push` to see and fix them locally.
 
 If a push is still rejected, ask before forcing anything.
 
