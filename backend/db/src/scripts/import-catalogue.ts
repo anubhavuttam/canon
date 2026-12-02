@@ -1,6 +1,6 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { applySchema, importCatalogue, openDatabase, processOutbox } from "../index";
+import { applyLocalSchema, importCatalogue, openDatabase, processOutbox } from "../index";
 
 // `pnpm db:import [path/to/catalogue.json]`: stages and promotes a bundle built by data-engineering
 // (`uv run canon-data build`). With no path, the newest data-engineering/data/out/<run>/catalogue.json.
@@ -22,7 +22,7 @@ const bundle: unknown = JSON.parse(await readFile(path, "utf8"));
 
 const database = await openDatabase();
 try {
-  await applySchema(database);
+  await applyLocalSchema(database);
   const result = await importCatalogue(database.db, bundle);
   // Build the release orders now, so the first page load shows them.
   while ((await processOutbox(database.db)) > 0) {

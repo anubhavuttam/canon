@@ -1,10 +1,9 @@
 import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
 import swagger from "@fastify/swagger";
-import swaggerUi from "@fastify/swagger-ui";
 import Fastify from "fastify";
 import { jsonSchemaTransform, serializerCompiler, validatorCompiler, type ZodTypeProvider } from "fastify-type-provider-zod";
-import type { Db } from "@canon/db";
+import { drainOutbox, type Db } from "@canon/db";
 import { authRoutes, registerAuth } from "./auth";
 import { authConfigFromEnv, createAuth, isLocalUrl, type AuthOptions } from "./better-auth";
 import { editorRoutes } from "./routes/editor";
@@ -24,6 +23,10 @@ export interface AppOptions {
   auth?: Partial<AuthOptions>;
   /** Which proxies may set X-Forwarded-For (default TRUST_PROXY, or loopback only). See parseTrustProxy. */
   trustProxy?: string;
+  /** False when the database is hosted: turns off the x-user-id development header. Default true. */
+  allowDevHeader?: boolean;
+  /** The daily catch-up job (GET /cron/outbox) must send this as a bearer token. Default CRON_SECRET; unset = off. */
+  cronSecret?: string;
 }
 
 /**
@@ -46,7 +49,14 @@ function parseTrustProxy(value: string): boolean | string | ((address: string, h
 export async function buildApp(db: Db, options: AppOptions = {}) {
   const authConfig = authConfigFromEnv(options.auth);
   const app = Fastify({
-    trustProxy: parseTrustProxy(options.trustProxy ?? process.env.TRUST_PROXY ?? "loopback"),
+    // On Vercel the API is only reachable through Vercel's proxy, which sets X-Forwarded-For itself.
+    trustProxy: parseTrustProxy(options.trustProxy ?? process.env.TRUST_PROXY ?? (process.env.VERCEL ? "true" : "loopback")),
+    // Vercel sends the website's /api/* here with the path unchanged (locally, Next.js strips /api first).
+    // Better Auth's own endpoints really do live under /api/auth.
+    rewriteUrl: (req) => {
+      const url = req.url ?? "/";
+      return url.startsWith("/api/") && !url.startsWith("/api/auth/") ? url.slice("/api".length) : url;
+    },
     logger: options.logger === false ? false : { level: process.env.LOG_LEVEL ?? "info" },
   }).withTypeProvider<ZodTypeProvider>();
   app.setValidatorCompiler(validatorCompiler);
@@ -71,13 +81,24 @@ export async function buildApp(db: Db, options: AppOptions = {}) {
     openapi: { info: { title: "canon API", version: "0.1.0" } },
     transform: jsonSchemaTransform,
   });
-  await app.register(swaggerUi, { routePrefix: "/docs" });
+  // Only in development: the page needs static files that the hosted bundle doesn't carry.
+  if (process.env.NODE_ENV !== "production" && !process.env.VERCEL) {
+    const { default: swaggerUi } = await import("@fastify/swagger-ui");
+    await app.register(swaggerUi, { routePrefix: "/docs" });
+  }
 
   const auth = createAuth(db, authConfig);
-  registerAuth(app, db, auth);
+  registerAuth(app, db, auth, options.allowDevHeader);
   await authRoutes(app, auth);
 
   app.get("/health", async () => ({ ok: true }));
+  // Vercel calls this daily (vercel.json) for any event whose request stopped before processing it.
+  // It also keeps a free Supabase project from being paused as inactive.
+  const cronSecret = options.cronSecret ?? process.env.CRON_SECRET;
+  app.get("/cron/outbox", async (req, reply) => {
+    if (!cronSecret || req.headers.authorization !== `Bearer ${cronSecret}`) return reply.code(401).send({ error: "Unauthorized" });
+    return { processed: await drainOutbox(db) };
+  });
   await app.register(franchiseRoutes(db));
   await app.register(workRoutes(db));
   await app.register(entryRoutes(db));

@@ -64,7 +64,7 @@ Recommendation: keep the TypeScript stack already in the repo for the product, a
 | Search | Postgres trigram (phase 1) | Already working, including native titles | Typesense / Meilisearch: add when typo tolerance or scale demands it |
 | Data engineering | Python 3.12, uv, httpx, Polars, DuckDB, Pydantic, RapidFuzz, pytest | Fast dataframe cleaning (Polars), local staging and SQL checks (DuckDB), strict record validation (Pydantic), fuzzy title matching (RapidFuzz) | Doing it in TypeScript: weaker data tooling. Spark: far too big for this data size |
 | File storage | S3-compatible bucket (Cloudflare R2) | Avatars and cached images; R2 has no egress fees | Storing images in Postgres |
-| Hosting (beta) | Web on Vercel; API + worker on Railway or Fly.io; Postgres on Neon | Free or low-cost tiers, deploy from GitHub; everything is a standard container or Postgres, so moving later is easy | One big VM: more ops work up front |
+| Hosting (beta) | Web + API on Vercel; Postgres on Supabase (see [hosting.md](hosting.md)) | Free tiers, deploy from GitHub; everything is a standard container or Postgres, so moving later is easy | One big VM: more ops work up front |
 | Quality | GitHub Actions CI, Vitest, Playwright, pytest, Sentry | Typecheck, unit, end-to-end and data tests on every PR; errors reported from all apps | — |
 
 Versions shown are what the repo pins today. Python 3.10 is installed on this machine; uv installs 3.12 per project, so no system change is needed.
@@ -271,7 +271,7 @@ Phase 1 is done when every "Done when" test in the features table passes in CI a
 - [x] **Viewing orders:** chronological order wherever a source provides one (after editor approval), release-date order otherwise; recommended orders move to phase 2.
 - [x] **Editors:** in phase 1 editors only approve or fix chronological drafts and fix catalogue data; nobody writes orders from scratch. Who writes recommended orders is decided before phase 2.
 - [x] **Ranges:** steps covering part of a work move to phase 2 with the other orders. Partial progress on a work (4 of 9 episodes) is in phase 1.
-- [x] **Hosting:** Vercel + Railway or Fly.io + Neon.
+- [x] **Hosting:** Vercel (web + API) + Supabase Postgres, changed 2026-12-02 from Vercel + Railway or Fly.io + Neon to stay free. See [hosting.md](hosting.md).
 - [x] **Folder move:** `frontend/` / `backend/` / `shared/` / `data-engineering/` approved.
 
 ## Sources

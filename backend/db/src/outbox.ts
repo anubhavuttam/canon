@@ -1,4 +1,4 @@
-import { asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db, Tx } from "./client";
 import { rebuildReleaseOrder } from "./orders";
 import { outboxEvents, works } from "./schema";
@@ -15,6 +15,9 @@ export type OutboxEvent =
       payload: { franchiseId: string };
     };
 
+// Every type processOutbox handles. The compiler checks it against OutboxEvent.
+const HANDLED: Record<OutboxEvent["type"], true> = { "entry.rating_changed": true, "franchise.works_changed": true };
+
 export async function enqueue(tx: Tx, event: OutboxEvent): Promise<void> {
   await tx.insert(outboxEvents).values({ type: event.type, payload: event.payload });
 }
@@ -22,6 +25,8 @@ export async function enqueue(tx: Tx, event: OutboxEvent): Promise<void> {
 /**
  * Processes up to `batch` pending events. SKIP LOCKED lets several workers
  * run side by side without handling the same event twice.
+ * Types this version doesn't know are left pending: several versions of the code share the hosted
+ * database, and the one that wrote the event can still handle it.
  * Returns how many events were processed.
  */
 export async function processOutbox(db: Db, batch = 100): Promise<number> {
@@ -29,7 +34,7 @@ export async function processOutbox(db: Db, batch = 100): Promise<number> {
     const pending = await tx
       .select()
       .from(outboxEvents)
-      .where(isNull(outboxEvents.processedAt))
+      .where(and(isNull(outboxEvents.processedAt), inArray(outboxEvents.type, Object.keys(HANDLED))))
       .orderBy(asc(outboxEvents.createdAt))
       .limit(batch)
       .for("update", { skipLocked: true });
@@ -53,13 +58,26 @@ export async function processOutbox(db: Db, batch = 100): Promise<number> {
         case "franchise.works_changed":
           await rebuildReleaseOrder(tx, event.payload.franchiseId);
           break;
-        default:
-          console.warn(`outbox: unknown event type "${(row as { type: string }).type}", marking processed`);
       }
       await tx.update(outboxEvents).set({ processedAt: new Date() }).where(eq(outboxEvents.id, row.id));
     }
     return pending.length;
   });
+}
+
+/**
+ * Processes everything pending. Routes call this after their own transaction commits, so ratings and
+ * orders are up to date without a process that runs all the time (Vercel has none). Never throws: the
+ * user's change is already saved, and the next write or the daily cron job picks up what's left.
+ */
+export async function drainOutbox(db: Db): Promise<number> {
+  let total = 0;
+  try {
+    for (let n = await processOutbox(db); n > 0; n = await processOutbox(db)) total += n;
+  } catch (err) {
+    console.error("outbox: processing failed", err);
+  }
+  return total;
 }
 
 /** Runs processOutbox every `intervalMs` until the returned stop() is called. */
@@ -68,15 +86,8 @@ export function startOutboxLoop(db: Db, intervalMs = 1000): () => void {
   const timer = setInterval(async () => {
     if (running) return;
     running = true;
-    try {
-      while ((await processOutbox(db)) > 0) {
-        // keep draining while there is work
-      }
-    } catch (err) {
-      console.error("outbox: processing failed", err);
-    } finally {
-      running = false;
-    }
+    await drainOutbox(db);
+    running = false;
   }, intervalMs);
   return () => clearInterval(timer);
 }

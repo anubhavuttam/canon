@@ -2,6 +2,9 @@
   "$schema": "https://turbo.build/schema.json",
   "globalEnv": [
     "DATABASE_URL",
+    "DATABASE_CA_CERT",
+    "DB_POOL_MAX",
+    "INLINE_WORKER",
     "PGLITE_DIR",
     "API_URL",
     "NEXT_PUBLIC_API_URL",
@@ -10,6 +13,9 @@
     "BETTER_AUTH_SECRET",
     "GOOGLE_CLIENT_ID",
     "GOOGLE_CLIENT_SECRET",
+    "RESEND_API_KEY",
+    "EMAIL_FROM",
+    "CRON_SECRET",
     "WEB_URL",
     "TRUST_PROXY",
     "RATE_LIMIT_MAX",
@@ -28,7 +34,8 @@
       "outputs": [
         ".next/**",
         "!.next/cache/**",
-        "dist/**"
+        "dist/**",
+        "bundle/**"
       ]
     },
     "typecheck": {

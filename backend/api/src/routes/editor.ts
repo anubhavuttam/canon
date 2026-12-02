@@ -15,6 +15,7 @@ import {
 } from "@canon/core";
 import {
   catalogueRevisions,
+  drainOutbox,
   enqueue,
   franchises,
   franchiseWorks,
@@ -246,6 +247,7 @@ export const editorRoutes =
           return after!;
         });
         if (!saved) return reply.code(404).send({ error: "Work not found" });
+        await drainOutbox(db);
         return toWorkSummary(saved);
       },
     );
@@ -286,6 +288,7 @@ export const editorRoutes =
           });
           await enqueue(tx, { type: "franchise.works_changed", payload: { franchiseId: franchise.id } });
         });
+        await drainOutbox(db);
         return reply.code(204).send();
       },
     );
