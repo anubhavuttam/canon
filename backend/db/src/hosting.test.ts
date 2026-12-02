@@ -1,6 +1,21 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq, sql } from "drizzle-orm";
-import { applyLocalSchema, applySchema, connectionConfig, isLocalDatabaseUrl, openDatabase, outboxEvents, processOutbox, users, type Database } from "./index";
+import {
+  applyLocalSchema,
+  applySchema,
+  connectionConfig,
+  drainOutbox,
+  enqueue,
+  isLocalDatabaseUrl,
+  MAX_ATTEMPTS,
+  openDatabase,
+  outboxEvents,
+  processOutbox,
+  retryOutbox,
+  users,
+  works,
+  type Database,
+} from "./index";
 
 // What keeps the shared hosted database safe, against in-memory Postgres.
 
@@ -33,6 +48,16 @@ describe("hosted database settings", () => {
     expect(connectionConfig(hosted, pem).ssl).toEqual({ ca: pem.replaceAll("\\n", "\n"), rejectUnauthorized: true });
   });
 
+  it("won't run the live site without checking the server's certificate", () => {
+    vi.stubEnv("VERCEL", "1");
+    try {
+      expect(() => connectionConfig(hosted, undefined)).toThrow(/DATABASE_CA_CERT/);
+      expect(() => connectionConfig(hosted, "-----BEGIN CERTIFICATE-----")).not.toThrow();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("never shows the password when the URL can't be read", () => {
     const bad = "postgres://u:hunter2/#@db.example:5432/postgres";
     expect(() => connectionConfig(bad, undefined)).toThrow(/percent-encoded/);
@@ -54,6 +79,37 @@ it("leaves event types it doesn't know for the version that wrote them", async (
   expect(await processOutbox(database.db)).toBe(0);
   const [after] = await database.db.select().from(outboxEvents).where(eq(outboxEvents.id, row!.id));
   expect(after!.processedAt).toBeNull();
+});
+
+it("sets a failing event aside without blocking the ones after it, and the daily job tries it again", async () => {
+  const { db } = database;
+  const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    const [work] = await db.insert(works).values({ slug: "after", type: "movie", title: "After", progressUnit: "none" }).returning();
+    await db.transaction((tx) => enqueue(tx, { type: "franchise.works_changed", payload: { franchiseId: "not-a-uuid" } }));
+    const rate = (oldRating: number | null, newRating: number) =>
+      db.transaction((tx) => enqueue(tx, { type: "entry.rating_changed", payload: { workId: work!.id, oldRating, newRating } }));
+    const broken = async () => (await db.select().from(outboxEvents).where(eq(outboxEvents.type, "franchise.works_changed")))[0]!;
+
+    await rate(null, 70);
+    expect(await drainOutbox(db)).toBe(1);
+    const [after] = await db.select().from(works).where(eq(works.id, work!.id));
+    expect([Number(after!.ratingSum), after!.ratingCount]).toEqual([70, 1]);
+    expect(await broken()).toMatchObject({ processedAt: null, lastError: expect.any(String) });
+    expect((await broken()).attempts).toBeGreaterThan(0);
+
+    for (let i = 0; i < MAX_ATTEMPTS; i++) await drainOutbox(db);
+    expect((await broken()).attempts).toBe(MAX_ATTEMPTS);
+    errors.mockClear();
+    await drainOutbox(db);
+    expect(errors).not.toHaveBeenCalled();
+
+    await rate(70, 90);
+    expect(await retryOutbox(db)).toEqual({ processed: 1, failing: 1 });
+    expect((await broken()).attempts).toBeLessThan(MAX_ATTEMPTS);
+  } finally {
+    errors.mockRestore();
+  }
 });
 
 it("hides every table from Supabase's public API roles, but not from the API's own", async () => {

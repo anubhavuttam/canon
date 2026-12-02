@@ -16,6 +16,8 @@
     "RESEND_API_KEY",
     "EMAIL_FROM",
     "CRON_SECRET",
+    "INTERNAL_API_KEY",
+    "ENV_FILE",
     "WEB_URL",
     "TRUST_PROXY",
     "RATE_LIMIT_MAX",

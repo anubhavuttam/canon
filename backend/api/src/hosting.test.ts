@@ -51,10 +51,31 @@ describe("hosting", () => {
     const run = (authorization?: string) => app.inject({ url: "/api/cron/outbox", headers: authorization ? { authorization } : {} });
     expect((await run()).statusCode).toBe(401);
     expect((await run("Bearer wrong")).statusCode).toBe(401);
-    expect((await run(`Bearer ${CRON}`)).json()).toEqual({ processed: 0 });
+    expect((await run(`Bearer ${CRON}`)).json()).toEqual({ processed: 0, failing: 0 });
     const off = await buildApp(database.db, { logger: false, cronSecret: "", auth: { baseURL: WEB, secret } });
     expect((await off.inject({ url: "/cron/outbox", headers: { authorization: "Bearer " } })).statusCode).toBe(401);
     await off.close();
+  });
+
+  it("doesn't count the website's public data calls, and counts each visitor it names", async () => {
+    const key = "internal-key";
+    const limited = await buildApp(database.db, { logger: false, rateLimitMax: 1, internalKey: key, auth: { baseURL: WEB, secret } });
+    // Every call comes from the same address, as on Vercel.
+    const hit = async (headers: Record<string, string>) => (await limited.inject({ url: "/health", remoteAddress: "198.51.100.1", headers })).statusCode;
+    const site = { "x-internal-key": key };
+    expect([await hit(site), await hit(site), await hit(site)]).toEqual([200, 200, 200]);
+    expect(await hit({ ...site, "x-visitor-ip": "203.0.113.1" })).toBe(200);
+    expect(await hit({ ...site, "x-visitor-ip": "203.0.113.2" })).toBe(200);
+    expect(await hit({ ...site, "x-visitor-ip": "203.0.113.1" })).toBe(429);
+    // Without the right key, neither header helps anyone dodge the limit.
+    expect(await hit({ "x-internal-key": "wrong" })).toBe(200);
+    expect(await hit({ "x-internal-key": "wrong", "x-visitor-ip": "203.0.113.9" })).toBe(429);
+    await limited.close();
+
+    const noKey = await buildApp(database.db, { logger: false, rateLimitMax: 1, internalKey: "", auth: { baseURL: WEB, secret } });
+    expect((await noKey.inject({ url: "/health", headers: { "x-internal-key": "" } })).statusCode).toBe(200);
+    expect((await noKey.inject({ url: "/health", headers: { "x-internal-key": "" } })).statusCode).toBe(429);
+    await noKey.close();
   });
 
   it("ignores the dev x-user-id header on a hosted database, even from localhost", async () => {

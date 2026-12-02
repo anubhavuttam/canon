@@ -5,9 +5,12 @@ import { createApiClient } from "@canon/core";
 // service (vercel.json); it may end in a slash, and the paths below start with one.
 export const apiBaseUrl = (process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/+$/, "");
 
+/** Proves to the API that a call comes from this server, not a visitor, so its rate limit can tell them apart. */
+const internalKey: Record<string, string> = process.env.INTERNAL_API_KEY ? { "x-internal-key": process.env.INTERNAL_API_KEY } : {};
+
 /** Public data that is the same for everyone (franchise lists): cached for a minute, no cookies sent. */
 export const api = createApiClient(apiBaseUrl, {
-  fetch: (input, init) => fetch(input, { ...init, next: { revalidate: 60 } } as RequestInit),
+  fetch: (input, init) => fetch(input, { ...init, headers: { ...(init?.headers as Record<string, string> | undefined), ...internalKey }, next: { revalidate: 60 } } as RequestInit),
 });
 
 /**
@@ -23,7 +26,9 @@ export const personalApi = createApiClient(apiBaseUrl, {
     const forwarded = {
       ...(init?.headers as Record<string, string> | undefined),
       ...(cookie && { cookie }),
-      ...(visitor && { "x-forwarded-for": visitor }),
+      // Vercel may replace x-forwarded-for on calls between its services, so name the visitor separately too.
+      ...(visitor && { "x-forwarded-for": visitor, "x-visitor-ip": visitor.split(",")[0]?.trim() ?? "" }),
+      ...internalKey,
     };
     return fetch(input, { ...init, headers: forwarded, cache: "no-store" });
   },

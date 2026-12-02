@@ -1,6 +1,6 @@
 import { applySchema, openDatabase } from "../index";
 
-// The hosted database is shared by the live site and the whole team, so changing it needs --hosted.
+// Hosted databases (live and the team's dev one) are shared, so changing one needs --hosted.
 // Deploys pass it (vercel.json); by hand, only do it from an up-to-date main.
 const database = await openDatabase();
 if (database.hosted && !process.argv.includes("--hosted")) {

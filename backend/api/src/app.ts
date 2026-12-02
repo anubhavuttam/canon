@@ -1,9 +1,9 @@
 import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
 import swagger from "@fastify/swagger";
-import Fastify from "fastify";
+import Fastify, { type FastifyRequest } from "fastify";
 import { jsonSchemaTransform, serializerCompiler, validatorCompiler, type ZodTypeProvider } from "fastify-type-provider-zod";
-import { drainOutbox, type Db } from "@canon/db";
+import { retryOutbox, type Db } from "@canon/db";
 import { authRoutes, registerAuth } from "./auth";
 import { authConfigFromEnv, createAuth, isLocalUrl, type AuthOptions } from "./better-auth";
 import { editorRoutes } from "./routes/editor";
@@ -27,6 +27,8 @@ export interface AppOptions {
   allowDevHeader?: boolean;
   /** The daily catch-up job (GET /cron/outbox) must send this as a bearer token. Default CRON_SECRET; unset = off. */
   cronSecret?: string;
+  /** Shared with the website's server, so its calls can be told apart from visitors'. Default INTERNAL_API_KEY. */
+  internalKey?: string;
 }
 
 /**
@@ -72,9 +74,17 @@ export async function buildApp(db: Db, options: AppOptions = {}) {
     credentials: true,
     methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
   });
+  // Pages are rendered by the website's server, so those calls all come from its address. With the shared
+  // key it can name the visitor (counted like any other request), or send none: that's cached public data,
+  // the same for everyone, and isn't counted. Without the key both headers are ignored.
+  const internalKey = options.internalKey ?? process.env.INTERNAL_API_KEY;
+  const fromWebsite = (req: FastifyRequest) => Boolean(internalKey) && req.headers["x-internal-key"] === internalKey;
+  const namedVisitor = (req: FastifyRequest) => (fromWebsite(req) && req.headers["x-visitor-ip"]?.toString()) || null;
   await app.register(rateLimit, {
     max: options.rateLimitMax ?? Number(process.env.RATE_LIMIT_MAX ?? 300),
     timeWindow: "1 minute",
+    keyGenerator: (req) => namedVisitor(req) ?? req.ip,
+    allowList: (req) => fromWebsite(req) && !namedVisitor(req),
   });
   // OpenAPI spec at /docs/json → generate clients for partners or other languages later.
   await app.register(swagger, {
@@ -92,12 +102,12 @@ export async function buildApp(db: Db, options: AppOptions = {}) {
   await authRoutes(app, auth);
 
   app.get("/health", async () => ({ ok: true }));
-  // Vercel calls this daily (vercel.json) for any event whose request stopped before processing it.
+  // Vercel calls this daily (vercel.json) for events whose request stopped before processing them, or that kept failing.
   // It also keeps a free Supabase project from being paused as inactive.
   const cronSecret = options.cronSecret ?? process.env.CRON_SECRET;
   app.get("/cron/outbox", async (req, reply) => {
     if (!cronSecret || req.headers.authorization !== `Bearer ${cronSecret}`) return reply.code(401).send({ error: "Unauthorized" });
-    return { processed: await drainOutbox(db) };
+    return retryOutbox(db);
   });
   await app.register(franchiseRoutes(db));
   await app.register(workRoutes(db));

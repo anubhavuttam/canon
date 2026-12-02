@@ -65,7 +65,7 @@ Catalogue data is imported by the Python pipeline in `data-engineering/` (see it
 
 - **No `DATABASE_URL`** → embedded Postgres ([PGlite](https://pglite.dev)) stored in `.data/pglite`. Zero setup, but **only one process can open it** — so the API runs the outbox worker itself, and scripts need the API stopped.
 - **`DATABASE_URL` set** → a real Postgres server (`docker compose -f infra/docker-compose.yml up -d`, Neon, Supabase, RDS…). Then you can run `pnpm dev` and `pnpm dev:worker` side by side and scale each.
-- **`DATABASE_URL` on another machine** → treated as the team's shared, live database: see [docs/hosting.md](docs/hosting.md) for setup, deploys and the safety rules.
+- **`DATABASE_URL` on another machine** → a hosted database the team shares, with extra safety rules: see [docs/hosting.md](docs/hosting.md) for setup, deploys and the safety rules.
 
 Each write processes its own outbox events, so no worker is needed for ratings and orders to stay up to date.
 
