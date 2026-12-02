@@ -13,6 +13,7 @@
     "seed": "tsx src/scripts/seed.ts",
     "typecheck": "tsc --noEmit",
     "reset": "tsx src/scripts/reset.ts",
+    "backup": "tsx src/scripts/backup.ts",
     "import": "tsx src/scripts/import-catalogue.ts",
     "test": "vitest run"
   },

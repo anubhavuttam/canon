@@ -287,6 +287,9 @@ export const outboxEvents = pgTable("outbox_events", {
   payload: jsonb("payload").notNull(),
   createdAt: createdAt(),
   processedAt: timestamp("processed_at", { withTimezone: true }),
+  /** Failed tries so far, and what the last one said. See MAX_ATTEMPTS in outbox.ts. */
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error"),
 });
 
 export const viewingOrders = pgTable(

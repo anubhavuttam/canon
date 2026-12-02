@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   // The browser only ever talks to this site. /api/* is passed to the API server, so the
   // sign-in cookie is first-party and no cross-origin cookies or CORS are needed.
   async rewrites() {
+    // On Vercel, vercel.json sends /api/* to the API service before Next.js sees it.
+    if (process.env.VERCEL) return [];
     return [
       { source: "/api/auth/:path*", destination: `${apiUrl}/api/auth/:path*` },
       { source: "/api/:path*", destination: `${apiUrl}/:path*` },

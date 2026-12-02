@@ -2,7 +2,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { normalizeEntry, upsertEntryInput, type UserEntryDto } from "@canon/core";
-import { enqueue, franchiseFollows, franchiseWorks, logEvents, userEntries, works, type Db } from "@canon/db";
+import { drainOutbox, enqueue, franchiseFollows, franchiseWorks, logEvents, userEntries, works, type Db } from "@canon/db";
 import { requireUser } from "../auth";
 import { toEntryDto } from "../mappers";
 
@@ -24,7 +24,7 @@ export const entryRoutes =
     });
 
     // Log / rate / update progress (full or partial). One transaction writes the entry, a diary
-    // event and an outbox event; rating averages and other side effects happen async.
+    // event and an outbox event; rating averages and other side effects follow in their own transaction.
     app.put(
       "/me/entries/:workId",
       { schema: { params: workIdParams, body: upsertEntryInput } },
@@ -127,6 +127,7 @@ export const entryRoutes =
           }
           return saved!;
         });
+        await drainOutbox(db);
 
         return toEntryDto(entry);
       },
@@ -155,6 +156,7 @@ export const entryRoutes =
         return true;
       });
       if (!deleted) return reply.code(404).send({ error: "Not in your log" });
+      await drainOutbox(db);
       return reply.code(204).send();
     });
   };

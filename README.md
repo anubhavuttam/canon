@@ -37,6 +37,7 @@ pnpm dev                 # API on :4000, web on :3000
 pnpm test                # Vitest: shared logic + API against an in-memory Postgres
 pnpm typecheck
 pnpm db:reset            # deletes the local embedded database (never touches DATABASE_URL); then db:seed
+pnpm db:backup           # saves the DATABASE_URL database to .data/backups (needs pg_dump)
 
 pip install uv           # or see uv's docs for the standalone installer
 cd data-engineering && uv sync && uv run pytest
@@ -54,7 +55,7 @@ The first build takes a few minutes (requests are spaced out to respect each sou
 
 **Windows PowerShell:** if you see "running scripts is disabled on this system", either type `pnpm.cmd` / `npm.cmd` instead of `pnpm` / `npm`, or allow local scripts once with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
-- Web: http://localhost:3000. Sign up for your own account, or sign in as the seeded demo user with **`demo@example.com` / `canon-demo`** (development only; demo is an editor, so `/editor` works). Password reset links are printed in the API log until email sending is set up.
+- Web: http://localhost:3000. Sign up for your own account, or sign in as the seeded demo user with **`demo@example.com` / `canon-demo`** (development only; demo is an editor, so `/editor` works). Password reset links are printed in the API log unless `RESEND_API_KEY` and `EMAIL_FROM` are set.
 - API docs: http://localhost:4000/docs
 - Mobile: `pnpm dev:mobile`, then open in Expo Go (set `EXPO_PUBLIC_API_URL` to your computer's LAN IP for a real phone, `http://10.0.2.2:4000` for the Android emulator)
 
@@ -64,8 +65,11 @@ Catalogue data is imported by the Python pipeline in `data-engineering/` (see it
 
 - **No `DATABASE_URL`** → embedded Postgres ([PGlite](https://pglite.dev)) stored in `.data/pglite`. Zero setup, but **only one process can open it** — so the API runs the outbox worker itself, and scripts need the API stopped.
 - **`DATABASE_URL` set** → a real Postgres server (`docker compose -f infra/docker-compose.yml up -d`, Neon, Supabase, RDS…). Then you can run `pnpm dev` and `pnpm dev:worker` side by side and scale each.
+- **`DATABASE_URL` on another machine** → a hosted database the team shares, with extra safety rules: see [docs/hosting.md](docs/hosting.md) for setup, deploys and the safety rules.
 
-The schema lives in two places for now: `backend/db/src/schema.ts` (Drizzle, used by code) and `backend/db/sql/NNNN_*.sql` (applied in order on start, each idempotent). Once you're on a real Postgres, switch to generated migrations:
+Each write processes its own outbox events, so no worker is needed for ratings and orders to stay up to date.
+
+The schema lives in two places for now: `backend/db/src/schema.ts` (Drizzle, used by code) and `backend/db/sql/NNNN_*.sql` (applied in order on start for a local database, and by deploys for the hosted one; each idempotent). Once you're on a real Postgres, switch to generated migrations:
 
 ```bash
 pnpm --filter @canon/db exec drizzle-kit generate
@@ -130,13 +134,13 @@ Done (see [docs/phase-1-technical-plan.md](docs/phase-1-technical-plan.md) for t
 - **Franchise page (7)**, **chronological + release order and progress (8)**, **Up next (9)**, **spoiler-safe mode (10)**
 - **Editor tools (11, part)**: approve / unpublish / reorder chronological drafts, revision history with rollback, fix release dates and same-day order
 - Stats, year in review, compare taste and lists from the design mockup (planned for later phases, built early to match the mockup)
-- **Sign up and sign in (1)**: [Better Auth](https://better-auth.com) inside the API, sessions in Postgres. Email or username + password, sign out, password reset (links are logged until an email provider is added), Google sign-in when `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are set. The website reaches the API through `/api/*` on its own domain (Next.js rewrites), so the session cookie is first-party.
+- **Sign up and sign in (1)**: [Better Auth](https://better-auth.com) inside the API, sessions in Postgres. Email or username + password, sign out, password reset (emailed through Resend when configured), Google sign-in when `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are set. The website reaches the API through `/api/*` on its own domain (Next.js rewrites), so the session cookie is first-party.
 - API rate limiting (429; sign-in endpoints have a tighter limit), and the dev `x-user-id` header is ignored in production
 - **Catalogue importers (4, part)**: `data-engineering/` builds franchises from Wikidata (types, dates, cross-site IDs, sequel and adaptation links), splits TV and anime into TVmaze seasons with episode counts and posters, adds Open Library covers and Wikipedia synopses, runs the quality gate, and writes a bundle that `pnpm db:import` promotes
 
 Still to do for phase 1:
 
-- **Auth follow-ups**: send reset emails through a real provider (Resend or similar), email verification, and real sign-in for the mobile app (Better Auth's Expo plugin; until then mobile uses the dev `x-user-id` header)
+- **Auth follow-ups**: email verification, and real sign-in for the mobile app (Better Auth's Expo plugin; until then mobile uses the dev `x-user-id` header)
 - **Catalogue importers (4), next steps**: TMDB and IGDB run once their keys are set (not yet tried with real keys); GCD comics, chronological drafts from Wikidata series positions, fuzzy matching for works without a Wikidata ID, a weekly scheduled run, and removing a work's `catalogue_sources` rows when the "merge duplicate works" tool deletes it (they have no foreign key)
 - Diary edit/delete of single entries, creating lists from the UI (the API exists: `POST /me/lists`), watchlist view
 - Editor tools: merge duplicate works, add missing works, edit franchise editorial content, roll back catalogue edits from the UI
