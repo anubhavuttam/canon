@@ -83,8 +83,11 @@ git fetch origin
 git ls-remote --heads origin <your-branch>
 ```
 
-**If that prints nothing**, your last PR was merged and GitHub deleted the branch.
-Start it again from your commits:
+**If that prints nothing**, your branch isn't on GitHub, usually because your last
+PR was merged and GitHub deleted it. `-B` replaces your local branch, so if it has
+commits you never pushed, use the merge steps below instead, with
+`git push -u origin <your-branch>` as the last command. Otherwise, start the branch
+again from your commits:
 
 ```powershell
 git checkout -B <your-branch>
