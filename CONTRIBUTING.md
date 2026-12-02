@@ -2,18 +2,22 @@
 
 ## The one rule: never push to `main`
 
-All changes reach `main` through a pull request. GitHub can't enforce this on
-our plan, so it's a team agreement. Please stick to it.
+All changes reach `main` through a pull request. GitHub enforces this with branch
+protection on `main`, for everyone including the repo admin:
+
+- Pushing to `main` directly is rejected.
+- A PR can only be merged once **CI passes** and **the other person has approved it**.
+  Pushing again after an approval clears it, so the reviewer approves the final version.
+- Force-pushing or deleting `main` is blocked.
 
 ## Branches
 
-Each of us works on a personal branch:
+There are two of us, each on a personal branch:
 
 | Branch    | Owner   |
 |-----------|---------|
 | `anubhav` | Anubhav |
 | `ayush`   | Ayush   |
-| `chirag`  | Chirag  |
 
 Work only on your own branch. Don't push to anyone else's.
 
@@ -38,9 +42,9 @@ have to clean up old commits.
 4. **Check that it builds:** `pnpm typecheck` and `pnpm test`.
 5. **Push and open a PR into `main`:** `git push`, then `gh pr create --base main`
    (or use the GitHub UI). Fill in the PR template with a real title and description.
-6. **Wait for CI to pass and get at least one approval** from a teammate. CI runs the
-   typecheck and all tests on every PR (the ✅ or ❌ next to your latest commit). Don't merge
-   on a red ❌.
+6. **Wait for CI to pass and for the other person to approve.** CI runs the typecheck and
+   all tests on every PR (the ✅ or ❌ next to your latest commit). GitHub keeps the merge
+   button locked until both are done.
 7. **The author merges with "Squash and merge".** GitHub deletes the branch.
    Go back to step 1 for your next piece of work.
 
@@ -68,10 +72,28 @@ before opening a PR.
 - Approve when it's good enough to ship, not when it's perfect. Nits can be follow-ups.
 - Use "Request changes" only for real problems (bugs, broken builds, data loss).
 
-## If you pushed to main by accident
+## If GitHub rejects your push to main
 
-Don't force-push `main` or rewrite its history. Tell the team, then fix it with
-a new PR (revert or follow-up commit).
+You committed on your local `main`. Move those commits to your branch, put your
+local `main` back where GitHub's is, and open a PR as usual. `-B` replaces your local
+branch, so first push anything on it you want to keep:
+
+```powershell
+git fetch origin
+git checkout -B <your-branch>
+git branch -f main origin/main
+git push -u origin <your-branch>
+```
+
+If `git push` then says your branch already exists on GitHub with other commits, ask
+before forcing anything.
+
+## If the other person is away
+
+With two of us, every PR needs the other one's approval. For something that really
+can't wait (the live site is broken), the repo admin can switch the protection off
+in **Settings → Branches**, merge, and switch it straight back on. Tell the other
+person afterwards.
 
 ## Local setup
 
