@@ -188,6 +188,32 @@ describe("franchise page and orders", () => {
     await drain();
   });
 
+  it("lists works in release order, with vague dates placed, even when no order is published", async () => {
+    const { db } = database;
+    const [notes] = await db.insert(franchises).values({ slug: "notes", name: "Notes" }).returning();
+    const added: Record<string, string> = {};
+    // "note-2" is only dated 2006, stored as 1 January.
+    for (const [slug, releaseDate, releaseDatePrecision] of [
+      ["note-2", "2006-01-01", "year"],
+      ["note-1", "2006-06-17", "day"],
+      ["note-3", null, null],
+    ] as const) {
+      const [w] = await db.insert(works).values({ slug, title: slug, type: "movie", progressUnit: "none", releaseDate, releaseDatePrecision }).returning();
+      added[slug] = w!.id;
+      await db.insert(franchiseWorks).values({ franchiseId: notes!.id, workId: w!.id, position: 0 });
+    }
+    await db.insert(workRelations).values({ fromWorkId: added["note-2"]!, toWorkId: added["note-1"]!, kind: "sequel" });
+    try {
+      const { body } = await call<FranchiseDetail>("GET", "/franchises/notes");
+      expect(body.order).toBeNull();
+      expect(body.works.map((w) => w.slug)).toEqual(["note-1", "note-2", "note-3"]);
+    } finally {
+      // The other tests count works and franchises.
+      await db.delete(franchises).where(eq(franchises.id, notes!.id));
+      for (const id of Object.values(added)) await db.delete(works).where(eq(works.id, id));
+    }
+  });
+
   it("saves every order edit as a revision and can roll back", async () => {
     const edit = await call("PUT", `/editor/orders/${ids.chrono}/steps`, ids.editor, {
       steps: ["film1", "prequel", "show", "game"].map((k) => ({ workId: ids.w[k] })),

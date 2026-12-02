@@ -26,6 +26,8 @@ class Season:
     premiere: str | None
     summary: str | None
     image: str | None
+    # Regular episodes listed. Only looked up for undated seasons of an ended show, to tell whether they aired.
+    listed: int | None = None
 
 
 @dataclass
@@ -36,6 +38,7 @@ class Show:
     image: str | None
     premiered: str | None
     language: str | None
+    ended: bool
     seasons: list[Season]
     url: str
     fetched_at: str
@@ -48,7 +51,7 @@ def _image(obj: dict | None) -> str | None:
 
 
 def count_episodes(fetcher: Fetcher, season_id: int) -> int | None:
-    """Regular episodes listed for a season (used when TVmaze has no episode order for it)."""
+    """Regular episodes listed for a season, or None if there are none. Specials don't count."""
     res = fetcher.get(SOURCE, f"{API}/seasons/{season_id}/episodes", min_interval=0.5)
     regular = [e for e in res.data or [] if e.get("type", "regular") == "regular"]
     return len(regular) or None
@@ -72,10 +75,14 @@ def show(fetcher: Fetcher, show_id: str | int, today: str | None = None) -> Show
         for s in data.get("_embedded", {}).get("seasons", [])
         if s.get("number") is not None
     ]
+    ended = data.get("status") == "Ended"
     # Seasons that have started but have no episode order get a count from their episode list.
     today = today or date.today().isoformat()
     for season in seasons:
-        if season.episodes is None and season.premiere and season.premiere <= today:
+        if ended and not season.premiere:
+            season.listed = count_episodes(fetcher, season.id)
+            season.episodes = season.episodes or season.listed
+        elif season.episodes is None and season.premiere and season.premiere <= today:
             season.episodes = count_episodes(fetcher, season.id)
     return Show(
         id=data["id"],
@@ -84,6 +91,7 @@ def show(fetcher: Fetcher, show_id: str | int, today: str | None = None) -> Show
         image=_image(data.get("image")),
         premiered=data.get("premiered"),
         language=data.get("language"),
+        ended=ended,
         seasons=sorted(seasons, key=lambda s: s.number),
         url=data.get("url") or f"https://www.tvmaze.com/shows/{show_id}",
         fetched_at=res.fetched_at,

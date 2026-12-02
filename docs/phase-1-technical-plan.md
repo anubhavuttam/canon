@@ -125,7 +125,7 @@ Recommended sources for phase 1, by medium:
 
 ### How the drafts work
 
-1. **Release order:** fully automatic from release dates (every source).
+1. **Release order:** fully automatic from release dates (every source). A work dated only to the year or month goes after the work it follows, adapts or remakes, within that year or month.
 2. **Chronological draft:** built from a Wikipedia timeline table where one exists; otherwise from Wikidata series positions and follows/followed-by links. Every step records which source placed it.
 3. **Recommended draft:** starts from the chronological draft, then applies rules:
    - DLC, expansions and insignificant specials become optional steps.
@@ -231,6 +231,7 @@ Cross-site IDs come from these Wikidata properties (all confirmed): TMDB movie [
 | Clean graph | No self-relations; no sequel loops (A → B → A) | Stop |
 | Franchises | Every franchise has at least one work | Stop |
 | Row count drift | Each source's row count within ±20% of the last run (starting threshold) | Stop; a person approves |
+| Season dates | Every dated season follows one with an earlier date | Report only |
 | Match quality | Share of fuzzy matches sent to review is reported each run | Report only |
 
 **Schedule for phase 1:** runs by hand while the catalogue is being built, then weekly from GitHub Actions. Every run writes a short report: rows per source, rejects, matches by method, checks passed.

@@ -8,6 +8,7 @@
 | Clean graph      | No self-relations; no sequel loops (A → B → A)              | Stop                |
 | Franchises       | Every franchise has at least one work                       | Stop                |
 | Row count drift  | Each source's row count within ±20% of the last run         | Stop; person approves |
+| Season dates     | Every dated season follows one with an earlier date         | Report only         |
 | Match quality    | Share of fuzzy matches sent to review                       | Report only         |
 """
 
@@ -121,6 +122,12 @@ def run_gate(
         fail("clean graph", f"self-relations: {len(self_rel)}; sequel loop: {' → '.join(loop) if loop else 'none'}")
     else:
         result.checks["clean graph"] = "ok"
+
+    dates = {w.key: w.release_date for w in kept}
+    seasons = [(r.from_, dates[r.from_], dates[r.to]) for r in live_relations if r.source == "tvmaze" and r.kind == "sequel"]
+    # An undated season sorts last, so a dated season that follows one comes before it in the release order.
+    early = [key for key, own, before in seasons if own and (not before or own <= before)]
+    result.checks["season dates"] = f"check {len(early)} seasons dated on or before the one they follow, or following an undated one: {early[:5]}" if early else "ok"
 
     linked = Counter(fw.franchise for fw in franchise_works if fw.work in keys)
     empty = [f.slug for f in franchises if not linked[f.key]]
