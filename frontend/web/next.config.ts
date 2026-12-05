@@ -5,6 +5,8 @@ const apiUrl = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http:/
 const nextConfig: NextConfig = {
   // The end-to-end tests build into their own folder, so a running `next dev` keeps working.
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // ESLint runs from the repo root (`pnpm lint`) and in CI, so a deploy doesn't lint again.
+  eslint: { ignoreDuringBuilds: true },
   // Shared workspace packages ship TypeScript source; Next compiles them.
   transpilePackages: ["@canon/core"],
   images: {

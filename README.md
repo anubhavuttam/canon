@@ -38,6 +38,7 @@ pnpm test                # Vitest: shared logic + API against an in-memory Postg
 pnpm test:e2e            # Playwright: the core loop in a real browser, on its own seeded database and ports (3100/4100)
                          # first time: pnpm --filter @canon/web exec playwright install chromium
 pnpm typecheck
+pnpm lint                # ESLint for the TypeScript packages (web: Next.js, React hooks and accessibility rules)
 pnpm db:reset            # deletes the local embedded database (never touches DATABASE_URL); then db:seed
 pnpm db:backup           # saves the DATABASE_URL database to .data/backups (needs pg_dump)
 

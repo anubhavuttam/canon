@@ -12,6 +12,6 @@
 
 ## Checklist
 
-- [ ] `pnpm typecheck` and `pnpm test` pass locally (CI checks them again)
+- [ ] `pnpm typecheck`, `pnpm lint` and `pnpm test` pass locally (CI checks them again)
 - [ ] No secrets or `.env` files committed
 - [ ] Schema changes (if any) are in `backend/db/sql` and `schema.ts`

@@ -50,10 +50,10 @@ have to clean up old commits.
 2. **Work and commit on your branch.** Keep commits focused, with clear messages.
 3. **Keep PRs small.** One feature or fix per PR. If a change is large, ship it in
    parts. A reviewer should be able to read a PR in one sitting.
-4. **Check that it builds:** `pnpm typecheck` and `pnpm test`.
+4. **Check that it builds:** `pnpm typecheck`, `pnpm lint` and `pnpm test`.
 5. **Push and open a PR into `main`:** `git push`, then `gh pr create --base main`
    (or use the GitHub UI). Fill in the PR template with a real title and description.
-6. **Wait for CI to pass and for the other person to approve.** CI runs the typecheck and
+6. **Wait for CI to pass and for the other person to approve.** CI runs the typecheck, lint and
    all tests on every PR (the ✅ or ❌ next to your latest commit). GitHub keeps the merge
    button locked until both are done.
 7. **The author merges with "Squash and merge".** GitHub deletes the branch.
