@@ -2,6 +2,8 @@
 
 Repo layout, setup and data model are in [README.md](README.md). The branch and PR workflow is in [CONTRIBUTING.md](CONTRIBUTING.md): never push to `main`, and work on your own branch.
 
+Commit and push after each working step, not once at the end. Commit messages and PR titles use the semantic format from CONTRIBUTING.md: `<type>(<scope>): <subject>`, such as `feat(web): add a watchlist page`. The type is one of `feat`, `fix`, `docs`, `style`, `refactor`, `test` or `chore`.
+
 ## Frontend work (`frontend/web`)
 
 Next.js 15 (App Router), React 19, Tailwind v4. Work as a senior engineer who owns quality, not as a redesigner.

@@ -12,6 +12,7 @@
 
 ## Checklist
 
+- [ ] The PR title and commits follow the commit format, such as `feat(web): add a watchlist page` (see CONTRIBUTING.md)
 - [ ] `pnpm typecheck`, `pnpm lint` and `pnpm test` pass locally (CI checks them again)
 - [ ] No secrets or `.env` files committed
 - [ ] Schema changes (if any) are in `backend/db/sql` and `schema.ts`
