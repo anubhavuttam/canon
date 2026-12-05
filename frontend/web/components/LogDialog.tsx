@@ -202,6 +202,7 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
     `h-11 rounded-full px-[18px] text-sm font-semibold ${on ? "bg-ink text-paper" : "bg-ink/[.06] text-ink hover:bg-ink/[.1]"}`;
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape and Tab from the controls inside bubble up to here
     <div className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[var(--overlay)] px-4 py-12 backdrop-blur-[2px]" onKeyDown={onKeyDown}>
       <section
         ref={dialogRef}

@@ -11,6 +11,7 @@
     "dev:worker": "pnpm --filter @canon/worker dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
+    "lint": "eslint .",
     "db:setup": "pnpm --filter @canon/db run setup",
     "db:seed": "pnpm --filter @canon/db run seed",
     "db:reset": "pnpm --filter @canon/db run reset",
@@ -29,7 +30,14 @@
     }
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@next/eslint-plugin-next": "^15.5.29",
+    "eslint": "^10.16.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
     "turbo": "^2.5.4",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.74.0"
   }
 }

@@ -199,6 +199,7 @@ export function Select({
         {options.map((o, i) => {
           const selected = i === index;
           return (
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- the keyboard works on the combobox (aria-activedescendant); options never get focus
             <li
               key={o.value || "none"}
               id={optionId(i)}

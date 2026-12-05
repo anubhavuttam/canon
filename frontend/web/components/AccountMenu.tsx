@@ -201,6 +201,7 @@ export function AccountMenu({ user, year, isEditor }: { user: User; year: number
           {header}
         </div>
         <div aria-hidden="true" className="mx-2 my-1 h-px bg-line" />
+        {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus -- focus moves between the items (roving tabindex), never to the menu itself */}
         <div ref={menu} id={`${id}-menu`} role="menu" aria-labelledby={`${id}-button`} onKeyDown={onMenuKeyDown} onClick={onMenuClick}>
           {items.map((item, i) => (
             <div key={item.href} role="none" style={stagger(i + 1)} className={rowMotion}>
