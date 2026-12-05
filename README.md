@@ -120,6 +120,7 @@ Built to the design mockup ("Franchise Page Mockup" canvas): Plus Jakarta Sans, 
 | Profile and stats | `/u/:username` | Profile card, follow, compare taste, favourite four, franchises across mediums, where your time went, logs per month, how you rate, recent diary, everything logged by medium |
 | Year in review | `/u/:username/year/:year` | Shareable 9:16 story card, dark or light, with a taste type |
 | Diary | `/u/:username/diary` | Every diary entry, newest first, with reviews. On your own: edit an entry's date, review, rewatch and sharing, or delete it (the work stays in your log) |
+| Watchlist | `/u/:username/watchlist` | Works marked "Plan to watch" (or read, or play), most recently added first, filterable by medium |
 | Also | `/search`, `/people` (find people by name or @username and follow them), `/u/:username/followers`, `/following`, `/compare`, `/lists/:id`, `/franchises`, `/settings`, `/editor` | |
 
 Hours in stats are estimates: anime episodes 24 min, series episodes 48 min, manga chapters 5 min, comic issues 15 min, book pages 1.2 min, films 2 h; games use the hours you log.
@@ -145,7 +146,7 @@ Still to do for phase 1:
 
 - **Auth follow-ups**: email verification, and real sign-in for the mobile app (Better Auth's Expo plugin; until then mobile uses the dev `x-user-id` header)
 - **Catalogue importers (4), next steps**: TMDB and IGDB run once their keys are set (not yet tried with real keys); GCD comics, chronological drafts from Wikidata series positions, fuzzy matching for works without a Wikidata ID, a weekly scheduled run, and removing a work's `catalogue_sources` rows when the "merge duplicate works" tool deletes it (they have no foreign key)
-- Creating lists from the UI (the API exists: `POST /me/lists`), watchlist view
+- Creating lists from the UI (the API exists: `POST /me/lists`)
 - Editor tools: merge duplicate works, add missing works, edit franchise editorial content, roll back catalogue edits from the UI
 - **Mobile**: the Expo app still shows the old franchise screen; it needs the new screens
 - Error tracking (Sentry); a data export (the privacy policy says to email for a copy for now)
