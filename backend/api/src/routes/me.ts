@@ -8,6 +8,7 @@ import {
   pickOrder,
   setFavouritesInput,
   updateMeInput,
+  type CreateListInput,
   type FranchiseUpdateDto,
   type ListDto,
   type MeDto,
@@ -34,6 +35,7 @@ import { requireUser } from "../auth";
 import { feedAction, loadSteps, toEntryDto, toUserSummary, toWorkSummary } from "../mappers";
 
 const slugParams = z.object({ slug: z.string().min(1) });
+const listIdParams = z.object({ id: z.string().uuid() });
 
 export const meRoutes =
   (db: Db): FastifyPluginAsyncZod =>
@@ -341,20 +343,30 @@ export const meRoutes =
       });
     });
 
-    app.post("/me/lists", { schema: { body: createListInput } }, async (req, reply): Promise<ListDto | undefined> => {
-      const userId = requireUser(req, reply);
-      if (!userId) return;
-      const ids = [...new Set(req.body.workIds)];
+    // Lists: title, optional description, and works in the order given (duplicates dropped).
+    // Saving replaces the whole list, so the editor sends everything each time.
+    async function saveList(userId: string, input: CreateListInput, listId?: string): Promise<ListDto | "unknown-work" | null> {
+      const ids = [...new Set(input.workIds)];
       const found = ids.length ? await db.select().from(works).where(inArray(works.id, ids)) : [];
-      if (found.length !== ids.length) return reply.code(400).send({ error: "Unknown work" });
+      if (found.length !== ids.length) return "unknown-work";
+      const values = { title: input.title, description: input.description || null };
       const list = await db.transaction(async (tx) => {
-        const [l] = await tx
-          .insert(lists)
-          .values({ userId, title: req.body.title, description: req.body.description ?? null })
-          .returning();
+        let l: typeof lists.$inferSelect | undefined;
+        if (listId) {
+          [l] = await tx
+            .update(lists)
+            .set(values)
+            .where(and(eq(lists.id, listId), eq(lists.userId, userId)))
+            .returning();
+          if (!l) return null;
+          await tx.delete(listItems).where(eq(listItems.listId, l.id));
+        } else {
+          [l] = await tx.insert(lists).values({ userId, ...values }).returning();
+        }
         if (ids.length) await tx.insert(listItems).values(ids.map((workId, position) => ({ listId: l!.id, workId, position })));
         return l!;
       });
+      if (!list) return null;
       const [owner] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
       const byId = new Map(found.map((w) => [w.id, w]));
       return {
@@ -365,5 +377,37 @@ export const meRoutes =
         createdAt: list.createdAt.toISOString(),
         works: ids.map((id) => toWorkSummary(byId.get(id)!)),
       };
+    }
+
+    app.post("/me/lists", { schema: { body: createListInput } }, async (req, reply): Promise<ListDto | undefined> => {
+      const userId = requireUser(req, reply);
+      if (!userId) return;
+      const list = await saveList(userId, req.body);
+      if (list === "unknown-work") return reply.code(400).send({ error: "Unknown work" });
+      return list!;
+    });
+
+    app.put(
+      "/me/lists/:id",
+      { schema: { params: listIdParams, body: createListInput } },
+      async (req, reply): Promise<ListDto | undefined> => {
+        const userId = requireUser(req, reply);
+        if (!userId) return;
+        const list = await saveList(userId, req.body, req.params.id);
+        if (list === "unknown-work") return reply.code(400).send({ error: "Unknown work" });
+        if (!list) return reply.code(404).send({ error: "Not one of your lists" });
+        return list;
+      },
+    );
+
+    app.delete("/me/lists/:id", { schema: { params: listIdParams } }, async (req, reply) => {
+      const userId = requireUser(req, reply);
+      if (!userId) return;
+      const deleted = await db
+        .delete(lists)
+        .where(and(eq(lists.id, req.params.id), eq(lists.userId, userId)))
+        .returning({ id: lists.id });
+      if (!deleted.length) return reply.code(404).send({ error: "Not one of your lists" });
+      return reply.code(204).send();
     });
   };

@@ -343,6 +343,17 @@ export interface ListDto {
   works: WorkSummary[];
 }
 
+/** A list on someone's profile: the first few works stand in for the whole. */
+export interface ListSummaryDto {
+  id: string;
+  title: string;
+  description: string | null;
+  createdAt: string;
+  itemCount: number;
+  /** The first 4 works, in list order. */
+  works: WorkSummary[];
+}
+
 export interface LoggedWorkDto {
   work: WorkSummary;
   entry: UserEntryDto;
