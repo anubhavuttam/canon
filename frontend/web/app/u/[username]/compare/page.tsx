@@ -51,11 +51,11 @@ export default async function ComparePage({ params }: Props) {
                   <div className="text-[13px] text-muted">{MEDIA_LABELS[b.work.type]}</div>
                 </div>
                 <div className="w-24 text-right text-sm">
-                  <div className="text-[11px] font-bold uppercase text-muted">You</div>
+                  <div className="text-xs font-bold text-muted">You</div>
                   {b.mine != null ? starAverage(b.mine) : "–"}
                 </div>
                 <div className="w-24 text-right text-sm">
-                  <div className="text-[11px] font-bold uppercase text-muted">{name}</div>
+                  <div className="text-xs font-bold text-muted">{name}</div>
                   {b.theirs != null ? starAverage(b.theirs) : "–"}
                 </div>
               </li>

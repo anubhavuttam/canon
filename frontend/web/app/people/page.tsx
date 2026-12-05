@@ -41,7 +41,7 @@ export default async function PeoplePage({ searchParams }: Props) {
           autoFocus={!q}
           autoComplete="off"
           placeholder="Name or @username"
-          className="h-12 min-w-0 flex-1 rounded-full border border-line-strong bg-surface px-5 shadow-[var(--elev-pill)] outline-none placeholder:text-muted focus:border-ink focus:shadow-[var(--elev-pill-hover)]"
+          className="h-12 min-w-0 flex-1 rounded-full border border-line-strong bg-surface px-5 shadow-[var(--elev-pill)] outline-none placeholder:text-muted focus:border-edge focus:shadow-[var(--elev-pill-hover)]"
         />
         <button className="h-12 rounded-full bg-accent px-6 font-semibold text-on-accent hover:bg-accent-hover">Search</button>
       </form>

@@ -370,7 +370,7 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <label className={`flex min-h-14 flex-[1_1_200px] cursor-pointer items-center gap-3 px-4 py-2.5 ${FIELD_WRAP}`}>
+              <label className={`flex min-h-14 flex-[1_1_200px] cursor-pointer items-center gap-3 rounded-2xl px-4 py-2.5 ${FIELD_WRAP}`}>
                 <Icon d={ICONS.calendar} size={20} strokeWidth={2} />
                 <span className="flex flex-col">
                   <span className="text-xs font-bold">{loggedOnLabel(work.type)}</span>
@@ -404,7 +404,7 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
                 value={review}
                 onChange={(e) => setReview(e.target.value)}
                 placeholder={`What did you think of ${work.title}?`}
-                className={`w-full resize-y px-4 py-3 text-[15px] leading-normal outline-none placeholder:text-muted ${FIELD}`}
+                className={`w-full resize-y rounded-2xl px-4 py-3 text-[15px] leading-normal ${FIELD}`}
               />
               <label className="mt-3 flex min-h-8 w-fit cursor-pointer items-center gap-3 text-sm">
                 <input type="checkbox" role="switch" checked={spoilers} onChange={(e) => setSpoilers(e.target.checked)} className={SWITCH} />

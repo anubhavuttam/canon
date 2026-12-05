@@ -39,7 +39,7 @@ export function ThemeToggle() {
       aria-label="Dark theme"
       aria-pressed={dark ?? undefined}
       title={dark === null ? "Switch theme" : dark ? "Switch to light theme" : "Switch to dark theme"}
-      className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink hover:bg-soft"
+      className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink hover:bg-ink/[.06]"
     >
       {/* Shown by the theme class, so the right icon is there from the first paint. */}
       <Icon d={ICONS.moon} size={18} strokeWidth={2} className="dark:hidden" />

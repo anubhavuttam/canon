@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { MEDIA_LABELS, formatReleaseDate, type EditorOrderDto, type OrderRevisionDto } from "@canon/core";
 import { browserApi } from "../lib/browser-api";
 import { errorMessage } from "../lib/errors";
+import { FIELD, Icon } from "./ui";
 
 const STATUS_STYLE = {
   draft: "bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200",
@@ -44,7 +45,7 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
   };
 
   return (
-    <article className={`flex flex-col gap-4 rounded-xl border border-line p-5 ${pending ? "opacity-60" : ""}`}>
+    <article className={`flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 ${pending ? "opacity-60" : ""}`}>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col">
           <h2 className="text-xl font-bold">
@@ -54,12 +55,12 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
             Source: {order.source} · revision {order.revision}
           </p>
         </div>
-        <span className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${STATUS_STYLE[order.status]}`}>
-          {order.status === "draft" ? "Unverified draft" : order.status}
+        <span className={`rounded-full px-3 py-1 text-xs font-bold ${STATUS_STYLE[order.status]}`}>
+          {{ draft: "Unverified draft", published: "Published", hidden: "Hidden" }[order.status]}
         </span>
       </header>
 
-      <ol className="flex flex-col divide-y divide-line rounded-lg border border-line">
+      <ol className="flex flex-col divide-y divide-line rounded-2xl border border-line">
         {steps.map((s, i) => (
           <li key={s.work.id} className="flex items-center gap-3 px-3 py-2 text-sm">
             <span className="w-6 text-right font-bold text-muted">{i + 1}</span>
@@ -76,18 +77,18 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
               aria-label={`Move ${s.work.title} up`}
               disabled={pending || i === 0}
               onClick={() => move(i, -1)}
-              className="h-7 w-7 rounded border border-line disabled:opacity-30"
+              className="grid h-8 w-8 place-items-center rounded-full bg-ink/[.06] hover:bg-ink/[.1] disabled:opacity-30 disabled:hover:bg-ink/[.06]"
             >
-              ↑
+              <Icon d="M12 19V5M6 11l6-6 6 6" size={14} strokeWidth={2.5} />
             </button>
             <button
               type="button"
               aria-label={`Move ${s.work.title} down`}
               disabled={pending || i === steps.length - 1}
               onClick={() => move(i, 1)}
-              className="h-7 w-7 rounded border border-line disabled:opacity-30"
+              className="grid h-8 w-8 place-items-center rounded-full bg-ink/[.06] hover:bg-ink/[.1] disabled:opacity-30 disabled:hover:bg-ink/[.06]"
             >
-              ↓
+              <Icon d="M12 5v14M6 13l6 6 6-6" size={14} strokeWidth={2.5} />
             </button>
           </li>
         ))}
@@ -102,7 +103,7 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
             aria-label="What changed? (required)"
             required
             maxLength={500}
-            className="min-w-64 flex-1 rounded-lg border border-line px-3 py-2 text-sm"
+            className={`h-10 min-w-64 flex-1 rounded-full px-4 text-sm ${FIELD}`}
           />
           <button
             type="button"
@@ -116,11 +117,11 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
                 setSummary("");
               })
             }
-            className="rounded-lg bg-ink px-4 py-2 text-sm font-bold text-paper disabled:opacity-40"
+            className="h-10 rounded-full bg-ink px-5 text-sm font-semibold text-paper disabled:opacity-40"
           >
             Save order
           </button>
-          <button type="button" disabled={pending} onClick={() => setSteps(order.steps)} className="text-sm font-semibold underline">
+          <button type="button" disabled={pending} onClick={() => setSteps(order.steps)} className="h-10 rounded-full px-4 text-sm font-semibold hover:bg-ink/[.06] disabled:opacity-40">
             Undo changes
           </button>
         </div>
@@ -132,7 +133,7 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
             type="button"
             disabled={pending || dirty}
             onClick={() => run(() => browserApi.editor.setStatus(order.id, { status: "published" }))}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-on-accent hover:bg-accent-hover disabled:opacity-40 disabled:hover:bg-accent"
+            className="h-10 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-40 disabled:hover:bg-accent"
           >
             Approve and publish
           </button>
@@ -142,7 +143,7 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
             type="button"
             disabled={pending}
             onClick={() => run(() => browserApi.editor.setStatus(order.id, { status: "draft" }))}
-            className="rounded-lg border border-line px-4 py-2 text-sm font-bold"
+            className="h-10 rounded-full bg-ink/[.06] px-5 text-sm font-semibold hover:bg-ink/[.1] disabled:opacity-40"
           >
             Unpublish (back to draft)
           </button>
@@ -155,14 +156,14 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
               ? setRevisions(null)
               : run(async () => setRevisions(await browserApi.editor.revisions(order.id)))
           }
-          className="text-sm font-semibold underline"
+          className="h-10 rounded-full px-4 text-sm font-semibold hover:bg-ink/[.06] disabled:opacity-40"
         >
           {revisions ? "Hide history" : "History"}
         </button>
       </div>
 
       {revisions && (
-        <ul className="flex flex-col divide-y divide-line rounded-lg border border-line text-sm">
+        <ul className="flex flex-col divide-y divide-line rounded-2xl border border-line text-sm">
           {revisions.map((r) => (
             <li key={r.revision} className="flex items-center justify-between gap-3 px-3 py-2">
               <span>
@@ -174,7 +175,7 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
                   type="button"
                   disabled={pending}
                   onClick={() => run(() => browserApi.editor.rollback(order.id, r.revision))}
-                  className="shrink-0 font-semibold text-accent-fg underline"
+                  className="h-9 shrink-0 rounded-full px-3.5 font-semibold text-accent-fg hover:bg-accent-fg/10 disabled:opacity-40"
                 >
                   Roll back to this
                 </button>

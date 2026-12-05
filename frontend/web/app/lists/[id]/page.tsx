@@ -19,7 +19,7 @@ export default async function ListPage({ params }: Props) {
   if (!list) notFound();
   return (
     <main className="mx-auto max-w-[1120px] px-6 pb-16 pt-10">
-      <p className="m-0 text-sm font-semibold uppercase tracking-[.4px] text-muted">List</p>
+      <p className="m-0 text-xs font-bold text-muted">List</p>
       <h1 className="mb-0 mt-1 text-[30px] font-bold tracking-[-0.025em]">{list.title}</h1>
       <Link href={`/u/${list.owner.username}`} className="mt-3 flex w-fit items-center gap-2.5 no-underline">
         <Avatar user={list.owner} size={32} />

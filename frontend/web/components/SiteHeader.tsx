@@ -48,7 +48,7 @@ export function SiteHeader({ me, q, medium }: { me: MeDto | null; q?: string; me
         <div className="flex items-center gap-1.5">
           <ThemeToggle />
           {me && (
-            <Link href="/log" className="rounded-full px-3.5 py-3 text-sm font-semibold no-underline hover:bg-soft">
+            <Link href="/log" className="rounded-full px-3.5 py-3 text-sm font-semibold no-underline hover:bg-ink/[.06]">
               {/* Just "Log" on phones, so the actions fit beside the wordmark. */}
               Log<span className="max-sm:sr-only"> something</span>
             </Link>
@@ -61,7 +61,7 @@ export function SiteHeader({ me, q, medium }: { me: MeDto | null; q?: string; me
             />
           ) : (
             <>
-              <Link href="/sign-in" className="rounded-full px-3.5 py-3 text-sm font-semibold no-underline hover:bg-soft">
+              <Link href="/sign-in" className="rounded-full px-3.5 py-3 text-sm font-semibold no-underline hover:bg-ink/[.06]">
                 Sign in
               </Link>
               <Link

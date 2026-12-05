@@ -122,7 +122,7 @@ export default async function FranchisePage({ params, searchParams }: Props) {
               {["Franchise", `${f.works.length} works`, years, mediaList(f.media)].filter(Boolean).join(" · ")}
             </p>
           </div>
-          <div className="flex gap-1">
+          <div className="flex gap-2">
             <ShareButton title={f.name} />
             {me && <FollowFranchiseButton slug={f.slug} following={Boolean(f.following)} shownOrder={order?.kind ?? null} />}
           </div>
@@ -180,7 +180,7 @@ export default async function FranchisePage({ params, searchParams }: Props) {
             {f.description && <p className="mt-7 text-base leading-relaxed">{f.description}</p>}
           </div>
 
-          <aside aria-label="Your progress" className="flex-[1_1_320px] rounded-[14px] border border-line bg-surface p-6 shadow-[var(--elev-card)]">
+          <aside aria-label="Your progress" className="flex-[1_1_320px] rounded-2xl border border-line bg-surface p-6 shadow-[var(--elev-card)]">
             {order ? (
               <>
                 <div className="flex items-baseline justify-between">
@@ -202,7 +202,7 @@ export default async function FranchisePage({ params, searchParams }: Props) {
                     <span
                       key={s.work.id}
                       title={s.work.title}
-                      className="h-2 rounded"
+                      className="h-2 rounded-full"
                       style={{
                         background:
                           s.state === "done"
@@ -216,29 +216,29 @@ export default async function FranchisePage({ params, searchParams }: Props) {
                 </div>
                 {nextStep ? (
                   <>
-                    <div className="mt-5 rounded-[10px] border border-edge">
-                      <div className="border-b border-edge px-3.5 py-3">
-                        <div className="text-[11px] font-extrabold uppercase tracking-[.4px]">Next up · step {nextStep.position + 1}</div>
+                    <div className="mt-5 rounded-2xl bg-soft">
+                      <div className="border-b border-line px-4 py-3">
+                        <div className="text-xs font-bold">Next up · step {nextStep.position + 1}</div>
                         <div className="mt-0.5 text-sm">
                           {shortTitle(nextStep.work.title, f.name)} ·{" "}
                           {[MEDIA_LABELS[nextStep.work.type], describeUnits(nextStep.work.progressUnit, nextStep.work.totalUnits)].filter(Boolean).join(", ")}
                         </div>
                       </div>
-                      <div className="px-3.5 py-3">
-                        <div className="text-[11px] font-extrabold uppercase tracking-[.4px]">Why</div>
+                      <div className="px-4 py-3">
+                        <div className="text-xs font-bold">Why</div>
                         <div className="mt-0.5 text-sm">{whyNext(f, nextStep, entryByWork.get(nextStep.work.id))}</div>
                       </div>
                     </div>
                     <Link
                       href={logHref(nextStep.work)}
                       scroll={false}
-                      className="mt-4 flex h-12 w-full items-center justify-center rounded-[10px] bg-accent text-base font-semibold text-on-accent no-underline hover:text-on-accent hover:bg-accent-hover"
+                      className="mt-4 flex h-12 w-full items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-on-accent no-underline hover:text-on-accent hover:bg-accent-hover"
                     >
                       Log {shortTitle(nextStep.work.title, f.name)}
                     </Link>
                   </>
                 ) : (
-                  <p className="mt-5 rounded-[10px] bg-soft p-4 text-sm font-semibold">Every step is done. Time for a rewatch?</p>
+                  <p className="mt-5 rounded-2xl bg-soft p-4 text-sm font-semibold">Every step is done. Time for a rewatch?</p>
                 )}
                 <div className="mt-3 flex flex-col gap-1.5">
                   {f.following && (
@@ -284,7 +284,7 @@ export default async function FranchisePage({ params, searchParams }: Props) {
             </p>
           )}
           {/* Links that filter the page, so a nav with aria-current, not ARIA tabs (which promise arrow keys and tab panels). */}
-          <nav aria-label="Filter by medium" className="mb-6 flex gap-6 overflow-x-auto border-b border-line">
+          <nav aria-label="Filter by medium" className="mb-6 flex gap-2 overflow-x-auto pb-1">
             {[undefined, ...f.media].map((m) => {
               const sel = m === filter;
               const n = m ? f.works.filter((w) => w.type === m).length : f.works.length;
@@ -294,9 +294,9 @@ export default async function FranchisePage({ params, searchParams }: Props) {
                   aria-current={sel ? "page" : undefined}
                   href={withParams(here, current, { medium: m }) + "#works"}
                   scroll={false}
-                  className={`min-h-11 whitespace-nowrap border-b-2 px-0.5 py-3 text-[15px] no-underline ${sel ? "border-ink font-bold text-ink" : "border-transparent font-medium text-muted"}`}
+                  className={`flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold no-underline ${sel ? "bg-ink text-paper hover:text-paper" : "bg-ink/[.06] hover:bg-ink/[.1]"}`}
                 >
-                  {m ? MEDIA_PLURALS[m] : "All"} <span className="font-medium text-muted">{n}</span>
+                  {m ? MEDIA_PLURALS[m] : "All"} <span className="font-medium opacity-60">{n}</span>
                 </Link>
               );
             })}
@@ -324,7 +324,7 @@ export default async function FranchisePage({ params, searchParams }: Props) {
                         {s.state === "done" ? "✓" : i + 1}
                       </span>
                       {isNext && (
-                        <span className="absolute inset-x-0 top-12 mx-auto w-fit rounded-full bg-accent px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-on-accent">
+                        <span className="absolute inset-x-0 top-12 mx-auto w-fit rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-on-accent">
                           Up next
                         </span>
                       )}
@@ -400,7 +400,7 @@ export default async function FranchisePage({ params, searchParams }: Props) {
               ))}
             </div>
             {f.adaptationMap.callout && (
-              <div className="mt-6 flex items-center gap-4 rounded-xl bg-soft px-5 py-[18px]">
+              <div className="mt-6 flex items-center gap-4 rounded-2xl bg-soft px-5 py-[18px]">
                 <Icon d={ICONS.arrow} size={24} strokeWidth={2} />
                 <div className="text-[15px]">
                   <b>{f.adaptationMap.callout.lead}</b> {f.adaptationMap.callout.text}

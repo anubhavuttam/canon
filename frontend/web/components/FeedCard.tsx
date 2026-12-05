@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { MEDIA_LABELS, starAverage, type CommentDto, type FeedItem } from "@canon/core";
 import { browserApi } from "../lib/browser-api";
 import { errorMessage } from "../lib/errors";
-import { ArtTile, Avatar, Icon, ICONS, MediaDot, timeAgo } from "./ui";
+import { ArtTile, Avatar, FIELD, Icon, ICONS, MediaDot, timeAgo } from "./ui";
 
 export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
   const [liked, setLiked] = useState(item.likedByMe);
@@ -96,7 +96,7 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
           </div>
 
           {item.kind === "log" && item.work && (
-            <div className="mt-4 flex gap-4 rounded-[14px] border border-line p-3.5">
+            <div className="mt-4 flex gap-4 rounded-2xl border border-line p-3.5">
               <Link href={item.targetHref} scroll={false} aria-label={`Open ${item.work.title}`} className="shrink-0">
                 <ArtTile work={item.work} badge={null} showTitle={false} rounded="rounded-lg" className="h-24 w-16" />
               </Link>
@@ -110,7 +110,7 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
                 {item.detail && <div className="mt-0.5 text-[13px] text-muted">{item.detail}</div>}
                 {item.review &&
                   (item.containsSpoilers && !showSpoiler ? (
-                    <button type="button" onClick={() => setShowSpoiler(true)} className="mt-2.5 text-sm font-semibold text-muted underline">
+                    <button type="button" onClick={() => setShowSpoiler(true)} className="mt-2.5 h-9 rounded-full bg-ink/[.06] px-3.5 text-sm font-semibold hover:bg-ink/[.1]">
                       Contains spoilers: show review
                     </button>
                   ) : (
@@ -130,7 +130,7 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
                         <Icon d={ICONS.arrow} size={22} strokeWidth={2} />
                       </div>
                     )}
-                    <div className="flex-[1_1_180px] rounded-[14px] bg-soft px-4 py-3.5">
+                    <div className="flex-[1_1_180px] rounded-2xl bg-soft px-4 py-3.5">
                       <div className="flex items-center gap-1.5 text-xs font-bold">
                         <MediaDot type={side.work.type} />
                         {MEDIA_LABELS[side.work.type]}
@@ -148,7 +148,7 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
           )}
 
           {item.kind === "list" && item.list && (
-            <Link href={item.targetHref} className="mt-4 block rounded-[14px] border border-line p-4 no-underline hover:border-line-strong">
+            <Link href={item.targetHref} className="mt-4 block rounded-2xl border border-line p-4 no-underline hover:border-line-strong hover:shadow-[var(--elev-card)]">
               <div className="grid max-w-[360px] grid-cols-4 gap-2">
                 {item.list.works.map((w) => (
                   <ArtTile key={w.id} work={w} badge={null} titleSize={10} rounded="rounded-lg" className="aspect-[2/3]" />
@@ -168,7 +168,7 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
                 aria-pressed={liked}
                 aria-label={liked ? "Unlike" : "Like"}
                 onClick={toggleLike}
-                className={`inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm hover:bg-soft ${liked ? "text-accent-fg" : "text-muted"}`}
+                className={`inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm hover:bg-ink/[.06] ${liked ? "text-accent-fg" : "text-muted"}`}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" fill={liked ? "currentColor" : "none"} aria-hidden="true">
                   <path d={ICONS.heart} />
@@ -180,7 +180,7 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
                 aria-expanded={open}
                 aria-label="Comments"
                 onClick={toggleComments}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm text-muted hover:bg-soft"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm text-muted hover:bg-ink/[.06]"
               >
                 <Icon d={ICONS.comment} size={18} strokeWidth={2} />
                 <span>{count}</span>
@@ -189,7 +189,7 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
           )}
 
           {open && (
-            <div className={`mt-2 flex flex-col gap-3 rounded-[14px] bg-soft p-4 ${pending ? "opacity-70" : ""}`}>
+            <div className={`mt-2 flex flex-col gap-3 rounded-2xl bg-soft p-4 ${pending ? "opacity-70" : ""}`}>
               {comments === null && !error && <p className="m-0 text-sm text-muted">Loading comments</p>}
               {comments?.map((c) => (
                 <div key={c.id} className="flex gap-2.5">
@@ -223,9 +223,9 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder="Add a comment"
-                  className="h-10 min-w-0 flex-1 rounded-full border border-line-strong bg-paper px-4 text-sm outline-none placeholder:text-muted focus:border-ink focus:ring-1 focus:ring-ink"
+                  className={`h-10 min-w-0 flex-1 rounded-full px-4 text-sm ${FIELD}`}
                 />
-                <button type="submit" disabled={!draft.trim() || pending} className="h-10 rounded-full bg-ink px-4 text-sm font-bold text-paper disabled:opacity-40">
+                <button type="submit" disabled={!draft.trim() || pending} className="h-10 rounded-full bg-ink px-4 text-sm font-semibold text-paper disabled:opacity-40">
                   Post
                 </button>
               </form>

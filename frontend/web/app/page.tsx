@@ -66,12 +66,12 @@ export default async function HomePage({ searchParams }: Props) {
             </span>
           </div>
           {feed === null && (
-            <p className="mt-6 rounded-2xl border border-dashed border-edge p-8 text-center">
+            <p className="mt-6 rounded-2xl bg-soft p-8 text-center">
               Can&apos;t reach the API. Is it running? Try <code>pnpm dev</code> from the repo root.
             </p>
           )}
           {feed && items.length === 0 && (
-            <div className="mt-6 rounded-2xl border border-dashed border-edge p-8 text-center">
+            <div className="mt-6 rounded-2xl bg-soft p-8 text-center">
               <div className="text-[17px] font-semibold">Nothing in {medium ? MEDIA_PLURALS[medium] : "your feed"} yet</div>
               <div className="mt-1.5 text-sm text-muted">
                 <Link href="/people">Follow a few people</Link> who are into it, or <Link href="/">switch back to All</Link>.

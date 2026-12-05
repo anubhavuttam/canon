@@ -33,7 +33,7 @@ export default async function SearchPage({ searchParams }: Props) {
             <label className="sr-only" htmlFor="q">
               Search
             </label>
-            <input id="q" name="q" autoFocus placeholder="Attack on Titan, 進撃の巨人, The Last of Us…" className="h-12 flex-1 rounded-full border border-line-strong bg-surface px-5 shadow-[var(--elev-pill)] outline-none placeholder:text-muted focus:border-ink focus:shadow-[var(--elev-pill-hover)]" />
+            <input id="q" name="q" autoFocus placeholder="Attack on Titan, 進撃の巨人, The Last of Us…" className="h-12 flex-1 rounded-full border border-line-strong bg-surface px-5 shadow-[var(--elev-pill)] outline-none placeholder:text-muted focus:border-edge focus:shadow-[var(--elev-pill-hover)]" />
             <button className="h-12 rounded-full bg-accent px-6 font-semibold text-on-accent hover:bg-accent-hover">Search</button>
           </form>
         )}

@@ -41,7 +41,7 @@ export function LogPicker({ suggestions }: { suggestions: WorkSummary[] }) {
   const list = !term ? suggestions : (current ?? results)?.works ?? suggestions;
   return (
     <div className="flex flex-col gap-6">
-      <label className="flex h-14 items-center gap-3 rounded-full border border-line-strong bg-surface px-5 shadow-[var(--elev-pill)] focus-within:border-ink focus-within:shadow-[var(--elev-pill-hover)]">
+      <label className="flex h-14 items-center gap-3 rounded-full border border-line-strong bg-surface px-5 shadow-[var(--elev-pill)] focus-within:border-edge focus-within:shadow-[var(--elev-pill-hover)]">
         <Icon d={ICONS.search} size={18} strokeWidth={2.5} />
         <span className="sr-only">Find a work to log</span>
         <input

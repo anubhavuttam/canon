@@ -126,12 +126,12 @@ export function YearCard({ data }: { data: YearInReviewDto }) {
         )}
 
         {data.topFranchise && (
-          <div className="mt-8 flex items-center gap-[18px] rounded-[14px] p-[17px]" style={{ background: c.panel }}>
+          <div className="mt-8 flex items-center gap-[18px] rounded-2xl p-[17px]" style={{ background: c.panel }}>
             {data.topFranchise.cover && (
               <ArtTile work={data.topFranchise.cover} badge={null} showTitle={false} rounded="rounded-[9px]" className="h-[135px] w-[90px] shrink-0" />
             )}
             <div className="min-w-0 flex-1">
-              <div className="text-[13px] font-bold uppercase tracking-[1px]" style={{ color: c.muted }}>
+              <div className="text-[13px] font-bold" style={{ color: c.muted }}>
                 Top franchise
               </div>
               <div className="mt-1 text-[29px] font-extrabold leading-[1.05]">{data.topFranchise.name}</div>
@@ -156,7 +156,7 @@ export function YearCard({ data }: { data: YearInReviewDto }) {
           ].map(([label, v]) => {
             const value = v as YearInReviewDto["mostRead"];
             return (
-              <div key={label as string} className="rounded-[14px] p-[17px]" style={{ background: c.panel }}>
+              <div key={label as string} className="rounded-2xl p-[17px]" style={{ background: c.panel }}>
                 <div className="text-xs font-bold" style={{ color: c.muted }}>
                   {label as string}
                 </div>
@@ -170,7 +170,7 @@ export function YearCard({ data }: { data: YearInReviewDto }) {
         </div>
 
         <div className="mt-7 border-t-2 pt-5" style={{ borderColor: c.line }}>
-          <div className="text-[13px] font-bold uppercase tracking-[1px]" style={{ color: c.muted }}>
+          <div className="text-[13px] font-bold" style={{ color: c.muted }}>
             Your taste type
           </div>
           <div className="mt-1.5 text-4xl font-extrabold leading-[1.05]" style={{ color: c.accent2 }}>

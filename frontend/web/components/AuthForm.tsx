@@ -5,13 +5,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { authClient } from "../lib/auth-client";
 import { safeNext } from "../lib/safe-next";
+import { FIELD } from "./ui";
 
 type Mode = "sign-in" | "sign-up" | "forgot" | "reset";
 
-const input = "w-full rounded-xl border border-edge bg-paper px-3.5 py-3 text-[15px] outline-none hover:border-muted focus:border-ink focus:ring-1 focus:ring-ink";
+const input = `w-full rounded-2xl px-4 py-3 text-[15px] font-normal ${FIELD}`;
 const label = "flex flex-col gap-1.5 text-sm font-semibold";
 const primary =
-  "h-12 w-full rounded-xl bg-accent text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:hover:bg-accent";
+  "h-12 w-full rounded-full bg-accent text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:hover:bg-accent";
 
 const TITLES: Record<Mode, string> = {
   "sign-in": "Welcome back",
@@ -43,7 +44,7 @@ function GoogleButton({ next }: { next: string }) {
       <button
         type="button"
         onClick={() => void authClient.signIn.social({ provider: "google", callbackURL: next })}
-        className="flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-ink/[.06] text-[15px] font-semibold hover:bg-ink/[.1]"
+        className="flex h-12 w-full items-center justify-center gap-3 rounded-full bg-ink/[.06] text-[15px] font-semibold hover:bg-ink/[.1]"
       >
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48">
           <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
@@ -126,7 +127,7 @@ export function AuthForm({ mode, google = false }: { mode: Mode; google?: boolea
   if (done && mode === "forgot") {
     return (
       <Card mode={mode}>
-        <p className="rounded-2xl border border-line bg-soft p-5 text-[15px]">
+        <p className="rounded-2xl bg-soft p-5 text-[15px]">
           If an account uses <strong>{form.email.trim()}</strong>, a reset link is on its way. It works for one hour.
         </p>
         <Link href={withNext("/sign-in")} className="mt-6 text-sm font-semibold">Back to sign in</Link>
@@ -136,7 +137,7 @@ export function AuthForm({ mode, google = false }: { mode: Mode; google?: boolea
   if (done && mode === "reset") {
     return (
       <Card mode={mode}>
-        <p className="rounded-2xl border border-line bg-soft p-5 text-[15px]">Your password is changed. Sign in with the new one.</p>
+        <p className="rounded-2xl bg-soft p-5 text-[15px]">Your password is changed. Sign in with the new one.</p>
         <Link href={withNext("/sign-in")} className={`${primary} mt-6 grid place-items-center no-underline hover:text-on-accent`}>Sign in</Link>
       </Card>
     );
@@ -208,7 +209,7 @@ export function AuthForm({ mode, google = false }: { mode: Mode; google?: boolea
         )}
 
         {error && (
-          <p role="alert" className="m-0 rounded-xl bg-accent/10 px-3.5 py-3 text-sm text-accent-fg">
+          <p role="alert" className="m-0 rounded-2xl bg-accent-fg/10 px-4 py-3 text-sm text-accent-fg">
             {error}
           </p>
         )}

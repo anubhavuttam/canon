@@ -12,6 +12,8 @@ export interface SelectOption {
   /** An icon path for the option's tile; with `color`, the tile is tinted in that colour. */
   icon?: string;
   color?: string;
+  /** Shown but can't be picked, e.g. already chosen in another field. */
+  disabled?: boolean;
 }
 
 /** The chevron that turns over while a dropdown is open. */
@@ -68,6 +70,18 @@ export function Select({
   const optionId = (i: number) => `${id}-option-${i}`;
   const index = Math.max(0, options.findIndex((o) => o.value === value));
   const current = options[index];
+  const enabled = (i: number) => Boolean(options[i]) && !options[i]?.disabled;
+  /** The nearest option that can be picked, going from `i` in `step` direction (1 or -1). */
+  const nearest = (i: number, step: number) => {
+    for (let j = i; j >= 0 && j < options.length; j += step) if (enabled(j)) return j;
+    return -1;
+  };
+
+  // In a long list that scrolls, keep the active option in view as the keyboard moves through it.
+  const activeId = optionId(active);
+  useEffect(() => {
+    if (open) document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
+  }, [open, activeId]);
 
   // A click anywhere else closes it.
   useEffect(() => {
@@ -84,15 +98,15 @@ export function Select({
     setOpen(true);
   };
   const choose = (i: number) => {
-    const o = options[i];
-    if (o) onChange(o.value);
+    if (!enabled(i)) return;
+    onChange(options[i]!.value);
     setOpen(false);
   };
   /** The next option whose name starts with this letter, after the current one. */
   const findByLetter = (letter: string, from: number) => {
     for (let step = 1; step <= options.length; step++) {
       const i = (from + step) % options.length;
-      if (options[i]?.label.toLowerCase().startsWith(letter.toLowerCase())) return i;
+      if (enabled(i) && options[i]?.label.toLowerCase().startsWith(letter.toLowerCase())) return i;
     }
     return -1;
   };
@@ -111,23 +125,23 @@ export function Select({
         openAt(from);
       } else if (e.key === "Home" || e.key === "End") {
         e.preventDefault();
-        openAt(e.key === "Home" ? 0 : last);
+        openAt(e.key === "Home" ? nearest(0, 1) : nearest(last, -1));
       }
       return;
     }
     switch (e.key) {
       case "ArrowDown":
         e.preventDefault();
-        setActive(Math.min(last, active + 1));
+        setActive((a) => (nearest(a + 1, 1) < 0 ? a : nearest(a + 1, 1)));
         break;
       case "ArrowUp":
         e.preventDefault();
-        setActive(Math.max(0, active - 1));
+        setActive((a) => (nearest(a - 1, -1) < 0 ? a : nearest(a - 1, -1)));
         break;
       case "Home":
       case "End":
         e.preventDefault();
-        setActive(e.key === "Home" ? 0 : last);
+        setActive(e.key === "Home" ? nearest(0, 1) : nearest(last, -1));
         break;
       case "Enter":
       case " ":
@@ -158,7 +172,7 @@ export function Select({
         aria-haspopup="listbox"
         aria-controls={listId}
         aria-expanded={open}
-        aria-activedescendant={open ? optionId(active) : undefined}
+        aria-activedescendant={open ? activeId : undefined}
         onClick={() => (open ? setOpen(false) : openAt(index))}
         onKeyDown={onKeyDown}
         className={`cursor-pointer text-left ${buttonClassName}`}
@@ -190,13 +204,14 @@ export function Select({
               id={optionId(i)}
               role="option"
               aria-selected={selected}
-              onPointerEnter={() => setActive(i)}
+              aria-disabled={o.disabled || undefined}
+              onPointerEnter={() => enabled(i) && setActive(i)}
               // Keep focus on the combobox, so the keyboard keeps working after a click.
               onPointerDown={(e) => e.preventDefault()}
               onClick={() => choose(i)}
               // Options drift in one after another as it opens; they leave together.
               style={{ transitionDelay: open ? `${40 + i * 16}ms` : "0ms" }}
-              className={`flex cursor-pointer items-center gap-3 rounded-xl px-2 text-sm text-ink transition-[opacity,transform] duration-200 ease-out ${o.icon ? "py-1.5" : "py-2.5 pl-3"} ${
+              className={`flex items-center gap-3 rounded-xl px-2 text-sm transition-[opacity,transform] duration-200 ease-out ${o.disabled ? "cursor-default text-muted/60" : "cursor-pointer text-ink"} ${o.icon ? "py-1.5" : "py-2.5 pl-3"} ${
                 open ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
               } ${i === active ? "bg-soft" : ""}`}
             >

@@ -40,7 +40,7 @@ export default async function EditorPage() {
         {flagged.length === 0 ? (
           <p className="text-muted">Nothing flagged. Every work has a full release date.</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-line rounded-lg border border-line">
+          <ul className="flex flex-col divide-y divide-line rounded-2xl border border-line">
             {flagged.map((f) => (
               <FlaggedWorkRow key={f.work.id} item={f} />
             ))}

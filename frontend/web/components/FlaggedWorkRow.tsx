@@ -5,6 +5,8 @@ import { useState, useTransition } from "react";
 import { DATE_PRECISIONS, MEDIA_LABELS, type DatePrecision, type FlaggedWorkDto } from "@canon/core";
 import { browserApi } from "../lib/browser-api";
 import { errorMessage } from "../lib/errors";
+import { Select } from "./Select";
+import { FIELD } from "./ui";
 
 /** Fix a missing or partial release date. The release order rebuilds automatically. */
 export function FlaggedWorkRow({ item }: { item: FlaggedWorkDto }) {
@@ -39,26 +41,23 @@ export function FlaggedWorkRow({ item }: { item: FlaggedWorkDto }) {
         type="date"
         value={date}
         onChange={(e) => setDate(e.target.value)}
-        className="rounded-lg border border-line px-2 py-1.5"
+        className={`h-10 rounded-full px-4 ${FIELD}`}
         aria-label={`Release date of ${item.work.title}`}
       />
-      <select
+      <Select
+        label="Precision"
         value={precision}
-        onChange={(e) => setPrecision(e.target.value as DatePrecision)}
-        className="rounded-lg border border-line bg-paper px-2 py-1.5"
-        aria-label="Precision"
-      >
-        {DATE_PRECISIONS.map((p) => (
-          <option key={p} value={p}>
-            {p}
-          </option>
-        ))}
-      </select>
+        onChange={(v) => setPrecision(v as DatePrecision)}
+        options={DATE_PRECISIONS.map((p) => ({ value: p, label: p }))}
+        labelClassName="sr-only"
+        buttonClassName="flex h-10 min-w-28 items-center justify-between gap-3 rounded-full bg-ink/[.06] pl-4 pr-3 hover:bg-ink/[.1] aria-expanded:bg-ink/[.1]"
+        listClassName="right-0 top-[calc(100%+8px)] w-44 origin-top-right"
+      />
       <button
         type="button"
         disabled={pending || !date}
         onClick={save}
-        className="rounded-lg bg-ink px-3 py-1.5 font-bold text-paper disabled:opacity-40"
+        className="h-10 rounded-full bg-ink px-5 font-semibold text-paper disabled:opacity-40"
       >
         Save date
       </button>

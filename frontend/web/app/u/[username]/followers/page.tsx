@@ -21,11 +21,11 @@ export default async function FollowersPage({ params }: Props) {
       <p className="m-0 text-sm text-muted">
         <Link href={`/u/${username}`}>@{username}</Link>
       </p>
-      <nav aria-label="Network" className="mb-4 mt-2 flex gap-6 border-b border-line">
-        <span aria-current="page" className="border-b-2 border-ink py-3 text-[15px] font-bold">
+      <nav aria-label="Network" className="mb-5 mt-3 flex w-fit rounded-full bg-ink/[.06] p-1">
+        <span aria-current="page" className="flex h-10 items-center rounded-full bg-ink px-[18px] text-sm font-semibold text-paper">
           {profile.counts.followers} followers
         </span>
-        <Link href={`/u/${username}/following`} className="py-3 text-[15px] font-medium text-muted no-underline">
+        <Link href={`/u/${username}/following`} className="flex h-10 items-center rounded-full px-[18px] text-sm font-semibold no-underline">
           {profile.counts.following} following
         </Link>
       </nav>
