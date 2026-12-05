@@ -13,9 +13,21 @@ const runInlineWorker = database.driver === "pglite" || process.env.INLINE_WORKE
 const stopWorker = runInlineWorker ? startOutboxLoop(database.db) : () => {};
 
 const app = await buildApp(database.db, { allowDevHeader: !database.hosted });
-const port = Number((process.env.VERCEL ? process.env.PORT : process.env.API_PORT) ?? 4000);
-await app.listen({ port, host: "0.0.0.0" });
-app.log.info(`API docs at http://localhost:${port}/docs (db: ${database.driver}, inline worker: ${runInlineWorker})`);
+
+if (process.env.VERCEL) {
+  // Vercel swaps out listen() while it loads this file: its stand-in only keeps the server, and Vercel starts
+  // it on a port of its own once the file has finished loading. The stand-in never reports "listening", so
+  // awaiting listen here would stop the file from ever finishing, and every request would fail after 60 s
+  // (INTERNAL_FUNCTION_INVOCATION_FAILED, with nothing in the logs). The port and host are ignored there.
+  app.listen({ port: Number(process.env.PORT ?? 3000), host: "0.0.0.0" }).catch((err: unknown) => {
+    app.log.error(err, "the API couldn't start");
+    process.exit(1);
+  });
+} else {
+  const port = Number(process.env.API_PORT ?? 4000);
+  await app.listen({ port, host: "0.0.0.0" });
+  app.log.info(`API docs at http://localhost:${port}/docs (db: ${database.driver}, inline worker: ${runInlineWorker})`);
+}
 
 const shutdown = async () => {
   stopWorker();

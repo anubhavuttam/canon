@@ -8,9 +8,22 @@ export const apiBaseUrl = (process.env.API_URL ?? process.env.NEXT_PUBLIC_API_UR
 /** Proves to the API that a call comes from this server, not a visitor, so its rate limit can tell them apart. */
 const internalKey: Record<string, string> = process.env.INTERNAL_API_KEY ? { "x-internal-key": process.env.INTERNAL_API_KEY } : {};
 
+/**
+ * Gives up on an API call after this long. Without it a stuck API holds the page until the host kills
+ * the whole render (60 s on Vercel); with it the page shows its "can't reach the API" state instead.
+ * Long enough for the API to start up cold and query the database. Server calls only read.
+ */
+const API_TIMEOUT_MS = 10_000;
+
 /** Public data that is the same for everyone (franchise lists): cached for a minute, no cookies sent. */
 export const api = createApiClient(apiBaseUrl, {
-  fetch: (input, init) => fetch(input, { ...init, headers: { ...(init?.headers as Record<string, string> | undefined), ...internalKey }, next: { revalidate: 60 } } as RequestInit),
+  fetch: (input, init) =>
+    fetch(input, {
+      ...init,
+      headers: { ...(init?.headers as Record<string, string> | undefined), ...internalKey },
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
+      next: { revalidate: 60 },
+    } as RequestInit),
 });
 
 /**
@@ -30,6 +43,6 @@ export const personalApi = createApiClient(apiBaseUrl, {
       ...(visitor && { "x-forwarded-for": visitor, "x-visitor-ip": visitor.split(",")[0]?.trim() ?? "" }),
       ...internalKey,
     };
-    return fetch(input, { ...init, headers: forwarded, cache: "no-store" });
+    return fetch(input, { ...init, headers: forwarded, cache: "no-store", signal: AbortSignal.timeout(API_TIMEOUT_MS) });
   },
 });

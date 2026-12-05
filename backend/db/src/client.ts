@@ -78,7 +78,9 @@ export async function openDatabase(options: { inMemory?: boolean } = {}): Promis
     const hosted = !isLocalDatabaseUrl(url);
     // Supabase's free pooler allows 15 connections, shared by every laptop.
     const max = Number(process.env.DB_POOL_MAX ?? (hosted && !process.env.VERCEL ? 2 : 10));
-    const pool = new pg.Pool({ ...connectionConfig(url), max });
+    // Without a limit, a connection that can't be opened (pooler full, project paused) waits forever and
+    // the request hangs until the host kills it. Only opening a connection is limited, not long queries.
+    const pool = new pg.Pool({ ...connectionConfig(url), max, connectionTimeoutMillis: 5_000 });
     // Hosted databases and their poolers close idle connections. The pool replaces them by itself, but
     // without a listener the "error" event would stop the whole process.
     pool.on("error", (err) => console.error("database: idle connection closed:", err.message));
