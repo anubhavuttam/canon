@@ -34,7 +34,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
   const [profile, stats, logged] = await Promise.all([
     loadProfile(username),
     personalApi.stats(username, { range, year }).catch(() => null),
-    personalApi.loggedWorks(username, medium).catch(() => []),
+    personalApi.loggedWorks(username, { medium }).catch(() => []),
   ]);
   if (!profile) notFound();
 

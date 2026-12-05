@@ -24,7 +24,7 @@ import type {
   WorkSummary,
   YearInReviewDto,
 } from "./api-types";
-import type { MediaType, OrderKind, OrderStatus } from "./media";
+import type { EntryStatus, MediaType, OrderKind, OrderStatus } from "./media";
 import type {
   CreateListInput,
   DeleteAccountInput,
@@ -140,8 +140,9 @@ export function createApiClient(baseUrl: string, options: ApiClientOptions = {})
       request<StatsDto>(`${u(username)}/stats${qs(opts)}`),
     yearInReview: (username: string, year: number) => orNull(request<YearInReviewDto>(`${u(username)}/year/${year}`)),
     diary: (username: string, page?: number) => orNull(request<DiaryPage>(`${u(username)}/diary${qs({ page })}`)),
-    loggedWorks: (username: string, medium?: MediaType) =>
-      request<LoggedWorkDto[]>(`${u(username)}/entries${qs({ medium })}`),
+    /** What someone has logged, newest change first. `status: "planned"` is their watchlist. */
+    loggedWorks: (username: string, opts: { medium?: MediaType; status?: EntryStatus } = {}) =>
+      request<LoggedWorkDto[]>(`${u(username)}/entries${qs(opts)}`),
     followers: (username: string) => request<(UserSummary & { followedByMe: boolean })[]>(`${u(username)}/followers`),
     following: (username: string) => request<(UserSummary & { followedByMe: boolean })[]>(`${u(username)}/following`),
     followUser: (username: string) => request<{ followers: number }>(`${u(username)}/follow`, { method: "PUT" }),

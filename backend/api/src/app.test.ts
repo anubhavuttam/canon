@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import type {
   DiaryEntryDto,
+  LoggedWorkDto,
   DiaryPage,
   FeedPage,
   FranchiseDetail,
@@ -682,5 +683,20 @@ describe("diary", () => {
     // The work is still logged, with its status and rating.
     const entries = await call<UserEntryDto[]>("GET", "/me/entries", erin);
     expect(entries.body.find((e) => e.workId === ids.w.show)).toMatchObject({ status: "in_progress", progress: 4, rating: 80 });
+  });
+});
+
+describe("watchlist", () => {
+  it("filters someone's log by status and medium; planned is their watchlist", async () => {
+    const [h] = await database.db.insert(users).values({ username: "hana" }).returning();
+    await call("PUT", `/me/entries/${ids.w.film1}`, h!.id, { status: "planned" });
+    await call("PUT", `/me/entries/${ids.w.lone}`, h!.id, { status: "planned" });
+    await call("PUT", `/me/entries/${ids.w.show}`, h!.id, { status: "in_progress", progress: 1 });
+    const slugs = async (q: string) => (await call<LoggedWorkDto[]>("GET", `/users/hana/entries${q}`)).body.map((r) => r.work.slug);
+    // Newest change first.
+    expect(await slugs("?status=planned")).toEqual(["lone", "film1"]);
+    expect(await slugs("?status=planned&medium=movie")).toEqual(["film1"]);
+    expect(await slugs("")).toHaveLength(3);
+    expect((await call("GET", "/users/hana/entries?status=wishlist")).status).toBe(400);
   });
 });
