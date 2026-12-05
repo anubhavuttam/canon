@@ -3,7 +3,7 @@
 ## The one rule: never push to `main`
 
 All changes reach `main` through a pull request. GitHub enforces this with branch
-protection on `main`, for everyone including the repo admin:
+protection on `main`:
 
 - Pushing to `main` directly is rejected.
 - A PR can only be merged once **CI passes** and **the other person has approved it**.
@@ -145,11 +145,13 @@ commit.
 With two of us, every PR needs the other one's approval. Only Anubhav can get around
 that: the repo belongs to Anubhav's GitHub account, and GitHub doesn't let a
 collaborator on a personal repo be an admin. The Vercel project is on Anubhav's
-account too.
+account too. The protection isn't enforced for admins, so Anubhav can merge a PR
+without an approval.
 
-- **Ayush is away** and something really can't wait (the live site is broken):
-  Anubhav switches the protection off in **Settings → Branches**, merges, switches
-  it straight back on, and tells Ayush afterwards.
+- **Ayush is away** and something can't wait: Anubhav waits for CI to pass (an admin
+  merge skips that check too), merges with
+  `gh pr merge <number> --squash --admin`, and tells Ayush afterwards, so Ayush can
+  still read it and raise problems in a follow-up PR.
 - **Anubhav is away:** Ayush can't merge or roll back the site. Open the fix PR and
   contact Anubhav. The site stays as it is until Anubhav approves.
 
