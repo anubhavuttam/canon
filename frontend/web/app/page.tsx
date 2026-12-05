@@ -74,7 +74,15 @@ export default async function HomePage({ searchParams }: Props) {
             <div className="mt-6 rounded-2xl bg-soft p-8 text-center">
               <div className="text-[17px] font-semibold">Nothing in {medium ? MEDIA_PLURALS[medium] : "your feed"} yet</div>
               <div className="mt-1.5 text-sm text-muted">
-                <Link href="/people">Follow a few people</Link> who are into it, or <Link href="/">switch back to All</Link>.
+                {medium ? (
+                  <>
+                    <Link href="/people">Follow a few people</Link> who are into it, or <Link href="/">switch back to All</Link>.
+                  </>
+                ) : (
+                  <>
+                    <Link href="/people">Follow a few people</Link> and what they log shows up here.
+                  </>
+                )}
               </div>
             </div>
           )}
