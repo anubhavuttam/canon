@@ -26,6 +26,7 @@ describe("server.ts on Vercel", () => {
 
     const originalListen = http.Server.prototype.listen;
     http.Server.prototype.listen = function (this: http.Server) {
+      // eslint-disable-next-line @typescript-eslint/no-this-alias -- keeps the server Fastify started, to check it later
       captured = this;
       return this;
     } as typeof originalListen;

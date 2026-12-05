@@ -115,6 +115,7 @@ export function DiaryEntryEditor({ entry, children }: { entry: DiaryEntryDto; ch
   }
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape from the fields inside bubbles up to here
     <form
       onSubmit={save}
       onKeyDown={(e) => {

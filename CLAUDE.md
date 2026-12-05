@@ -48,12 +48,13 @@ Priorities, in order: design, existing functionality, correct behaviour, user ex
 4. **Self-review:** is it the simplest correct change, could it break anything, is the design unchanged?
 5. **Validate:**
    - `pnpm typecheck`
+   - `pnpm lint` (ESLint, from the repo root)
    - `pnpm test`
    - `next build` (see the warning below)
    - `pnpm test:e2e` (builds into `.next-e2e` with its own API and database, so it's safe while `pnpm dev` runs)
    - check it in the browser.
 
-   ESLint isn't set up yet. Say which checks couldn't run.
+   Say which checks couldn't run. A rule that doesn't fit a line gets `// eslint-disable-next-line <rule> -- <why>`, never a bare disable.
 
 **Warning:** `next build` writes the same `.next` folder as a running `next dev`, which then serves 404s for its CSS and JS until restarted. If a dev server is up, ask before building.
 

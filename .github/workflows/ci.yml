@@ -35,6 +35,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Lint
+        run: pnpm lint
+
       # The same bundle Vercel deploys (vercel.json).
       - name: Build the API
         run: pnpm --filter @canon/api build

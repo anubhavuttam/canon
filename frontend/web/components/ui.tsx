@@ -120,7 +120,7 @@ export function ArtTile({
       style={{ background: coverColor(work.slug) }}
     >
       {work.coverUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
+        // eslint-disable-next-line @next/next/no-img-element -- covers come from several hosts at fixed sizes; next/image needs each host configured
         <img src={work.coverUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
       ) : (
         <svg viewBox="0 0 120 180" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full" aria-hidden="true">
