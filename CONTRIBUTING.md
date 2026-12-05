@@ -144,9 +144,9 @@ commit.
 
 With two of us, every PR needs the other one's approval. Only Anubhav can get around
 that: the repo belongs to Anubhav's GitHub account, and GitHub doesn't let a
-collaborator on a personal repo be an admin. The Vercel project is on Anubhav's
-account too. The protection isn't enforced for admins, so Anubhav can merge a PR
-without an approval.
+collaborator on a personal repo be an admin. The Vercel project and both Supabase
+projects (live and dev) are on Anubhav's accounts too. The protection isn't enforced
+for admins, so Anubhav can merge a PR without an approval.
 
 - **Ayush is away** and something can't wait: Anubhav waits for CI to pass (an admin
   merge skips that check too), merges with
