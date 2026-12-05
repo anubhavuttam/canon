@@ -67,9 +67,13 @@ export default async function ProfilePage({ params, searchParams }: Props) {
               <dd className="m-0 text-[22px] font-extrabold">{counts.reviews.toLocaleString("en-US")}</dd>
               <dt className="text-[11px] font-semibold">Reviews</dt>
             </div>
-            <Link href={`/u/${user.username}/followers`} className="pt-2.5 no-underline">
+            <Link href={`/u/${user.username}/followers`} className="border-b border-line-strong py-2.5 no-underline">
               <dd className="m-0 text-[22px] font-extrabold">{counts.followers.toLocaleString("en-US")}</dd>
               <dt className="text-[11px] font-semibold">Followers</dt>
+            </Link>
+            <Link href={`/u/${user.username}/following`} className="pt-2.5 no-underline">
+              <dd className="m-0 text-[22px] font-extrabold">{counts.following.toLocaleString("en-US")}</dd>
+              <dt className="text-[11px] font-semibold">Following</dt>
             </Link>
           </dl>
         </div>
@@ -94,10 +98,6 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           )}
         </div>
         {user.bio && <p className="m-0 text-[15px] leading-relaxed">{user.bio}</p>}
-        <p className="-mt-4 mb-0 text-[13px] text-muted">
-          <Link href={`/u/${user.username}/following`}>{counts.following} following</Link> ·{" "}
-          <Link href={`/u/${user.username}/followers`}>{counts.followers} followers</Link>
-        </p>
 
         <div>
           <h2 className="mb-3.5 mt-0 text-[17px] font-bold">Favourite four</h2>
