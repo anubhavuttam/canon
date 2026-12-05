@@ -147,6 +147,6 @@ Still to do for phase 1:
 - Diary edit/delete of single entries, creating lists from the UI (the API exists: `POST /me/lists`), watchlist view
 - Editor tools: merge duplicate works, add missing works, edit franchise editorial content, roll back catalogue edits from the UI
 - **Mobile**: the Expo app still shows the old franchise screen; it needs the new screens
-- Credits page with each source's attribution, error tracking (Sentry), privacy policy
+- Error tracking (Sentry); self-service account deletion (the privacy policy says to email for now)
 - TMDB and IGDB are free only for non-commercial use; sign their commercial terms (or replace them) before Canon earns money. Check image rules per source before caching covers.
 - The mobile app pins Expo SDK 53; run `npx expo install expo@latest --fix` in `frontend/mobile` to move to the newest SDK.
