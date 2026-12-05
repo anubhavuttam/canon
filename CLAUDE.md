@@ -10,7 +10,12 @@ Next.js 15 (App Router), React 19, Tailwind v4. Work as a senior engineer who ow
 
 The UI follows an agreed design. Don't change layout, structure, colours, typography, font sizes, spacing, borders, or how existing components look. Don't remove features. Ask the person before making any other visual change.
 
-Fine without asking: behaviour, form validation, loading and error states, accessibility, keyboard handling, responsive bugs, performance, API handling, state and error handling. New states reuse existing styles, such as the dashed empty-state box and `text-sm text-accent` for errors. Mention them in the report.
+Fine without asking: behaviour, form validation, loading and error states, accessibility, keyboard handling, responsive bugs, performance, API handling, state and error handling. New states reuse existing styles, such as the soft empty-state box (`rounded-2xl bg-soft p-8 text-center`) and `text-sm text-accent-fg` for errors. Mention them in the report.
+
+The shared building blocks are in `components/ui.tsx` and `components/Select.tsx`:
+- Buttons are pills: `bg-accent text-on-accent` for the main action, soft `bg-ink/[.06]` for the rest, solid `bg-ink text-paper` for a selected chip.
+- Fields use `FIELD` or `FIELD_WRAP`, checkboxes use `SWITCH`, dropdowns use `Select`, and buttons inside a sentence use `TEXT_LINK`.
+- Colours are theme tokens (`ink`, `paper`, `surface`, `line`, `accent`, `accent-fg` and so on), so dark mode works without `dark:` variants.
 
 Priorities, in order: design, existing functionality, correct behaviour, user experience, Next.js and React practice, architecture, performance, accessibility and security.
 
