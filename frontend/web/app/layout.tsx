@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteHeader } from "../components/SiteHeader";
@@ -7,11 +7,13 @@ import { getMe } from "../lib/session";
 import { THEME_SCRIPT } from "../lib/theme";
 import "./globals.css";
 
-// Self-hosted at build time (no request to Google per visit, no render-blocking stylesheet), with a
+// Plus Jakarta Sans (OFL), variable weight, latin, from the @fontsource-variable package. It used to come
+// from next/font/google, which downloads it from Google Fonts during every build; that broke deploys
+// whenever Google answered with a font URL next/font couldn't read. Served from this site, with a
 // size-matched fallback so text doesn't jump when the font arrives. globals.css uses --font-jakarta.
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+const jakarta = localFont({
+  src: "../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2",
+  weight: "200 800",
   display: "swap",
   variable: "--font-jakarta",
 });
