@@ -1,6 +1,17 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { MeDto } from "@canon/core";
-import { applySchema, authSessions, openDatabase, users, type Database } from "@canon/db";
+import {
+  applySchema,
+  authAccounts,
+  authSessions,
+  follows,
+  logEvents,
+  openDatabase,
+  userEntries,
+  users,
+  works,
+  type Database,
+} from "@canon/db";
 import { eq } from "drizzle-orm";
 import { buildApp, type App } from "./app";
 import { authConfigFromEnv } from "./better-auth";
@@ -179,5 +190,104 @@ describe("password reset", () => {
     const ask = await post("/request-password-reset", { email: "nobody@example.com", redirectTo: `${WEB}/reset-password` });
     expect(ask.statusCode).toBe(200);
     expect(resets.length).toBe(before);
+  });
+});
+
+describe("account deletion", () => {
+  const del = (cookie: string | undefined, payload: unknown, extra: Record<string, string> = {}) =>
+    app.inject({
+      method: "DELETE",
+      url: "/me",
+      headers: { "content-type": "application/json", ...(cookie && { cookie }), ...extra },
+      payload: JSON.stringify(payload),
+    });
+  const userRow = async (username: string) => (await database.db.select().from(users).where(eq(users.username, username)))[0];
+
+  it("needs the account's password, and leaves the account alone without it", async () => {
+    const { cookie } = await signUp("careful");
+    expect((await me(cookie)).json<MeDto>().hasPassword).toBe(true);
+
+    const none = await del(cookie, {});
+    expect(none.statusCode).toBe(400);
+    expect(none.json().error).toMatch(/password/i);
+    const wrong = await del(cookie, { password: "not my password" });
+    expect(wrong.statusCode).toBe(400);
+    expect(wrong.json().error).toBe("That password isn't right.");
+
+    expect(await userRow("careful")).toBeDefined();
+    expect((await me(cookie)).statusCode).toBe(200);
+  });
+
+  it("deletes the account and everything logged with it, fixes rating totals and signs out", async () => {
+    const [work] = await database.db
+      .insert(works)
+      .values({ slug: "deletion-test-film", type: "movie", title: "Deletion Test Film", progressUnit: "none" })
+      .returning();
+    const keeper = await signUp("keeper");
+    const leaver = await signUp("gone_for_good");
+    const rate = (cookie: string, rating: number) =>
+      app.inject({
+        method: "PUT",
+        url: `/me/entries/${work!.id}`,
+        headers: { cookie, "content-type": "application/json" },
+        payload: JSON.stringify({ status: "completed", rating, review: "Fine." }),
+      });
+    expect((await rate(keeper.cookie, 80)).statusCode).toBe(200);
+    expect((await rate(leaver.cookie, 60)).statusCode).toBe(200);
+    expect((await app.inject({ method: "PUT", url: "/users/keeper/follow", headers: { cookie: leaver.cookie } })).statusCode).toBeLessThan(300);
+    const totals = async () =>
+      (await database.db.select({ sum: works.ratingSum, count: works.ratingCount }).from(works).where(eq(works.id, work!.id)))[0];
+    expect(await totals()).toEqual({ sum: 140, count: 2 });
+    const leaverId = (await userRow("gone_for_good"))!.id;
+
+    const res = await del(leaver.cookie, { password: "correct horse battery" });
+    expect(res.statusCode).toBe(204);
+    // The browser's sign-in cookie is cleared.
+    expect(String(res.headers["set-cookie"])).toMatch(/better-auth\.session_token=; Path=\/; Max-Age=0/);
+
+    expect(await userRow("gone_for_good")).toBeUndefined();
+    expect(await database.db.select().from(userEntries).where(eq(userEntries.userId, leaverId))).toEqual([]);
+    expect(await database.db.select().from(logEvents).where(eq(logEvents.userId, leaverId))).toEqual([]);
+    expect(await database.db.select().from(follows).where(eq(follows.followerId, leaverId))).toEqual([]);
+    expect(await database.db.select().from(authSessions).where(eq(authSessions.userId, leaverId))).toEqual([]);
+    // Only the other person's rating is left in the work's average.
+    expect(await totals()).toEqual({ sum: 80, count: 1 });
+
+    expect((await me(leaver.cookie)).statusCode).toBe(401);
+    const signIn = await post("/sign-in/email", { email: "gone_for_good@example.com", password: "correct horse battery" });
+    expect(signIn.statusCode).toBe(401);
+    // The username and email are free again.
+    expect((await signUp("gone_for_good")).res.statusCode).toBe(200);
+  });
+
+  it("lets a Google-only account delete itself with a recent sign-in, and asks for a fresh one otherwise", async () => {
+    const { cookie } = await signUp("googler");
+    const id = (await userRow("googler"))!.id;
+    // Turn the account into one with no password, as a Google sign-up has.
+    await database.db
+      .update(authAccounts)
+      .set({ providerId: "google", accountId: "google-googler", password: null })
+      .where(eq(authAccounts.userId, id));
+    expect((await me(cookie)).json<MeDto>().hasPassword).toBe(false);
+
+    await database.db
+      .update(authSessions)
+      .set({ createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) })
+      .where(eq(authSessions.userId, id));
+    const stale = await del(cookie, {});
+    expect(stale.statusCode).toBe(400);
+    expect(stale.json().error).toMatch(/sign in again/);
+
+    await database.db.update(authSessions).set({ createdAt: new Date() }).where(eq(authSessions.userId, id));
+    expect((await del(cookie, {})).statusCode).toBe(204);
+    expect(await userRow("googler")).toBeUndefined();
+  });
+
+  it("can't be done with the dev x-user-id header, or through Better Auth's own endpoint", async () => {
+    const { cookie } = await signUp("sturdy");
+    const id = (await userRow("sturdy"))!.id;
+    expect((await del(undefined, { password: "correct horse battery" }, { "x-user-id": id })).statusCode).toBe(401);
+    expect((await post("/delete-user", { password: "correct horse battery" }, cookie)).statusCode).toBe(404);
+    expect(await userRow("sturdy")).toBeDefined();
   });
 });

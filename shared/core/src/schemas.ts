@@ -50,6 +50,12 @@ export const updateMeInput = z.object({
 });
 export type UpdateMeInput = z.infer<typeof updateMeInput>;
 
+/** DELETE /me — the password is required when the account has one (128 is Better Auth's maximum). */
+export const deleteAccountInput = z.object({
+  password: z.string().max(128).optional(),
+});
+export type DeleteAccountInput = z.infer<typeof deleteAccountInput>;
+
 // ---- Editor tools ----
 
 /** PUT /editor/orders/:id/steps — replace an order's steps (saved as a new revision). */

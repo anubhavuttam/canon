@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gte, inArray, ne, notInArray } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, ne, notInArray } from "drizzle-orm";
 import { z } from "zod";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import {
@@ -15,6 +15,7 @@ import {
   type UpNextCard,
 } from "@canon/core";
 import {
+  authAccounts,
   follows,
   franchiseFollows,
   franchises,
@@ -46,6 +47,11 @@ export const meRoutes =
         .innerJoin(works, eq(works.id, userFavourites.workId))
         .where(eq(userFavourites.userId, userId))
         .orderBy(asc(userFavourites.position));
+      const [credential] = await db
+        .select({ id: authAccounts.id })
+        .from(authAccounts)
+        .where(and(eq(authAccounts.userId, userId), eq(authAccounts.providerId, "credential"), isNotNull(authAccounts.password)))
+        .limit(1);
       return {
         ...toUserSummary(u),
         bio: u.bio,
@@ -53,6 +59,7 @@ export const meRoutes =
         spoilerSafe: u.spoilerSafe,
         ratingScale: u.ratingScale,
         favourites: favs.map((f) => toWorkSummary(f.work)),
+        hasPassword: Boolean(credential),
       };
     };
 
