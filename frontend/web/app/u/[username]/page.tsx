@@ -189,7 +189,12 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                 </div>
               </div>
               <div className="flex-[1_1_280px]">
-                <h2 className="mb-[18px] mt-0 text-xl font-bold">Recent diary</h2>
+                <div className="mb-[18px] flex items-baseline justify-between gap-3">
+                  <h2 className="m-0 text-xl font-bold">Recent diary</h2>
+                  <Link href={`/u/${user.username}/diary`} className="text-sm font-semibold">
+                    {own ? "See all and edit" : "See all"}
+                  </Link>
+                </div>
                 {stats.diary.length === 0 && <p className="text-sm text-muted">Nothing logged yet.</p>}
                 <ol className="m-0 flex list-none flex-col p-0">
                   {stats.diary.map((e) => (
