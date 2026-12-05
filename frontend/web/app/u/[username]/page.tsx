@@ -150,7 +150,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                 : "Stats unavailable"}
             </p>
           </div>
-          <nav aria-label="Time range" className="flex rounded-full border border-line-strong p-1">
+          <nav aria-label="Time range" className="flex rounded-full bg-ink/[.06] p-1">
             {(["year", "all"] as const).map((r) => (
               <Link
                 key={r}
@@ -223,7 +223,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                 href={`/u/${user.username}?${new URLSearchParams({ ...(range === "all" && { range }), ...(m && { medium: m }) }).toString()}#h-logged`}
                 scroll={false}
                 aria-current={m === medium ? "page" : undefined}
-                className={`rounded-full border px-3.5 py-2 text-sm font-semibold no-underline ${m === medium ? "border-ink bg-ink text-paper hover:text-paper" : "border-line-strong hover:border-ink"}`}
+                className={`rounded-full px-3.5 py-2 text-sm font-semibold no-underline ${m === medium ? "bg-ink text-paper hover:text-paper" : "bg-ink/[.06] hover:bg-ink/[.1]"}`}
               >
                 {m ? MEDIA_PLURALS[m] : "All"}
               </Link>

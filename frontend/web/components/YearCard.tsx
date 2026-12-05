@@ -38,7 +38,7 @@ export function YearCard({ data }: { data: YearInReviewDto }) {
   return (
     <div className="flex flex-col items-center gap-5">
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <div role="group" aria-label="Theme" className="flex rounded-full border border-line-strong p-1">
+        <div role="group" aria-label="Theme" className="flex rounded-full bg-ink/[.06] p-1">
           {(["Dark", "Light"] as const).map((t) => {
             const on = (t === "Dark") === dark;
             return (

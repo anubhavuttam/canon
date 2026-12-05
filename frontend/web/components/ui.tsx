@@ -56,7 +56,19 @@ export const ICONS = {
   sliders: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5",
   pencil: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
   "sign-out": "M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10",
+  minus: "M5 12h14",
+  plus: "M12 5v14M5 12h14",
 } as const;
+
+/** A soft, filled field (textarea, input) that lifts into a raised surface while you type in it. */
+export const FIELD =
+  "rounded-2xl border border-transparent bg-ink/[.05] hover:bg-ink/[.08] focus:border-edge focus:bg-surface focus:shadow-[var(--elev-pill)]";
+/** The same for a box that wraps an input with other content, such as an icon and a label. */
+export const FIELD_WRAP =
+  "rounded-2xl border border-transparent bg-ink/[.05] hover:bg-ink/[.08] has-[input:focus]:border-edge has-[input:focus]:bg-surface has-[input:focus]:shadow-[var(--elev-pill)]";
+/** A checkbox drawn as an on/off switch. Give the input role="switch". */
+export const SWITCH =
+  "relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-ink/[.15] checked:bg-ink before:absolute before:left-0.5 before:top-0.5 before:h-5 before:w-5 before:rounded-full before:bg-white before:shadow-[0_1px_2px_rgb(0_0_0/.3)] before:transition-transform before:duration-200 before:ease-out checked:before:translate-x-4 checked:before:bg-paper";
 
 export function MediumIcon({ type, size = 24 }: { type: MediaType | "all"; size?: number }) {
   return <Icon d={MEDIA_ICONS[type]} size={size} />;

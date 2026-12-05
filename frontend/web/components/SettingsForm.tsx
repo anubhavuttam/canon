@@ -88,7 +88,7 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
               role="radio"
               aria-checked={scale === s}
               onClick={() => setScale(s)}
-              className={`h-11 rounded-full border px-[18px] text-sm font-semibold ${scale === s ? "border-ink bg-ink text-paper" : "border-line-strong hover:border-ink"}`}
+              className={`h-11 rounded-full px-[18px] text-sm font-semibold ${scale === s ? "bg-ink text-paper" : "bg-ink/[.06] hover:bg-ink/[.1]"}`}
             >
               {RATING_SCALE_LABELS[s]} <span className="font-normal opacity-80">({scoreOnScale(80, s)})</span>
             </button>

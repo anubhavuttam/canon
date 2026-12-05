@@ -256,7 +256,7 @@ export default async function FranchisePage({ params, searchParams }: Props) {
         <section id="works" className="mt-12 scroll-mt-6 border-t border-line pt-10">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <h2 className="m-0 text-[22px] font-bold">Every version, in {order ? ORDER_LABELS[order.kind].toLowerCase() : "release order"}</h2>
-            <nav aria-label="Order" className="flex rounded-full border border-line-strong p-1">
+            <nav aria-label="Order" className="flex rounded-full bg-ink/[.06] p-1">
               {ORDER_KINDS.map((kind) =>
                 published.has(kind) ? (
                   <Link
