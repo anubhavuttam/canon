@@ -4,13 +4,14 @@ import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import {
   MEDIA_TYPES,
   STAT_UNITS,
+  diaryQuery,
   hoursPerUnit,
   orderProgress,
   pickOrder,
   statsQuery,
   tasteType,
   type CompareDto,
-  type DiaryEntryDto,
+  type DiaryPage,
   type LoggedWorkDto,
   type MediaType,
   type ProfileDto,
@@ -31,11 +32,12 @@ import {
   type Db,
 } from "@canon/db";
 import { requireUser } from "../auth";
-import { describeLog, loadSteps, toEntryDto, toUserSummary, toWorkSummary } from "../mappers";
+import { diaryEntry, loadSteps, toEntryDto, toUserSummary, toWorkSummary } from "../mappers";
 
 const usernameParams = z.object({ username: z.string().min(1).max(64) });
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const round1 = (n: number) => Math.round(n * 10) / 10;
+const DIARY_PAGE = 50;
 
 type WorkRow = typeof works.$inferSelect;
 type EventRow = typeof logEvents.$inferSelect;
@@ -96,25 +98,6 @@ function mediumStats(events: Events) {
     if (n === 0 && a.hours === 0) return [];
     return [{ type, count: n, unitLabel: n === 1 ? unit.singular : unit.plural, hours: Math.round(a.hours) }];
   });
-}
-
-function diaryEntry(ev: EventRow, work: WorkRow): DiaryEntryDto {
-  return {
-    id: ev.id,
-    loggedOn: ev.loggedOn,
-    work: toWorkSummary(work),
-    what: describeLog(work, {
-      status: ev.status,
-      progress: ev.progress,
-      progressDelta: ev.progressDelta,
-      isRewatch: ev.isRewatch,
-      platform: ev.platform,
-      review: ev.review,
-      rating: ev.rating,
-    }),
-    rating: ev.rating,
-    isRewatch: ev.isRewatch,
-  };
 }
 
 export function computeStats(events: Events, range: "year" | "all", year: number, today = new Date()): StatsDto {
@@ -284,6 +267,29 @@ export const userRoutes =
         const range = req.query.range;
         const events = await loadEvents(db, user.id, req.userId, range === "year" ? { from: `${year}-01-01`, to: `${year}-12-31` } : {});
         return computeStats(events, range, year);
+      },
+    );
+
+    // The whole diary, newest first: shared logs, plus private ones when the author is looking.
+    app.get(
+      "/users/:username/diary",
+      { schema: { params: usernameParams, querystring: diaryQuery } },
+      async (req, reply): Promise<DiaryPage | undefined> => {
+        const user = await findUser(req.params.username);
+        if (!user) return reply.code(404).send({ error: "User not found" });
+        const { page } = req.query;
+        const rows = await db
+          .select({ ev: logEvents, work: works })
+          .from(logEvents)
+          .innerJoin(works, eq(works.id, logEvents.workId))
+          .where(and(eq(logEvents.userId, user.id), visibleTo(req.userId)))
+          .orderBy(desc(logEvents.loggedOn), desc(logEvents.createdAt), desc(logEvents.id))
+          .limit(DIARY_PAGE + 1)
+          .offset((page - 1) * DIARY_PAGE);
+        return {
+          entries: rows.slice(0, DIARY_PAGE).map(({ ev, work }) => diaryEntry(ev, work)),
+          nextPage: rows.length > DIARY_PAGE ? page + 1 : null,
+        };
       },
     );
 

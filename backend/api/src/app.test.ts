@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import type {
+  DiaryEntryDto,
+  DiaryPage,
   FeedPage,
   FranchiseDetail,
   MeDto,
@@ -589,5 +591,96 @@ describe("social", () => {
     expect((await call("PUT", "/me/favourites", carol, { workIds: [ids.w.film1, ids.w.film1] })).status).toBe(400);
     const five = [ids.w.film1, ids.w.show, ids.w.game, ids.w.prequel, ids.w.lone];
     expect((await call("PUT", "/me/favourites", carol, { workIds: five })).status).toBe(400);
+  });
+});
+
+describe("diary", () => {
+  let erin = "";
+  let finn = "";
+  const diary = (who: string, viewer?: string, page?: number) =>
+    call<DiaryPage>("GET", `/users/${who}/diary${page ? `?page=${page}` : ""}`, viewer);
+
+  beforeAll(async () => {
+    const { db } = database;
+    const [e] = await db.insert(users).values({ username: "erin" }).returning();
+    const [f] = await db.insert(users).values({ username: "finn" }).returning();
+    erin = e!.id;
+    finn = f!.id;
+    await call("PUT", `/me/entries/${ids.w.show}`, erin, { status: "in_progress", progress: 2, loggedOn: "2026-01-05" });
+    await call("PUT", `/me/entries/${ids.w.show}`, erin, { status: "in_progress", progress: 4, loggedOn: "2026-01-07", review: "Better", rating: 80 });
+    await call("PUT", `/me/entries/${ids.w.film1}`, erin, { status: "completed", loggedOn: "2026-01-06", shared: false });
+  });
+
+  it("lists the whole diary newest first, with private logs only for their author", async () => {
+    const own = await diary("erin", erin);
+    expect(own.body.entries.map((e) => e.loggedOn)).toEqual(["2026-01-07", "2026-01-06", "2026-01-05"]);
+    expect(own.body.entries[0]).toMatchObject({ review: "Better", rating: 80, shared: true, containsSpoilers: false });
+    expect(own.body.nextPage).toBeNull();
+    const theirs = await diary("erin", finn);
+    expect(theirs.body.entries.map((e) => e.loggedOn)).toEqual(["2026-01-07", "2026-01-05"]);
+    expect((await diary("erin")).body.entries).toHaveLength(2);
+    expect((await diary("nobody-here")).status).toBe(404);
+    expect((await call("GET", "/users/erin/diary?page=0")).status).toBe(400);
+  });
+
+  it("pages 50 entries at a time", async () => {
+    const { db } = database;
+    const [g] = await db.insert(users).values({ username: "gale" }).returning();
+    for (let i = 0; i < 51; i++) {
+      await call("PUT", `/me/entries/${ids.w.game}`, g!.id, { status: "in_progress", progress: i % 20, isRewatch: false });
+    }
+    const first = await diary("gale", g!.id);
+    expect(first.body.entries).toHaveLength(50);
+    expect(first.body.nextPage).toBe(2);
+    const second = await diary("gale", g!.id, 2);
+    expect(second.body.entries).toHaveLength(1);
+    expect(second.body.nextPage).toBeNull();
+    const seen = new Set([...first.body.entries, ...second.body.entries].map((e) => e.id));
+    expect(seen.size).toBe(51);
+  });
+
+  it("fixes one entry's date, review, rewatch and privacy, and only its author can", async () => {
+    const [latest] = (await diary("erin", erin)).body.entries;
+    expect((await call("PATCH", `/me/logs/${latest!.id}`, finn, { review: "Mine now" })).status).toBe(404);
+    expect((await call("PATCH", `/me/logs/${latest!.id}`, undefined, { review: "x" })).status).toBe(401);
+    expect((await call("PATCH", `/me/logs/${latest!.id}`, erin, { loggedOn: "not a date" })).status).toBe(400);
+
+    const edited = await call<DiaryEntryDto>("PATCH", `/me/logs/${latest!.id}`, erin, {
+      loggedOn: "2026-01-04",
+      review: "  Much better  ",
+      containsSpoilers: true,
+      isRewatch: true,
+    });
+    expect(edited.status).toBe(200);
+    expect(edited.body).toMatchObject({ id: latest!.id, loggedOn: "2026-01-04", review: "Much better", containsSpoilers: true, isRewatch: true });
+    // The new date moves it down the diary.
+    expect((await diary("erin", erin)).body.entries.at(-1)!.id).toBe(latest!.id);
+    // Clearing the review; the rating (the work's, through the entry) is untouched.
+    const cleared = await call<DiaryEntryDto>("PATCH", `/me/logs/${latest!.id}`, erin, { review: "" });
+    expect(cleared.body.review).toBeNull();
+    expect(cleared.body.rating).toBe(80);
+    // Made private: gone from everyone else's view.
+    await call("PATCH", `/me/logs/${latest!.id}`, erin, { shared: false });
+    expect((await diary("erin", finn)).body.entries.some((e) => e.id === latest!.id)).toBe(false);
+    // An empty edit changes nothing and still answers with the entry.
+    expect((await call<DiaryEntryDto>("PATCH", `/me/logs/${latest!.id}`, erin, {})).body.id).toBe(latest!.id);
+  });
+
+  it("deletes one entry with its likes and comments, and keeps the work in the log", async () => {
+    await call("PUT", "/users/erin/follow", finn);
+    const visible = (await diary("erin", finn)).body.entries[0]!;
+    await call("PUT", `/logs/${visible.id}/like`, finn);
+    await call("POST", `/logs/${visible.id}/comments`, finn, { body: "Nice" });
+
+    expect((await call("DELETE", `/me/logs/${visible.id}`, finn)).status).toBe(404);
+    expect((await call("DELETE", `/me/logs/${visible.id}`, erin)).status).toBe(204);
+    expect((await call("DELETE", `/me/logs/${visible.id}`, erin)).status).toBe(404);
+    expect((await diary("erin", erin)).body.entries.some((e) => e.id === visible.id)).toBe(false);
+    expect((await call("GET", `/logs/${visible.id}/comments`, finn)).status).toBe(404);
+    const feed = await call<FeedPage>("GET", "/feed", finn);
+    expect(feed.body.items.some((i) => i.id === visible.id)).toBe(false);
+    // The work is still logged, with its status and rating.
+    const entries = await call<UserEntryDto[]>("GET", "/me/entries", erin);
+    expect(entries.body.find((e) => e.workId === ids.w.show)).toMatchObject({ status: "in_progress", progress: 4, rating: 80 });
   });
 });

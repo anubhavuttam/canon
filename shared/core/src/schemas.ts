@@ -117,6 +117,25 @@ export const feedQuery = z.object({
 export const commentInput = z.object({ body: z.string().trim().min(1).max(2_000) });
 export type CommentInput = z.infer<typeof commentInput>;
 
+/** GET /users/:username/diary: newest first, a page at a time. */
+export const diaryQuery = z.object({
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+});
+
+/** PATCH /me/logs/:id: fix one diary entry. Status, progress and rating belong to the work's entry, not here. */
+export const updateLogInput = z
+  .object({
+    loggedOn: z.string().date(),
+    /** Empty or null clears the review. */
+    review: z.string().max(10_000).nullable(),
+    containsSpoilers: z.boolean(),
+    isRewatch: z.boolean(),
+    /** false = private, kept out of followers' feeds. */
+    shared: z.boolean(),
+  })
+  .partial();
+export type UpdateLogInput = z.infer<typeof updateLogInput>;
+
 /** GET /users/:username/stats */
 export const statsQuery = z.object({
   range: z.enum(["year", "all"]).default("year"),
