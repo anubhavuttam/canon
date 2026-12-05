@@ -35,10 +35,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <footer className="mx-auto max-w-[1120px] px-6 pb-12 pt-6 text-[13px] leading-relaxed text-muted">
           <div className="border-t border-line pt-6">
             <p className="m-0 max-w-[760px]">
-              Catalogue data from Wikidata (CC0), TVmaze (CC BY-SA), Wikipedia (CC BY-SA), Open Library, TMDB, IGDB and the Grand Comics
-              Database. Covers and posters come from TVmaze and Open Library; the rest are placeholders until licensed artwork is loaded.
-              People, logs and reviews in this development build are sample data.{" "}
-              <Link href="/franchises">Browse franchises</Link>
+              Catalogue data from Wikidata (CC0), TVmaze (CC BY-SA), Wikipedia (CC BY-SA) and Open Library. Covers and posters come from
+              TVmaze and Open Library; the rest are placeholders until licensed artwork is loaded. People, logs and reviews in this
+              development build are sample data. <Link href="/franchises">Browse franchises</Link> · <Link href="/credits">Credits</Link> ·{" "}
+              <Link href="/privacy">Privacy</Link>
             </p>
           </div>
         </footer>
