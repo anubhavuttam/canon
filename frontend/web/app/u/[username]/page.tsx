@@ -268,14 +268,15 @@ export default async function ProfilePage({ params, searchParams }: Props) {
               {own ? "Your watchlist" : "Watchlist"}
             </Link>
           </div>
-          <div className="mb-5 flex flex-wrap gap-2">
+          {/* One line of chips that scrolls sideways when it doesn't fit (p-1/-m-1 keeps focus rings visible). */}
+          <div className="-m-1 mb-4 flex gap-1.5 overflow-x-auto p-1">
             {[undefined, ...MEDIA_TYPES].map((m) => (
               <Link
                 key={m ?? "all"}
                 href={`/u/${user.username}?${new URLSearchParams({ ...(range === "all" && { range }), ...(m && { medium: m }) }).toString()}#h-logged`}
                 scroll={false}
                 aria-current={m === medium ? "page" : undefined}
-                className={`rounded-full px-3.5 py-2 text-sm font-semibold no-underline ${m === medium ? "bg-ink text-paper hover:text-paper" : "bg-ink/[.06] hover:bg-ink/[.1]"}`}
+                className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold no-underline ${m === medium ? "bg-ink text-paper hover:text-paper" : "bg-ink/[.06] hover:bg-ink/[.1]"}`}
               >
                 {m ? MEDIA_PLURALS[m] : "All"}
               </Link>

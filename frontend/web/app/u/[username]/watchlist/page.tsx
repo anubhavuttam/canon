@@ -38,14 +38,15 @@ export default async function WatchlistPage({ params, searchParams }: Props) {
         {own ? "What you plan to watch, read and play" : "What they plan to watch, read and play"}, most recently added first.
       </p>
 
-      <div className="mb-6 mt-6 flex flex-wrap gap-2">
+      {/* One line of chips that scrolls sideways when it doesn't fit (p-1/-m-1 keeps focus rings visible). */}
+      <div className="-mx-1 mb-5 mt-5 flex gap-1.5 overflow-x-auto p-1">
         {[undefined, ...MEDIA_TYPES].map((m) => (
           <Link
             key={m ?? "all"}
             href={href(m)}
             scroll={false}
             aria-current={m === medium ? "page" : undefined}
-            className={`rounded-full px-3.5 py-2 text-sm font-semibold no-underline ${m === medium ? "bg-ink text-paper hover:text-paper" : "bg-ink/[.06] hover:bg-ink/[.1]"}`}
+            className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold no-underline ${m === medium ? "bg-ink text-paper hover:text-paper" : "bg-ink/[.06] hover:bg-ink/[.1]"}`}
           >
             {m ? MEDIA_PLURALS[m] : "All"}
           </Link>
