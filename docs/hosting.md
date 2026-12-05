@@ -5,7 +5,7 @@ Live site:  browser → Vercel (Mumbai): website + API ──→ Supabase "canon
 Laptops:    browser → local website → local API ───────→ Supabase "canon-dev"  (shared dev data)
 ```
 
-Two free Supabase projects, both in Mumbai. The live site has one to itself; our laptops share the other, so we all see the same data without unmerged code touching real users' data. [vercel.json](../vercel.json) describes the Vercel side: the website and the API as two services in one project (a Vercel beta feature), deployed only from `main`.
+Two free Supabase projects, both in Mumbai and both on Anubhav's Supabase account (moved there from Ayush's on 6 December 2026). The live site has one to itself; our laptops share the other, so we all see the same data without unmerged code touching real users' data. [vercel.json](../vercel.json) describes the Vercel side: the website and the API as two services in one project (a Vercel beta feature), deployed only from `main`.
 
 ## Set up Supabase (once)
 
@@ -17,7 +17,7 @@ Do this for both projects, `canon` and `canon-dev` (the free plan allows two):
    - **Transaction pooler** (port 6543) of `canon`: for Vercel.
    - **Session pooler** (port 5432) of `canon-dev`: for laptops.
    - **Session pooler** (port 5432) of `canon`: only for whoever runs imports and backups.
-4. Download the SSL certificate from the database settings, for `DATABASE_CA_CERT`.
+4. Download the SSL certificate (Project Settings → Database → SSL Configuration), for `DATABASE_CA_CERT`. It's the same file for every Supabase project. On a laptop, keep it at `.data/certs/supabase-ca.crt` (git-ignored).
 
 Never put a connection string in chat, an issue or a commit. It gives full access to all data.
 
@@ -43,7 +43,7 @@ Vercel's Hobby plan is for non-commercial use only.
 
 ## Work on a laptop
 
-Set `DATABASE_URL` in `.env` to the session pooler string of `canon-dev`, then `pnpm dev` as usual. To work offline or try something risky, comment it out (embedded database) or use a local Postgres.
+Set `DATABASE_URL` in `.env` to the session pooler string of `canon-dev`, and `DATABASE_CA_CERT` to the certificate's full path (for example `E:/canon/canon/.data/certs/supabase-ca.crt`: the `pnpm db:*` commands run from `backend/db`, so a relative path points at the wrong folder). Then `pnpm dev` as usual. To work offline or try something risky, comment it out (embedded database) or use a local Postgres.
 
 With any hosted `DATABASE_URL`:
 
@@ -52,7 +52,7 @@ With any hosted `DATABASE_URL`:
 - `pnpm db:seed` and `pnpm db:reset` refuse to run.
 - The `x-user-id` development header is off, so the mobile app is signed out.
 
-**The live database, only on purpose.** Keep its session pooler string in `.env.live` (git-ignored), never in `.env`, and point one command at it from an up-to-date `main`:
+**The live database, only on purpose.** Keep its session pooler string and the certificate path in `.env.live` (git-ignored), never in `.env`, and point one command at it from an up-to-date `main`:
 
 ```powershell
 $env:ENV_FILE = ".env.live"; pnpm db:backup; Remove-Item Env:ENV_FILE
