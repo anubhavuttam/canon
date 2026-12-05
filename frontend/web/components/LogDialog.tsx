@@ -245,7 +245,7 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
             {work.synopsis &&
               (hideSynopsis ? (
                 <details className="text-[13px] leading-normal">
-                  <summary className="cursor-pointer font-semibold text-muted">Show synopsis (after where you are)</summary>
+                  <summary className="font-semibold text-muted">Show synopsis (after where you are)</summary>
                   <p className="mt-1">{work.synopsis}</p>
                 </details>
               ) : (
@@ -355,14 +355,14 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
                       aria-label={`${i - 0.5} stars`}
                       aria-pressed={stars === i - 0.5}
                       onClick={() => setStars(stars === i - 0.5 ? 0 : i - 0.5)}
-                      className="absolute inset-y-0 left-0 w-1/2 cursor-pointer bg-transparent"
+                      className="absolute inset-y-0 left-0 w-1/2 bg-transparent"
                     />
                     <button
                       type="button"
                       aria-label={`${i} ${i === 1 ? "star" : "stars"}`}
                       aria-pressed={stars === i}
                       onClick={() => setStars(stars === i ? 0 : i)}
-                      className="absolute inset-y-0 right-0 w-1/2 cursor-pointer bg-transparent"
+                      className="absolute inset-y-0 right-0 w-1/2 bg-transparent"
                     />
                   </span>
                 ))}
@@ -370,7 +370,7 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <label className={`flex min-h-14 flex-[1_1_200px] cursor-pointer items-center gap-3 rounded-2xl px-4 py-2.5 ${FIELD_WRAP}`}>
+              <label className={`flex min-h-14 flex-[1_1_200px] items-center gap-3 rounded-2xl px-4 py-2.5 ${FIELD_WRAP}`}>
                 <Icon d={ICONS.calendar} size={20} strokeWidth={2} />
                 <span className="flex flex-col">
                   <span className="text-xs font-bold">{loggedOnLabel(work.type)}</span>
@@ -406,7 +406,7 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
                 placeholder={`What did you think of ${work.title}?`}
                 className={`w-full resize-y rounded-2xl px-4 py-3 text-[15px] leading-normal ${FIELD}`}
               />
-              <label className="mt-3 flex min-h-8 w-fit cursor-pointer items-center gap-3 text-sm">
+              <label className="mt-3 flex min-h-8 w-fit items-center gap-3 text-sm">
                 <input type="checkbox" role="switch" checked={spoilers} onChange={(e) => setSpoilers(e.target.checked)} className={SWITCH} />
                 Contains spoilers
               </label>
@@ -415,7 +415,7 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
         </div>
 
         <footer className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line px-7 py-[18px]">
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+          <label className="flex min-h-11 items-center gap-3 text-sm">
             <input type="checkbox" role="switch" checked={shared} onChange={(e) => setShared(e.target.checked)} className={SWITCH} />
             Share to my followers&apos; feed
           </label>

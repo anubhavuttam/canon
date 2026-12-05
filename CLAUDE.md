@@ -16,6 +16,7 @@ The shared building blocks are in `components/ui.tsx` and `components/Select.tsx
 - Buttons are pills: `bg-accent text-on-accent` for the main action, soft `bg-ink/[.06]` for the rest, solid `bg-ink text-paper` for a selected chip.
 - Fields use `FIELD` or `FIELD_WRAP`, checkboxes use `SWITCH`, dropdowns use `Select`, and buttons inside a sentence use `TEXT_LINK`.
 - Colours are theme tokens (`ink`, `paper`, `surface`, `line`, `accent`, `accent-fg` and so on), so dark mode works without `dark:` variants.
+- The mouse pointer is the normal arrow everywhere, links and buttons included, and the text cursor only in fields you can type in (`globals.css`). Don't add `cursor-*` classes.
 
 Priorities, in order: design, existing functionality, correct behaviour, user experience, Next.js and React practice, architecture, performance, accessibility and security.
 

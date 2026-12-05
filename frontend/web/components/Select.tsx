@@ -161,7 +161,7 @@ export function Select({
   return (
     <div ref={root} data-open={open} className={`relative ${className}`}>
       {name && <input type="hidden" name={name} value={value} />}
-      <label id={labelId} htmlFor={buttonId} className={`cursor-pointer ${labelClassName}`}>
+      <label id={labelId} htmlFor={buttonId} className={labelClassName}>
         {label}
       </label>
       <button
@@ -175,7 +175,7 @@ export function Select({
         aria-activedescendant={open ? activeId : undefined}
         onClick={() => (open ? setOpen(false) : openAt(index))}
         onKeyDown={onKeyDown}
-        className={`cursor-pointer text-left ${buttonClassName}`}
+        className={`text-left ${buttonClassName}`}
       >
         {renderValue ? (
           renderValue(current, open)
@@ -211,7 +211,7 @@ export function Select({
               onClick={() => choose(i)}
               // Options drift in one after another as it opens; they leave together.
               style={{ transitionDelay: open ? `${40 + i * 16}ms` : "0ms" }}
-              className={`flex items-center gap-3 rounded-xl px-2 text-sm transition-[opacity,transform] duration-200 ease-out ${o.disabled ? "cursor-default text-muted/60" : "cursor-pointer text-ink"} ${o.icon ? "py-1.5" : "py-2.5 pl-3"} ${
+              className={`flex items-center gap-3 rounded-xl px-2 text-sm transition-[opacity,transform] duration-200 ease-out ${o.disabled ? "text-muted/60" : "text-ink"} ${o.icon ? "py-1.5" : "py-2.5 pl-3"} ${
                 open ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"
               } ${i === active ? "bg-soft" : ""}`}
             >

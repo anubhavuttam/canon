@@ -92,7 +92,7 @@ export function ActivityChart({ stats }: { stats: StatsDto }) {
             onFocus={() => setHover(i)}
             onMouseLeave={() => setHover(null)}
             onBlur={() => setHover(null)}
-            className="flex h-full flex-1 cursor-default items-end border-0 bg-transparent p-0"
+            className="flex h-full flex-1 items-end border-0 bg-transparent p-0"
           >
             <span
               className="mx-auto block w-full rounded-t"
