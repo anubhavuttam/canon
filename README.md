@@ -139,7 +139,7 @@ Done (see [docs/phase-1-technical-plan.md](docs/phase-1-technical-plan.md) for t
 - **Franchise page (7)**, **chronological + release order and progress (8)**, **Up next (9)**, **spoiler-safe mode (10)**
 - **Editor tools (11, part)**: approve / unpublish / reorder chronological drafts, revision history with rollback, fix release dates and same-day order
 - Stats, year in review, compare taste and lists from the design mockup (planned for later phases, built early to match the mockup)
-- **Sign up and sign in (1)**: [Better Auth](https://better-auth.com) inside the API, sessions in Postgres. Email or username + password, sign out, password reset (emailed through Resend when configured), Google sign-in when `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are set. Delete account in Settings (`DELETE /me`): needs the password, or a sign-in from the last day for Google-only accounts, and takes the account's ratings out of works' averages. The website reaches the API through `/api/*` on its own domain (Next.js rewrites), so the session cookie is first-party.
+- **Sign up and sign in (1)**: [Better Auth](https://better-auth.com) inside the API, sessions in Postgres. Email or username + password, sign out, password reset (emailed through Resend when configured), Google sign-in when `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` are set. Delete account in Settings (`DELETE /me`): needs the password, or a sign-in from the last day for Google-only accounts, and takes the account's ratings out of works' averages. Download your data in Settings (`GET /me/export`): a JSON file of everything stored about the account. The website reaches the API through `/api/*` on its own domain (Next.js rewrites), so the session cookie is first-party.
 - API rate limiting (429; sign-in endpoints have a tighter limit), and the dev `x-user-id` header is ignored in production
 - **Catalogue importers (4, part)**: `data-engineering/` builds franchises from Wikidata (types, dates, cross-site IDs, sequel and adaptation links), splits TV and anime into TVmaze seasons with episode counts and posters, adds Open Library covers and Wikipedia synopses, runs the quality gate, and writes a bundle that `pnpm db:import` promotes
 
@@ -149,6 +149,6 @@ Still to do for phase 1:
 - **Catalogue importers (4), next steps**: TMDB and IGDB run once their keys are set (not yet tried with real keys); GCD comics, chronological drafts from Wikidata series positions, fuzzy matching for works without a Wikidata ID, a weekly scheduled run, and removing a work's `catalogue_sources` rows when the "merge duplicate works" tool deletes it (they have no foreign key)
 - Editor tools: merge duplicate works, add missing works, edit franchise editorial content, roll back catalogue edits from the UI
 - **Mobile**: the Expo app still shows the old franchise screen; it needs the new screens
-- Error tracking (Sentry); a data export (the privacy policy says to email for a copy for now)
+- Error tracking (Sentry)
 - TMDB and IGDB are free only for non-commercial use; sign their commercial terms (or replace them) before Canon earns money. Check image rules per source before caching covers.
 - The mobile app pins Expo SDK 53; run `npx expo install expo@latest --fix` in `frontend/mobile` to move to the newest SDK.
