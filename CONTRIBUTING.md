@@ -47,12 +47,14 @@ have to clean up old commits.
    git push -u origin <your-branch>
    ```
 
-2. **Work and commit on your branch.** Keep commits focused, with clear messages.
+2. **Work and commit on your branch, often.** Commit and push after each working step,
+   with a semantic commit message. See **Commits** below.
 3. **Keep PRs small.** One feature or fix per PR. If a change is large, ship it in
    parts. A reviewer should be able to read a PR in one sitting.
 4. **Check that it builds:** `pnpm typecheck`, `pnpm lint` and `pnpm test`.
 5. **Push and open a PR into `main`:** `git push`, then `gh pr create --base main`
-   (or use the GitHub UI). Fill in the PR template with a real title and description.
+   (or use the GitHub UI). Give the PR a title in the commit format
+   (`feat(web): add a watchlist page`) and fill in the template with a real description.
 6. **Wait for CI to pass and for the other person to approve.** CI runs the typecheck, lint and
    all tests on every PR (the ✅ or ❌ next to your latest commit). GitHub keeps the merge
    button locked until both are done.
@@ -62,6 +64,63 @@ have to clean up old commits.
 While a PR is open, you can keep pushing fixes to your branch and the PR updates.
 Don't start unrelated work on top of an open PR. Wait for the merge, or it ends up
 in the same PR.
+
+## Commits
+
+### Commit often
+
+Commit each working step as you finish it, not the whole change at the end. For example:
+
+1. the API route with its tests
+2. the page that uses it
+3. its end-to-end test
+4. the docs
+
+Push after each commit. That way your progress shows on GitHub, and nothing is only on your
+laptop. Each commit should at least pass `pnpm typecheck`.
+
+`main` still gets one commit per PR, because PRs are squash-merged. The PR page keeps every
+commit, so the full history isn't lost.
+
+### Commit messages
+
+We use [semantic commit messages](https://gist.github.com/joshbuchea/6f47e86d2510bce28f8e7f42ae84c716):
+
+```
+<type>(<scope>): <subject>
+```
+
+**Type** (required) is one of these:
+
+| Type       | For                                                                  |
+|------------|----------------------------------------------------------------------|
+| `feat`     | a new feature for users                                              |
+| `fix`      | a bug fix for users                                                  |
+| `docs`     | documentation only                                                   |
+| `style`    | formatting, no change in behaviour                                   |
+| `refactor` | reworking production code without changing behaviour (renaming a variable) |
+| `test`     | adding or fixing tests, no production code change                    |
+| `chore`    | tooling, CI, dependencies, config; no production code change         |
+
+**Scope** (optional) is the part of the repo: `web`, `api`, `db`, `core`, `mobile`, `data`, `e2e`
+or `ci`. Leave it out when a change spans several parts.
+
+**Subject**: present tense, lowercase, no full stop, about 72 characters at most. Write "add",
+not "added" or "adds".
+
+When the reason isn't obvious from the subject, add a body after a blank line explaining what
+changed and why.
+
+```
+feat(web): add a watchlist page
+fix(api): keep private logs out of other people's diaries
+docs: explain semantic commit messages
+test(e2e): cover deleting a list
+chore(ci): run eslint in ci
+```
+
+**PR titles use the same format.** A squash merge turns the PR title into the commit on `main`
+(GitHub adds ` (#123)`), so the title is the message that stays in the history.
 
 ## When someone else's PR is merged while you're working
 
