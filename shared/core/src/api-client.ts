@@ -25,6 +25,7 @@ import type {
 import type { MediaType, OrderKind, OrderStatus } from "./media";
 import type {
   CreateListInput,
+  DeleteAccountInput,
   FollowFranchiseInput,
   ReplaceOrderStepsInput,
   SetFranchisePositionsInput,
@@ -102,6 +103,8 @@ export function createApiClient(baseUrl: string, options: ApiClientOptions = {})
 
     me: () => orNull(request<MeDto>("/me")),
     updateMe: (input: UpdateMeInput) => request<MeDto>("/me", json("PATCH", input)),
+    /** Deletes the account and everything logged with it, and signs out. */
+    deleteAccount: (input: DeleteAccountInput) => request<void>("/me", json("DELETE", input)),
     setFavourites: (workIds: string[]) => request<MeDto>("/me/favourites", json("PUT", { workIds })),
     myEntries: () => request<UserEntryDto[]>("/me/entries"),
     upsertEntry: (workId: string, input: UpsertEntryInput) =>

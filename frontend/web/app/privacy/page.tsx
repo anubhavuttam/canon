@@ -114,7 +114,7 @@ export default function PrivacyPage() {
       <Section title="How long we keep it">
         <p>
           We keep your data while you have an account. Sessions end when they expire or when you sign out, and reset links when they expire
-          or are used. When an account is deleted, everything logged with it is deleted too: entries, reviews, lists, likes, comments and follows. Copies may stay in our hosting
+          or are used. When you delete your account, everything logged with it is deleted too: entries, ratings, reviews, lists, favourites, likes, comments and follows. Copies may stay in our hosting
           providers&apos; backups for a short time before those are replaced.
         </p>
       </Section>
@@ -126,8 +126,12 @@ export default function PrivacyPage() {
             your logs.
           </li>
           <li>
-            To get a copy of your data, have something corrected, or delete your account, email {mail} from the address on your account.
-            We&apos;ll reply within 30 days.
+            You can delete your account at the bottom of <Link href="/settings">Settings</Link>. It takes effect straight away and can&apos;t
+            be undone.
+          </li>
+          <li>
+            To get a copy of your data or have something corrected, email {mail} from the address on your account. We&apos;ll reply within
+            30 days.
           </li>
           <li>You need to be at least 18 to make an account, or have a parent&apos;s or guardian&apos;s permission.</li>
         </ul>

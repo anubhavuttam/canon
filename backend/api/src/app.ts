@@ -6,6 +6,7 @@ import { jsonSchemaTransform, serializerCompiler, validatorCompiler, type ZodTyp
 import { retryOutbox, type Db } from "@canon/db";
 import { authRoutes, registerAuth } from "./auth";
 import { authConfigFromEnv, createAuth, isLocalUrl, type AuthOptions } from "./better-auth";
+import { accountRoutes } from "./routes/account";
 import { editorRoutes } from "./routes/editor";
 import { entryRoutes } from "./routes/entries";
 import { feedRoutes } from "./routes/feed";
@@ -113,6 +114,7 @@ export async function buildApp(db: Db, options: AppOptions = {}) {
   await app.register(workRoutes(db));
   await app.register(entryRoutes(db));
   await app.register(meRoutes(db));
+  await app.register(accountRoutes(db, auth));
   await app.register(feedRoutes(db));
   await app.register(userRoutes(db));
   await app.register(searchRoutes(db));

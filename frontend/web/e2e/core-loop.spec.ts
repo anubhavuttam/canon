@@ -1,18 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { signUp } from "./helpers";
 
 // The phase 1 core loop: sign up → open a franchise → follow it → log a work → Up next moves on.
 // Runs on the seeded sample catalogue. Star Wars starts with two films in both of its orders, so
 // the first two steps are logged in one tap each.
 test("sign up, follow a franchise, log a work, and Up next moves on", async ({ page }) => {
-  const id = Date.now().toString(36);
-
   await test.step("sign up", async () => {
-    await page.goto("/sign-up");
-    await page.getByLabel("Name", { exact: true }).fill("E2E Reader");
-    await page.getByLabel("Username").fill(`e2e_${id}`);
-    await page.getByLabel("Email").fill(`e2e-${id}@example.test`);
-    await page.getByLabel("Password").fill("e2e-password-123");
-    await page.getByRole("button", { name: "Create account" }).click();
+    await signUp(page);
     await expect(page.getByRole("region", { name: "Up next" })).toContainText("Follow a franchise to see what's next.");
   });
 

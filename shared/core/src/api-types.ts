@@ -165,6 +165,8 @@ export interface MeDto {
   spoilerSafe: boolean;
   ratingScale: "stars5" | "ten" | "hundred";
   favourites: WorkSummary[];
+  /** False for accounts made with Google only: deleting one needs a recent sign-in instead of a password. */
+  hasPassword: boolean;
 }
 
 export interface EditorOrderDto extends OrderSummary {
