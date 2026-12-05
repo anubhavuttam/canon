@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 // Public address for privacy requests. Keep this page in step with the code: what's stored
 // (backend/db/src/schema.ts), what's public (backend/api/src/routes/users.ts) and who hosts it (docs/hosting.md).
 const CONTACT = "canon.privacy@gmail.com";
-const UPDATED = "5 December 2026";
+const UPDATED = "6 December 2026";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -130,8 +130,9 @@ export default function PrivacyPage() {
             be undone.
           </li>
           <li>
-            To get a copy of your data or have something corrected, email {mail} from the address on your account. We&apos;ll reply within
-            30 days.
+            You can download a copy of your data from <Link href="/settings">Settings</Link> (&ldquo;Download your data&rdquo;). To have
+            something corrected, or for anything the download doesn&apos;t cover, email {mail} from the address on your account. We&apos;ll
+            reply within 30 days.
           </li>
           <li>You need to be at least 18 to make an account, or have a parent&apos;s or guardian&apos;s permission.</li>
         </ul>

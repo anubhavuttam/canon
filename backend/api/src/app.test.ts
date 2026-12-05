@@ -746,3 +746,50 @@ describe("lists", () => {
     expect((await call<ListSummaryDto[]>("GET", "/users/ines/lists")).body).toEqual([]);
   });
 });
+
+describe("data export", () => {
+  it("downloads everything about the signed-in account, and nothing about anyone else", async () => {
+    const { db } = database;
+    const [k] = await db.insert(users).values({ username: "kai", displayName: "Kai", email: "kai@example.test" }).returning();
+    const [l] = await db.insert(users).values({ username: "lee" }).returning();
+    const kai = k!.id;
+    await call("PUT", `/me/entries/${ids.w.film1}`, kai, { status: "completed", rating: 90, review: "Loved it", loggedOn: "2026-02-01" });
+    await call("PUT", `/me/entries/${ids.w.show}`, kai, { status: "in_progress", progress: 3, shared: false });
+    await call("PUT", "/me/favourites", kai, { workIds: [ids.w.film1] });
+    await call("POST", "/me/lists", kai, { title: "Mine", workIds: [ids.w.show, ids.w.film1] });
+    await call("PUT", "/users/lee/follow", kai);
+    await call("PUT", "/users/kai/follow", l!.id);
+    await call("PUT", `/me/entries/${ids.w.game}`, l!.id, { status: "in_progress", progress: 2, review: "Lee's secret", shared: false });
+    const theirs = (await call<FeedPage>("GET", "/feed?scope=mine", l!.id)).body.items[0]!;
+    await call("PUT", `/me/entries/${ids.w.lone}`, l!.id, { status: "planned" });
+    const shared = (await call<FeedPage>("GET", "/feed?scope=mine", l!.id)).body.items[0]!;
+    await call("PUT", `/logs/${shared.id}/like`, kai);
+    await call("POST", `/logs/${shared.id}/comments`, kai, { body: "Good pick" });
+
+    expect((await app.inject({ method: "GET", url: "/me/export" })).statusCode).toBe(401);
+    const res = await app.inject({ method: "GET", url: "/me/export", headers: as(kai) });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["content-disposition"]).toMatch(/^attachment; filename="canon-kai-\d{4}-\d{2}-\d{2}\.json"$/);
+    expect(res.headers["cache-control"]).toBe("no-store");
+    const data = res.json();
+    expect(data).toMatchObject({
+      format: "canon-export",
+      version: 1,
+      account: { username: "kai", displayName: "Kai", email: "kai@example.test", settings: { ratingScale: "stars5" } },
+      favourites: [{ slug: "film1" }],
+      following: [{ username: "lee" }],
+      followers: [{ username: "lee" }],
+      likes: [{ logId: shared.id }],
+      comments: [{ logId: shared.id, body: "Good pick" }],
+    });
+    expect(data.entries.map((e: { work: { slug: string } }) => e.work.slug).sort()).toEqual(["film1", "show"]);
+    expect(data.diary).toHaveLength(2);
+    expect(data.diary[0]).toMatchObject({ work: { slug: "film1", title: "film1", type: "movie" }, rating: 90, review: "Loved it", loggedOn: "2026-02-01" });
+    expect(data.diary.some((d: { shared: boolean }) => d.shared === false)).toBe(true);
+    expect(data.lists).toEqual([expect.objectContaining({ title: "Mine", works: [expect.objectContaining({ slug: "show" }), expect.objectContaining({ slug: "film1" })] })]);
+    // Nothing secret, and nothing from Lee's own log.
+    expect(res.body).not.toMatch(/password|token/i);
+    expect(res.body).not.toContain("Lee's secret");
+    expect(res.body).not.toContain(theirs.id);
+  });
+});
