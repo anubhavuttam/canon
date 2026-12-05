@@ -2,6 +2,7 @@ import { and, asc, count, desc, eq, gte, inArray, isNotNull, lte, or, sql } from
 import { z } from "zod";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import {
+  ENTRY_STATUSES,
   MEDIA_TYPES,
   STAT_UNITS,
   diaryQuery,
@@ -380,10 +381,16 @@ export const userRoutes =
       },
     );
 
-    // Everything someone has logged, filterable by medium (their public profile).
+    // Everything someone has logged, filterable by medium and status (their public profile; status
+    // "planned" is their watchlist). Most recently changed first.
     app.get(
       "/users/:username/entries",
-      { schema: { params: usernameParams, querystring: z.object({ medium: z.enum(MEDIA_TYPES).optional() }) } },
+      {
+        schema: {
+          params: usernameParams,
+          querystring: z.object({ medium: z.enum(MEDIA_TYPES).optional(), status: z.enum(ENTRY_STATUSES).optional() }),
+        },
+      },
       async (req, reply): Promise<LoggedWorkDto[] | undefined> => {
         const user = await findUser(req.params.username);
         if (!user) return reply.code(404).send({ error: "User not found" });
@@ -391,7 +398,13 @@ export const userRoutes =
           .select({ entry: userEntries, work: works })
           .from(userEntries)
           .innerJoin(works, eq(works.id, userEntries.workId))
-          .where(and(eq(userEntries.userId, user.id), req.query.medium ? eq(works.type, req.query.medium) : undefined))
+          .where(
+            and(
+              eq(userEntries.userId, user.id),
+              req.query.medium ? eq(works.type, req.query.medium) : undefined,
+              req.query.status ? eq(userEntries.status, req.query.status) : undefined,
+            ),
+          )
           .orderBy(desc(userEntries.updatedAt))
           .limit(200);
         return rows.map((r) => ({ work: toWorkSummary(r.work), entry: toEntryDto(r.entry) }));
