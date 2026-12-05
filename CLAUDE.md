@@ -49,6 +49,7 @@ Priorities, in order: design, existing functionality, correct behaviour, user ex
    - `pnpm typecheck`
    - `pnpm test`
    - `next build` (see the warning below)
+   - `pnpm test:e2e` (builds into `.next-e2e` with its own API and database, so it's safe while `pnpm dev` runs)
    - check it in the browser.
 
    ESLint isn't set up yet. Say which checks couldn't run.

@@ -17,7 +17,8 @@
     "db:backup": "pnpm --filter @canon/db run backup",
     "db:import": "pnpm --filter @canon/db run import",
     "data:build": "uv --directory data-engineering run canon-data build",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "test:e2e": "pnpm --filter @canon/web test:e2e"
   },
   "pnpm": {
     "ignoredBuiltDependencies": [
