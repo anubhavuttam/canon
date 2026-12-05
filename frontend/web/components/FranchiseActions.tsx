@@ -60,7 +60,7 @@ export function FollowFranchiseButton({ slug, following, shownOrder }: { slug: s
         });
       }}
     >
-      <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" fill={on ? "#c1273f" : "none"} aria-hidden="true" className={on ? "text-accent" : ""}>
+      <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" fill={on ? "currentColor" : "none"} aria-hidden="true" className={on ? "text-accent-fg" : ""}>
         <path d={ICONS.heart} />
       </svg>
       {on ? "Following franchise" : "Follow franchise"}
@@ -101,7 +101,7 @@ export function UpNextOrderNote({ slug, upNextOrder, shownOrder }: { slug: strin
         </>
       )}
       {error && (
-        <span role="alert" className="mt-1 block text-accent">
+        <span role="alert" className="mt-1 block text-accent-fg">
           {error}
         </span>
       )}

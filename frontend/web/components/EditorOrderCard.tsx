@@ -7,9 +7,9 @@ import { browserApi } from "../lib/browser-api";
 import { errorMessage } from "../lib/errors";
 
 const STATUS_STYLE = {
-  draft: "bg-amber-100 text-amber-900",
-  published: "bg-emerald-100 text-emerald-900",
-  hidden: "bg-neutral-200 text-neutral-700",
+  draft: "bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200",
+  published: "bg-emerald-100 text-emerald-900 dark:bg-emerald-400/15 dark:text-emerald-200",
+  hidden: "bg-neutral-200 text-neutral-700 dark:bg-white/10 dark:text-neutral-300",
 } as const;
 
 /** Review a chronological order: reorder steps, approve (publish), and roll back revisions. */
@@ -116,7 +116,7 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
                 setSummary("");
               })
             }
-            className="rounded-lg bg-ink px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
+            className="rounded-lg bg-ink px-4 py-2 text-sm font-bold text-paper disabled:opacity-40"
           >
             Save order
           </button>
@@ -132,7 +132,7 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
             type="button"
             disabled={pending || dirty}
             onClick={() => run(() => browserApi.editor.setStatus(order.id, { status: "published" }))}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-on-accent hover:bg-accent-hover disabled:opacity-40 disabled:hover:bg-accent"
           >
             Approve and publish
           </button>
@@ -174,7 +174,7 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
                   type="button"
                   disabled={pending}
                   onClick={() => run(() => browserApi.editor.rollback(order.id, r.revision))}
-                  className="shrink-0 font-semibold text-accent underline"
+                  className="shrink-0 font-semibold text-accent-fg underline"
                 >
                   Roll back to this
                 </button>
@@ -185,7 +185,7 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
       )}
 
       {error && (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="text-sm text-accent-fg">
           {error}
         </p>
       )}

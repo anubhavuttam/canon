@@ -24,7 +24,7 @@ export default async function SearchPage({ searchParams }: Props) {
     <>
       {q && <MediumNav label="Filter results by medium" active={medium} href={href} />}
       <main className="mx-auto max-w-[1120px] px-6 pb-16 pt-8">
-        <h1 className="m-0 text-[30px] font-bold tracking-[-0.4px]">{q ? `Results for "${q}"` : "Search"}</h1>
+        <h1 className="m-0 text-[30px] font-bold tracking-[-0.025em]">{q ? `Results for "${q}"` : "Search"}</h1>
         <p className="mt-1.5 text-sm text-muted">
           {q ? `${medium ? MEDIA_PLURALS[medium] : "Every medium"} · works, franchises and people` : "Search any story by its English, original or alternate title."}
         </p>
@@ -33,8 +33,8 @@ export default async function SearchPage({ searchParams }: Props) {
             <label className="sr-only" htmlFor="q">
               Search
             </label>
-            <input id="q" name="q" autoFocus placeholder="Attack on Titan, 進撃の巨人, The Last of Us…" className="h-12 flex-1 rounded-full border border-line-strong px-5" />
-            <button className="h-12 rounded-full bg-accent px-6 font-semibold text-white">Search</button>
+            <input id="q" name="q" autoFocus placeholder="Attack on Titan, 進撃の巨人, The Last of Us…" className="h-12 flex-1 rounded-full border border-line-strong bg-surface px-5 shadow-[var(--elev-pill)] outline-none placeholder:text-muted focus:border-ink focus:shadow-[var(--elev-pill-hover)]" />
+            <button className="h-12 rounded-full bg-accent px-6 font-semibold text-on-accent hover:bg-accent-hover">Search</button>
           </form>
         )}
         {results === null && q && <p className="mt-6 text-muted">Search is unavailable right now.</p>}
@@ -46,7 +46,7 @@ export default async function SearchPage({ searchParams }: Props) {
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {results.franchises.map((f) => (
                 <li key={f.id}>
-                  <Link href={`/franchise/${f.slug}`} className="flex flex-col gap-2.5 rounded-2xl border border-line-strong p-5 no-underline transition hover:shadow-md">
+                  <Link href={`/franchise/${f.slug}`} className="flex flex-col gap-2.5 rounded-2xl border border-line bg-surface p-5 no-underline hover:border-line-strong hover:shadow-[var(--elev-card)]">
                     <span className="text-lg font-bold">{f.name}</span>
                     <span className="text-sm text-muted">{f.workCount} works</span>
                     <span className="flex flex-wrap gap-1.5">

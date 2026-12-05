@@ -25,7 +25,7 @@ export default async function PeoplePage({ searchParams }: Props) {
 
   return (
     <main className="mx-auto max-w-[720px] px-6 pb-16 pt-8">
-      <h1 className="m-0 text-[30px] font-bold tracking-[-0.4px]">Find people</h1>
+      <h1 className="m-0 text-[30px] font-bold tracking-[-0.025em]">Find people</h1>
       <p className="mt-1.5 text-sm text-muted">Search by name or @username, then follow them to see what they log.</p>
       <form action="/people" role="search" className="mt-6 flex gap-2">
         <label className="sr-only" htmlFor="people-q">
@@ -41,9 +41,9 @@ export default async function PeoplePage({ searchParams }: Props) {
           autoFocus={!q}
           autoComplete="off"
           placeholder="Name or @username"
-          className="h-12 min-w-0 flex-1 rounded-full border border-line-strong px-5"
+          className="h-12 min-w-0 flex-1 rounded-full border border-line-strong bg-surface px-5 shadow-[var(--elev-pill)] outline-none placeholder:text-muted focus:border-ink focus:shadow-[var(--elev-pill-hover)]"
         />
-        <button className="h-12 rounded-full bg-accent px-6 font-semibold text-white">Search</button>
+        <button className="h-12 rounded-full bg-accent px-6 font-semibold text-on-accent hover:bg-accent-hover">Search</button>
       </form>
 
       {results === null && <p className="mt-6 text-muted">Search is unavailable right now.</p>}

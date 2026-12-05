@@ -38,7 +38,7 @@ export function UpNextPanel({ cards }: { cards: UpNextCard[] }) {
   };
 
   return (
-    <section aria-labelledby="h-cont" className="rounded-2xl border border-line-strong p-[22px] shadow-[0_6px_16px_rgba(0,0,0,.08)]">
+    <section aria-labelledby="h-cont" className="rounded-2xl border border-line bg-surface p-[22px] shadow-[var(--elev-card)]">
       <h2 id="h-cont" className="mb-1 mt-0 text-lg font-bold">
         Up next
       </h2>
@@ -75,7 +75,7 @@ export function UpNextPanel({ cards }: { cards: UpNextCard[] }) {
                 <div className="h-full rounded-sm bg-accent" style={{ width: `${pct}%` }} />
               </div>
               {failed?.id === c.franchise.id && (
-                <p role="alert" className="mb-0 mt-1.5 text-[13px] text-accent">
+                <p role="alert" className="mb-0 mt-1.5 text-[13px] text-accent-fg">
                   {failed.text}
                 </p>
               )}
@@ -86,7 +86,7 @@ export function UpNextPanel({ cards }: { cards: UpNextCard[] }) {
                 disabled={pending}
                 aria-label={n.work.progressUnit === "none" ? `Mark ${n.work.title} done` : `Log one more for ${n.work.title}`}
                 onClick={() => bump(c, n)}
-                className="h-10 min-w-[52px] rounded-full border border-ink bg-white px-3 text-[13px] font-bold hover:bg-soft"
+                className="h-10 min-w-[52px] rounded-full bg-ink/[.06] px-3.5 text-[13px] font-bold tabular-nums hover:bg-ink/[.1]"
               >
                 {n.work.progressUnit === "none" ? "Done" : (BUMP[n.work.progressUnit] ?? "+1")}
               </button>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteHeader } from "../components/SiteHeader";
 import { getMe } from "../lib/session";
+import { THEME_SCRIPT } from "../lib/theme";
 import "./globals.css";
 
 // Self-hosted at build time (no request to Google per visit, no render-blocking stylesheet), with a
@@ -23,16 +24,22 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const me = await getMe().catch(() => null);
   return (
-    <html lang="en" className={jakarta.variable}>
+    // The head script adds the "dark" class before React loads, so <html>'s class differs from the server's on purpose.
+    <html lang="en" className={jakarta.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-screen font-sans antialiased">
         <SiteHeader me={me} />
         {children}
-        <footer className="mx-auto max-w-[1120px] px-6 pb-10 pt-6 text-[13px] text-muted">
+        <footer className="mx-auto max-w-[1120px] px-6 pb-12 pt-6 text-[13px] leading-relaxed text-muted">
           <div className="border-t border-line pt-6">
-            Catalogue data from Wikidata (CC0), TVmaze (CC BY-SA), Wikipedia (CC BY-SA), Open Library, TMDB, IGDB and the Grand Comics
-            Database. Covers and posters come from TVmaze and Open Library; the rest are placeholders until licensed artwork is loaded.
-            People, logs and reviews in this development build are sample data.{" "}
-            <Link href="/franchises">Browse franchises</Link>
+            <p className="m-0 max-w-[760px]">
+              Catalogue data from Wikidata (CC0), TVmaze (CC BY-SA), Wikipedia (CC BY-SA), Open Library, TMDB, IGDB and the Grand Comics
+              Database. Covers and posters come from TVmaze and Open Library; the rest are placeholders until licensed artwork is loaded.
+              People, logs and reviews in this development build are sample data.{" "}
+              <Link href="/franchises">Browse franchises</Link>
+            </p>
           </div>
         </footer>
       </body>

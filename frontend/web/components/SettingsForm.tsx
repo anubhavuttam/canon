@@ -31,7 +31,7 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
     });
   };
 
-  const input = "w-full rounded-xl border border-edge px-3.5 py-3 text-[15px]";
+  const input = "w-full rounded-xl border border-edge bg-paper px-3.5 py-3 text-[15px] font-normal outline-none hover:border-muted focus:border-ink focus:ring-1 focus:ring-ink";
   return (
     <form
       className={`flex flex-col gap-8 ${pending ? "opacity-70" : ""}`}
@@ -63,7 +63,7 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
               <select
                 value={id}
                 onChange={(e) => setFavs((f) => f.map((x, j) => (j === i ? e.target.value : x)))}
-                className={`${input} bg-white`}
+                className={`${input} bg-paper`}
               >
                 <option value="">None</option>
                 {logged.map((w) => (
@@ -88,7 +88,7 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
               role="radio"
               aria-checked={scale === s}
               onClick={() => setScale(s)}
-              className={`h-11 rounded-full border px-[18px] text-sm font-semibold ${scale === s ? "border-ink bg-ink text-white" : "border-line-strong"}`}
+              className={`h-11 rounded-full border px-[18px] text-sm font-semibold ${scale === s ? "border-ink bg-ink text-paper" : "border-line-strong hover:border-ink"}`}
             >
               {RATING_SCALE_LABELS[s]} <span className="font-normal opacity-80">({scoreOnScale(80, s)})</span>
             </button>
@@ -99,18 +99,18 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
       <section className="flex flex-col gap-2">
         <h2 className="m-0 text-xl font-bold">Spoilers</h2>
         <label className="flex min-h-11 cursor-pointer items-center gap-3">
-          <input type="checkbox" checked={spoilerSafe} onChange={(e) => setSpoilerSafe(e.target.checked)} className="h-5 w-5 accent-[#c1273f]" />
+          <input type="checkbox" checked={spoilerSafe} onChange={(e) => setSpoilerSafe(e.target.checked)} className="h-5 w-5 accent-accent" />
           <span className="font-semibold">Spoiler-safe mode</span>
         </label>
         <p className="m-0 pl-8 text-sm text-muted">Synopses of works after the one you&apos;re on stay hidden until you tap them.</p>
       </section>
 
       <div className="flex items-center gap-4 border-t border-line pt-6">
-        <button type="submit" disabled={pending} className="h-12 rounded-[10px] bg-accent px-[26px] text-base font-semibold text-white disabled:opacity-60">
+        <button type="submit" disabled={pending} className="h-12 rounded-[10px] bg-accent px-[26px] text-base font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:hover:bg-accent">
           {pending ? "Saving…" : "Save settings"}
         </button>
         {message && (
-          <span role="status" className={message.ok ? "text-sm font-semibold text-[#1f7a4d]" : "text-sm text-accent"}>
+          <span role="status" className={message.ok ? "text-sm font-semibold text-success" : "text-sm text-accent-fg"}>
             {message.text}
           </span>
         )}

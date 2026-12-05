@@ -41,7 +41,7 @@ export function LogPicker({ suggestions }: { suggestions: WorkSummary[] }) {
   const list = !term ? suggestions : (current ?? results)?.works ?? suggestions;
   return (
     <div className="flex flex-col gap-6">
-      <label className="flex h-14 items-center gap-3 rounded-full border border-line-strong px-5 shadow-[0_1px_2px_rgba(0,0,0,.08),0_4px_12px_rgba(0,0,0,.05)]">
+      <label className="flex h-14 items-center gap-3 rounded-full border border-line-strong bg-surface px-5 shadow-[var(--elev-pill)] focus-within:border-ink focus-within:shadow-[var(--elev-pill-hover)]">
         <Icon d={ICONS.search} size={18} strokeWidth={2.5} />
         <span className="sr-only">Find a work to log</span>
         <input
@@ -50,7 +50,7 @@ export function LogPicker({ suggestions }: { suggestions: WorkSummary[] }) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Any game, series, film, anime, manga, comic or book"
-          className="min-w-0 flex-1 border-0 bg-transparent text-base outline-none"
+          className="min-w-0 flex-1 border-0 bg-transparent text-base outline-none placeholder:text-muted"
         />
       </label>
       <h2 className="m-0 text-lg font-bold" aria-live="polite">

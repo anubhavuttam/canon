@@ -1,40 +1,228 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
+import { MEDIA_ICONS, type UserSummary } from "@canon/core";
+import { SignOutButton } from "./SignOutButton";
+import { Avatar, Icon, ICONS } from "./ui";
+
+type User = Pick<UserSummary, "username" | "displayName" | "avatarColor">;
+type Item = { href: string; label: string; icon: string; divider?: boolean };
+
+const noSubscribe = () => () => {};
 
 /**
- * The header's account dropdown, still a plain <details> (so it opens without JavaScript).
- * The header lives in the root layout and stays mounted across navigations, so without this
- * the menu would stay open after picking a page. It also closes on Escape and on a click outside.
+ * The header's account menu, in the same style as the Medium picker: an animated panel of icon rows.
+ * After hydration it is a WAI-ARIA menu button: arrow keys, Home/End and typing a letter move through it,
+ * Escape closes it and returns focus, Tab closes it, and a click outside or picking a page closes it
+ * (the header stays mounted across navigations). Before hydration, and without JavaScript, it is a plain
+ * <details>, so it still opens.
  */
-export function AccountMenu({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDetailsElement>(null);
+export function AccountMenu({ user, year, isEditor }: { user: User; year: number; isEditor: boolean }) {
+  // False while rendering on the server and hydrating, true once the client has taken over.
+  const enhanced = useSyncExternalStore(noSubscribe, () => true, () => false);
   const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const id = useId();
 
+  const items: Item[] = [
+    { href: "/", label: "Home", icon: ICONS.home },
+    { href: `/u/${user.username}`, label: "Profile and stats", icon: ICONS.user },
+    { href: `/u/${user.username}/year/${year}`, label: "Year in review", icon: ICONS.calendar },
+    { href: "/franchises", label: "Browse franchises", icon: MEDIA_ICONS.all },
+    { href: "/people", label: "Find people", icon: ICONS.users },
+    { href: "/settings", label: "Settings", icon: ICONS.sliders },
+    ...(isEditor ? [{ href: "/editor", label: "Editor tools", icon: ICONS.pencil, divider: true }] : []),
+  ];
+
+  // A click anywhere else closes it.
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (e: PointerEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) ref.current.open = false;
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
     };
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [open]);
 
+  const menuItems = () => [...(menu.current?.querySelectorAll<HTMLElement>("[role=menuitem]:not(:disabled)") ?? [])];
+  /** Opens the menu and moves focus into it (the panel must be visible before it can take focus). */
+  const openAndFocus = (which: "first" | "last") => {
+    flushSync(() => setOpen(true));
+    const all = menuItems();
+    all[which === "first" ? 0 : all.length - 1]?.focus();
+  };
+  const close = (returnFocus: boolean) => {
+    setOpen(false);
+    if (returnFocus) button.current?.focus();
+  };
+
+  const onButtonKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      openAndFocus(e.key === "ArrowDown" ? "first" : "last");
+    } else if (e.key === "Escape" && open) {
+      e.preventDefault();
+      close(true);
+    } else if (e.key === "Tab") {
+      setOpen(false);
+    }
+  };
+  const onMenuKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const all = menuItems();
+    const i = all.indexOf(document.activeElement as HTMLElement);
+    const focus = (n: number) => all[(n + all.length) % all.length]?.focus();
+    if (e.key === "ArrowDown") focus(i + 1);
+    else if (e.key === "ArrowUp") focus(i < 0 ? -1 : i - 1);
+    else if (e.key === "Home") focus(0);
+    else if (e.key === "End") focus(-1);
+    else if (e.key === "Escape") close(true);
+    else if (e.key === "Tab") return setOpen(false);
+    else if (e.key === " " && (e.target as Element).matches("a")) (e.target as HTMLElement).click();
+    else if (e.key.length === 1 && /\S/.test(e.key)) {
+      // Typing a letter jumps to the next item that starts with it.
+      const next = [...all.slice(i + 1), ...all.slice(0, i + 1)].find((el) => el.textContent?.trim().toLowerCase().startsWith(e.key.toLowerCase()));
+      next?.focus();
+    } else return;
+    e.preventDefault();
+  };
+  // Picking a page closes the menu; Sign out keeps it open, so a failure shows where you clicked.
+  const onMenuClick = (e: MouseEvent<HTMLDivElement>) => {
+    if ((e.target as Element).closest("a")) setOpen(false);
+  };
+
+  const trigger = (
+    <>
+      {/* The menu lines turn into a cross while it's open. */}
+      <span aria-hidden="true" className="grid h-4 w-4 place-items-center">
+        <Icon
+          d={ICONS.menu}
+          size={16}
+          strokeWidth={2.5}
+          className={`col-start-1 row-start-1 transition-[opacity,transform] duration-200 ease-out ${open ? "rotate-90 scale-50 opacity-0" : ""}`}
+        />
+        <Icon
+          d={ICONS.close}
+          size={14}
+          strokeWidth={2.5}
+          className={`col-start-1 row-start-1 transition-[opacity,transform] duration-200 ease-out ${open ? "" : "-rotate-90 scale-50 opacity-0"}`}
+        />
+      </span>
+      <Avatar user={user} size={32} />
+    </>
+  );
+  const triggerClass =
+    "flex h-11 cursor-pointer list-none items-center gap-2.5 rounded-full border border-line-strong bg-surface py-1.5 pl-3.5 pr-1.5 hover:shadow-[var(--elev-pill-hover)] focus-visible:outline-offset-[3px] [&::-webkit-details-marker]:hidden";
+  const panelClass =
+    "absolute right-0 top-[calc(100%+10px)] z-40 w-64 origin-top-right rounded-2xl border border-line bg-surface p-1.5 text-sm shadow-[var(--elev-menu)]";
+  const rowClass = "flex w-full cursor-pointer items-center gap-3 rounded-xl px-2 py-1.5 text-left text-ink no-underline outline-none";
+  const tile = (d: string) => (
+    <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-ink/[.07]">
+      <Icon d={d} size={17} strokeWidth={2} />
+    </span>
+  );
+  const header = (
+    <div className="flex items-center gap-3 px-2 pb-2.5 pt-1.5">
+      <Avatar user={user} size={36} />
+      <div className="min-w-0">
+        <div className="truncate font-semibold">{user.displayName ?? user.username}</div>
+        <div className="truncate text-xs text-muted">Signed in as @{user.username}</div>
+      </div>
+    </div>
+  );
+  const separator = <div role="separator" className="mx-2 my-1 h-px bg-line" />;
+
+  // Before hydration, and without JavaScript: the same panel inside a <details>.
+  if (!enhanced) {
+    return (
+      <details className="relative">
+        <summary aria-label="Account menu" className={triggerClass}>
+          {trigger}
+        </summary>
+        <nav aria-label="Account" className={panelClass}>
+          {header}
+          {separator}
+          {items.map((item) => (
+            <div key={item.href}>
+              {item.divider && separator}
+              <Link href={item.href} className={`${rowClass} hover:bg-soft`}>
+                {tile(item.icon)}
+                {item.label}
+              </Link>
+            </div>
+          ))}
+          {separator}
+          <SignOutButton icon={tile(ICONS["sign-out"])} className={`${rowClass} hover:bg-soft`} />
+        </nav>
+      </details>
+    );
+  }
+
+  // Each row drifts in a moment after the one above it as the menu opens; they leave together.
+  const stagger = (i: number) => ({ transitionDelay: open ? `${40 + i * 16}ms` : "0ms" });
+  const rowMotion = `transition-[opacity,transform] duration-200 ease-out ${open ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"}`;
+  // Hovering a row focuses it, so the mouse and the keyboard share one highlight.
+  const hoverFocus = (e: { currentTarget: HTMLElement }) => e.currentTarget.focus({ preventScroll: true });
+
   return (
-    <details
-      ref={ref}
-      className="relative"
-      onToggle={(e) => setOpen(e.currentTarget.open)}
-      onClick={(e) => {
-        if ((e.target as Element).closest("nav a")) e.currentTarget.open = false;
-      }}
-      onKeyDown={(e) => {
-        if (e.key !== "Escape" || !e.currentTarget.open) return;
-        e.currentTarget.open = false;
-        e.currentTarget.querySelector("summary")?.focus();
-      }}
-    >
-      {children}
-    </details>
+    <div ref={root} className="relative">
+      <button
+        ref={button}
+        id={`${id}-button`}
+        type="button"
+        aria-label="Account menu"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={`${id}-menu`}
+        // A keyboard press (detail 0) opens straight onto the first item; a mouse click leaves focus on the button.
+        onClick={(e) => (open ? setOpen(false) : e.detail === 0 ? openAndFocus("first") : setOpen(true))}
+        onKeyDown={onButtonKeyDown}
+        className={`${triggerClass} aria-expanded:border-edge aria-expanded:shadow-[var(--elev-pill-hover)]`}
+      >
+        {trigger}
+      </button>
+
+      {/*
+        Always rendered, so it can animate out as well as in; hidden (and out of the tab order) when closed.
+        It turns visible at once on opening, so focus can move into it straight away, and only hides once it has faded out.
+      */}
+      <div
+        className={`${panelClass} duration-200 ease-[cubic-bezier(.2,.9,.3,1)] ${
+          open
+            ? "visible translate-y-0 scale-100 opacity-100 transition-[opacity,transform]"
+            : "invisible -translate-y-1.5 scale-[.96] opacity-0 transition-[opacity,transform,visibility]"
+        }`}
+      >
+        {/* Who is signed in sits above the menu itself: it's information, not something to pick. */}
+        <div style={stagger(0)} className={rowMotion}>
+          {header}
+        </div>
+        <div aria-hidden="true" className="mx-2 my-1 h-px bg-line" />
+        <div ref={menu} id={`${id}-menu`} role="menu" aria-labelledby={`${id}-button`} onKeyDown={onMenuKeyDown} onClick={onMenuClick}>
+          {items.map((item, i) => (
+            <div key={item.href} role="none" style={stagger(i + 1)} className={rowMotion}>
+              {item.divider && separator}
+              <Link href={item.href} role="menuitem" tabIndex={-1} onPointerMove={hoverFocus} className={`${rowClass} focus:bg-soft`}>
+                {tile(item.icon)}
+                {item.label}
+              </Link>
+            </div>
+          ))}
+          {separator}
+          <div role="none" style={stagger(items.length + 1)} className={rowMotion}>
+            <SignOutButton
+              role="menuitem"
+              tabIndex={-1}
+              onPointerMove={hoverFocus}
+              icon={tile(ICONS["sign-out"])}
+              className={`${rowClass} focus:bg-soft`}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

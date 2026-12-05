@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { MEDIA_PLURALS, type MediaType, type YearInReviewDto } from "@canon/core";
-import { ArtTile, Logo } from "./ui";
+import { ArtTile, Wordmark } from "./ui";
 
 const LIGHT: Record<MediaType, string> = {
   anime: "#2a78d6",
@@ -47,7 +47,7 @@ export function YearCard({ data }: { data: YearInReviewDto }) {
                 type="button"
                 aria-pressed={on}
                 onClick={() => setDark(t === "Dark")}
-                className={`h-10 rounded-full px-[18px] text-sm font-semibold ${on ? "bg-ink text-white" : ""}`}
+                className={`h-10 rounded-full px-[18px] text-sm font-semibold ${on ? "bg-ink text-paper" : ""}`}
               >
                 {t}
               </button>
@@ -61,7 +61,7 @@ export function YearCard({ data }: { data: YearInReviewDto }) {
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
           }}
-          className="h-12 rounded-[10px] border border-ink px-5 text-[15px] font-semibold"
+          className="h-12 rounded-full bg-ink/[.06] px-6 text-[15px] font-semibold hover:bg-ink/[.1]"
         >
           <span aria-live="polite">{copied ? "Link copied" : "Copy link"}</span>
         </button>
@@ -69,14 +69,12 @@ export function YearCard({ data }: { data: YearInReviewDto }) {
 
       <article
         aria-label={`${name}'s ${data.year} in stories`}
-        className="flex w-[540px] max-w-full flex-col overflow-hidden rounded-[18px] px-[42px] pb-10 pt-11 shadow-[0_12px_40px_rgba(0,0,0,.25)]"
+        className="flex w-[540px] max-w-full flex-col overflow-hidden rounded-[18px] px-[42px] pb-10 pt-11 shadow-[0_12px_40px_rgba(0,0,0,.25)] dark:ring-1 dark:ring-line"
         style={{ background: c.bg, color: c.fg, minHeight: 960 }}
       >
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-accent">
-            <Logo size={26} />
-            <span className="text-xl font-extrabold tracking-[-0.5px]">canon</span>
-          </div>
+          {/* The card has its own light/dark switch, so the wordmark follows that, not the site theme. */}
+          <Wordmark className="text-[24px]" color={dark ? "#ffffff" : "#c1273f"} />
           <span className="text-[15px] font-semibold" style={{ color: c.muted }}>
             @{data.user.username}
           </span>

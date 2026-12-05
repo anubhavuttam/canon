@@ -19,7 +19,7 @@ export function TimeSplit({ stats }: { stats: StatsDto }) {
         </span>
       </div>
       <div className="mb-4 mt-3.5 flex items-baseline gap-2.5">
-        <span className="text-[44px] font-extrabold tracking-[-1px]">{stats.totalHours.toLocaleString("en-US")}</span>
+        <span className="text-[44px] font-extrabold tabular-nums tracking-[-0.03em]">{stats.totalHours.toLocaleString("en-US")}</span>
         <span className="text-[15px] text-muted">
           hours across {stats.mediums.length} {stats.mediums.length === 1 ? "medium" : "mediums"}
         </span>
@@ -50,7 +50,7 @@ export function TimeSplit({ stats }: { stats: StatsDto }) {
                   <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[3px]" style={{ background: MEDIA_COLORS[m.type] }} />
                   {MEDIA_PLURALS[m.type]}
                 </span>
-                <span className="text-[22px] font-extrabold">{m.count.toLocaleString("en-US")}</span>
+                <span className="text-[22px] font-extrabold tabular-nums">{m.count.toLocaleString("en-US")}</span>
                 <span className="text-[13px] text-muted">
                   {m.unitLabel} · {m.hours} h
                 </span>
@@ -99,7 +99,7 @@ export function ActivityChart({ stats }: { stats: StatsDto }) {
               style={{
                 maxWidth: year ? 40 : 72,
                 height: a.future ? 0 : `${Math.max(a.count ? 2 : 0, (a.count / max) * 100)}%`,
-                background: hover === i ? "#222" : "#2a78d6",
+                background: hover === i ? "var(--color-ink)" : "var(--color-chart)",
               }}
             />
           </button>

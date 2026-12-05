@@ -8,10 +8,10 @@ import { safeNext } from "../lib/safe-next";
 
 type Mode = "sign-in" | "sign-up" | "forgot" | "reset";
 
-const input = "w-full rounded-xl border border-edge px-3.5 py-3 text-[15px] outline-none focus:border-ink";
+const input = "w-full rounded-xl border border-edge bg-paper px-3.5 py-3 text-[15px] outline-none hover:border-muted focus:border-ink focus:ring-1 focus:ring-ink";
 const label = "flex flex-col gap-1.5 text-sm font-semibold";
 const primary =
-  "h-12 w-full rounded-xl bg-accent text-[15px] font-semibold text-white disabled:opacity-60";
+  "h-12 w-full rounded-xl bg-accent text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:hover:bg-accent";
 
 const TITLES: Record<Mode, string> = {
   "sign-in": "Welcome back",
@@ -30,7 +30,7 @@ const SUBTITLES: Record<Mode, string> = {
 function Card({ mode, children }: { mode: Mode; children: ReactNode }) {
   return (
     <main className="mx-auto flex max-w-[440px] flex-col px-6 pb-16 pt-12">
-      <h1 className="m-0 text-[30px] font-bold tracking-[-0.4px]">{TITLES[mode]}</h1>
+      <h1 className="m-0 text-[30px] font-bold tracking-[-0.025em]">{TITLES[mode]}</h1>
       <p className="mb-7 mt-2 text-muted">{SUBTITLES[mode]}</p>
       {children}
     </main>
@@ -43,7 +43,7 @@ function GoogleButton({ next }: { next: string }) {
       <button
         type="button"
         onClick={() => void authClient.signIn.social({ provider: "google", callbackURL: next })}
-        className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-ink text-[15px] font-semibold"
+        className="flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-ink/[.06] text-[15px] font-semibold hover:bg-ink/[.1]"
       >
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48">
           <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
@@ -137,7 +137,7 @@ export function AuthForm({ mode, google = false }: { mode: Mode; google?: boolea
     return (
       <Card mode={mode}>
         <p className="rounded-2xl border border-line bg-soft p-5 text-[15px]">Your password is changed. Sign in with the new one.</p>
-        <Link href={withNext("/sign-in")} className={`${primary} mt-6 grid place-items-center no-underline hover:text-white`}>Sign in</Link>
+        <Link href={withNext("/sign-in")} className={`${primary} mt-6 grid place-items-center no-underline hover:text-on-accent`}>Sign in</Link>
       </Card>
     );
   }
@@ -208,7 +208,7 @@ export function AuthForm({ mode, google = false }: { mode: Mode; google?: boolea
         )}
 
         {error && (
-          <p role="alert" className="m-0 rounded-xl bg-[#fdecef] px-3.5 py-3 text-sm text-accent">
+          <p role="alert" className="m-0 rounded-xl bg-accent/10 px-3.5 py-3 text-sm text-accent-fg">
             {error}
           </p>
         )}

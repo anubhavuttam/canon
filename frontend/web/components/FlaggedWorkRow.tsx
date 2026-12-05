@@ -45,7 +45,7 @@ export function FlaggedWorkRow({ item }: { item: FlaggedWorkDto }) {
       <select
         value={precision}
         onChange={(e) => setPrecision(e.target.value as DatePrecision)}
-        className="rounded-lg border border-line bg-white px-2 py-1.5"
+        className="rounded-lg border border-line bg-paper px-2 py-1.5"
         aria-label="Precision"
       >
         {DATE_PRECISIONS.map((p) => (
@@ -58,12 +58,12 @@ export function FlaggedWorkRow({ item }: { item: FlaggedWorkDto }) {
         type="button"
         disabled={pending || !date}
         onClick={save}
-        className="rounded-lg bg-ink px-3 py-1.5 font-bold text-white disabled:opacity-40"
+        className="rounded-lg bg-ink px-3 py-1.5 font-bold text-paper disabled:opacity-40"
       >
         Save date
       </button>
       {error && (
-        <span role="alert" className="text-accent">
+        <span role="alert" className="text-accent-fg">
           {error}
         </span>
       )}

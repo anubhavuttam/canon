@@ -10,7 +10,7 @@ export default async function SettingsPage() {
   const logged = await personalApi.loggedWorks(me.username).catch(() => []);
   return (
     <main className="mx-auto max-w-[720px] px-6 pb-16 pt-10">
-      <h1 className="mb-8 mt-0 text-[30px] font-bold tracking-[-0.4px]">Settings</h1>
+      <h1 className="mb-8 mt-0 text-[30px] font-bold tracking-[-0.025em]">Settings</h1>
       <SettingsForm me={me} logged={logged.map((l) => l.work)} />
     </main>
   );
