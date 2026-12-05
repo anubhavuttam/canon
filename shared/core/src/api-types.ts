@@ -258,6 +258,17 @@ export interface DiaryEntryDto {
   what: string;
   rating: number | null;
   isRewatch: boolean;
+  review: string | null;
+  containsSpoilers: boolean;
+  /** false = private: only its author ever sees it. */
+  shared: boolean;
+}
+
+/** GET /users/:username/diary */
+export interface DiaryPage {
+  entries: DiaryEntryDto[];
+  /** The next (older) page, or null on the last one. */
+  nextPage: number | null;
 }
 
 export interface StatsDto {

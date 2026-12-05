@@ -1,12 +1,13 @@
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
-import { normalizeEntry, upsertEntryInput, type UserEntryDto } from "@canon/core";
+import { normalizeEntry, updateLogInput, upsertEntryInput, type DiaryEntryDto, type UserEntryDto } from "@canon/core";
 import { drainOutbox, enqueue, franchiseFollows, franchiseWorks, logEvents, userEntries, works, type Db } from "@canon/db";
 import { requireUser } from "../auth";
-import { toEntryDto } from "../mappers";
+import { diaryEntry, toEntryDto } from "../mappers";
 
 const workIdParams = z.object({ workId: z.string().uuid() });
+const logIdParams = z.object({ id: z.string().uuid() });
 
 export const entryRoutes =
   (db: Db): FastifyPluginAsyncZod =>
@@ -157,6 +158,46 @@ export const entryRoutes =
       });
       if (!deleted) return reply.code(404).send({ error: "Not in your log" });
       await drainOutbox(db);
+      return reply.code(204).send();
+    });
+
+    // Fix one diary entry: its date, review, rewatch flag or who sees it. The work's status,
+    // progress and rating live on the entry and change through a new log instead.
+    app.patch(
+      "/me/logs/:id",
+      { schema: { params: logIdParams, body: updateLogInput } },
+      async (req, reply): Promise<DiaryEntryDto | undefined> => {
+        const userId = requireUser(req, reply);
+        if (!userId) return;
+        const body = req.body;
+        const review = body.review === undefined ? undefined : body.review?.trim() || null;
+        const changes = {
+          ...(body.loggedOn !== undefined && { loggedOn: body.loggedOn }),
+          ...(review !== undefined && { review }),
+          ...(body.containsSpoilers !== undefined && { containsSpoilers: body.containsSpoilers }),
+          ...(body.isRewatch !== undefined && { isRewatch: body.isRewatch }),
+          ...(body.shared !== undefined && { shared: body.shared }),
+        };
+        const mine = and(eq(logEvents.id, req.params.id), eq(logEvents.userId, userId));
+        const [saved] = Object.keys(changes).length
+          ? await db.update(logEvents).set(changes).where(mine).returning()
+          : await db.select().from(logEvents).where(mine).limit(1);
+        if (!saved) return reply.code(404).send({ error: "Not in your diary" });
+        const [work] = await db.select().from(works).where(eq(works.id, saved.workId)).limit(1);
+        return diaryEntry(saved, work!);
+      },
+    );
+
+    // Delete one diary entry, with its likes and comments. The work stays in the log with its
+    // status, progress and rating; "Remove from log" (above) is what takes it out.
+    app.delete("/me/logs/:id", { schema: { params: logIdParams } }, async (req, reply) => {
+      const userId = requireUser(req, reply);
+      if (!userId) return;
+      const deleted = await db
+        .delete(logEvents)
+        .where(and(eq(logEvents.id, req.params.id), eq(logEvents.userId, userId)))
+        .returning({ id: logEvents.id });
+      if (!deleted.length) return reply.code(404).send({ error: "Not in your diary" });
       return reply.code(204).send();
     });
   };

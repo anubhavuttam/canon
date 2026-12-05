@@ -3,17 +3,19 @@ import {
   MEDIA_LABELS,
   mediumVerb,
   repeatLabel,
+  type DiaryEntryDto,
   type OrderSummary,
   type UserEntryDto,
   type UserSummary,
   type WorkSummary,
 } from "@canon/core";
-import { viewingOrderSteps, works, type Db, type userEntries, type users, type viewingOrders } from "@canon/db";
+import { viewingOrderSteps, works, type Db, type logEvents, type userEntries, type users, type viewingOrders } from "@canon/db";
 
 type WorkRow = typeof works.$inferSelect;
 type EntryRow = typeof userEntries.$inferSelect;
 type OrderRow = typeof viewingOrders.$inferSelect;
 type UserRow = typeof users.$inferSelect;
+type EventRow = typeof logEvents.$inferSelect;
 
 export function toWorkSummary(w: WorkRow): WorkSummary {
   return {
@@ -165,4 +167,27 @@ export function feedAction(work: WorkRow, log: LogFacts): string {
   if (unit !== "none" && log.progressDelta === 1) return `logged ${unit} ${log.progress} of`;
   if (log.rating != null) return "rated";
   return { watch: "started watching", read: "started reading", play: "started playing" }[verb];
+}
+
+/** One line of someone's diary. */
+export function diaryEntry(ev: EventRow, work: WorkRow): DiaryEntryDto {
+  return {
+    id: ev.id,
+    loggedOn: ev.loggedOn,
+    work: toWorkSummary(work),
+    what: describeLog(work, {
+      status: ev.status,
+      progress: ev.progress,
+      progressDelta: ev.progressDelta,
+      isRewatch: ev.isRewatch,
+      platform: ev.platform,
+      review: ev.review,
+      rating: ev.rating,
+    }),
+    rating: ev.rating,
+    isRewatch: ev.isRewatch,
+    review: ev.review,
+    containsSpoilers: ev.containsSpoilers,
+    shared: ev.shared,
+  };
 }

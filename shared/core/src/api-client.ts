@@ -1,6 +1,8 @@
 import type {
   CommentDto,
   CompareDto,
+  DiaryEntryDto,
+  DiaryPage,
   EditorOrderDto,
   FeedPage,
   FlaggedWorkDto,
@@ -30,6 +32,7 @@ import type {
   ReplaceOrderStepsInput,
   SetFranchisePositionsInput,
   SetOrderStatusInput,
+  UpdateLogInput,
   UpdateMeInput,
   UpdateWorkDateInput,
   UpsertEntryInput,
@@ -111,6 +114,11 @@ export function createApiClient(baseUrl: string, options: ApiClientOptions = {})
       request<UserEntryDto>(`/me/entries/${encodeURIComponent(workId)}`, json("PUT", input)),
     deleteEntry: (workId: string) =>
       request<void>(`/me/entries/${encodeURIComponent(workId)}`, { method: "DELETE" }),
+    /** Fixes one diary entry (date, review, rewatch, private). */
+    updateLog: (logId: string, input: UpdateLogInput) =>
+      request<DiaryEntryDto>(`/me/logs/${encodeURIComponent(logId)}`, json("PATCH", input)),
+    /** Deletes one diary entry. The work stays in your log with its status and rating. */
+    deleteLog: (logId: string) => request<void>(`/me/logs/${encodeURIComponent(logId)}`, { method: "DELETE" }),
     followFranchise: (slug: string, input: FollowFranchiseInput = {}) =>
       request<{ preferredOrder: OrderKind | null }>(`/me/franchises/${encodeURIComponent(slug)}/follow`, json("PUT", input)),
     unfollowFranchise: (slug: string) =>
@@ -131,6 +139,7 @@ export function createApiClient(baseUrl: string, options: ApiClientOptions = {})
     stats: (username: string, opts: { range?: "year" | "all"; year?: number } = {}) =>
       request<StatsDto>(`${u(username)}/stats${qs(opts)}`),
     yearInReview: (username: string, year: number) => orNull(request<YearInReviewDto>(`${u(username)}/year/${year}`)),
+    diary: (username: string, page?: number) => orNull(request<DiaryPage>(`${u(username)}/diary${qs({ page })}`)),
     loggedWorks: (username: string, medium?: MediaType) =>
       request<LoggedWorkDto[]>(`${u(username)}/entries${qs({ medium })}`),
     followers: (username: string) => request<(UserSummary & { followedByMe: boolean })[]>(`${u(username)}/followers`),
