@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** The review under a diary line, behind a tap when it has spoilers. Full width, lined up with the title. */
 const review = (e: DiaryEntryDto) =>
   e.review && (
-    <div className="basis-full pl-[86px] text-[15px] leading-[1.55]">
+    <div className="basis-full pl-[100px] text-[15px] leading-[1.55]">
       <SpoilerText hidden={e.containsSpoilers} label="Contains spoilers: show review">
         <p className="m-0 whitespace-pre-line">{e.review}</p>
       </SpoilerText>

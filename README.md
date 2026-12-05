@@ -119,6 +119,7 @@ Built to the design mockup ("Franchise Page Mockup" canvas): Plus Jakarta Sans, 
 | Log something | `/log` | Search any work to log; your Up next as quick picks |
 | Profile and stats | `/u/:username` | Profile card, follow, compare taste, favourite four, franchises across mediums, where your time went, logs per month, how you rate, recent diary, everything logged by medium |
 | Year in review | `/u/:username/year/:year` | Shareable 9:16 story card, dark or light, with a taste type |
+| Diary | `/u/:username/diary` | Every diary entry, newest first, with reviews. On your own: edit an entry's date, review, rewatch and sharing, or delete it (the work stays in your log) |
 | Also | `/search`, `/people` (find people by name or @username and follow them), `/u/:username/followers`, `/following`, `/compare`, `/lists/:id`, `/franchises`, `/settings`, `/editor` | |
 
 Hours in stats are estimates: anime episodes 24 min, series episodes 48 min, manga chapters 5 min, comic issues 15 min, book pages 1.2 min, films 2 h; games use the hours you log.
@@ -132,7 +133,7 @@ Done (see [docs/phase-1-technical-plan.md](docs/phase-1-technical-plan.md) for t
 - **Profiles (2)**: `/u/:username` with public fields only (settings never leave the API), favourite four, logged works filterable by medium
 - **Follows and feed (3)**: follow and unfollow people, followers and following lists, feed of followed people (your own activity is separate: `GET /feed?scope=mine`), newest first, paged; likes and comments
 - **Search (5)**: one box across works, franchises and people; finds works by English, native or alternate title (進撃の巨人 → Attack on Titan); `GET /people?q=` finds people by username or display name
-- **Logging, full or partial (6)**: status, exact progress, rating, date, rewatch, platform, review, private entries; remove from log; averages stay right after edits and deletes (tested)
+- **Logging, full or partial (6)**: status, exact progress, rating, date, rewatch, platform, review, private entries; remove from log; averages stay right after edits and deletes (tested); fix or delete one diary entry (`PATCH` / `DELETE /me/logs/:id`)
 - **Franchise page (7)**, **chronological + release order and progress (8)**, **Up next (9)**, **spoiler-safe mode (10)**
 - **Editor tools (11, part)**: approve / unpublish / reorder chronological drafts, revision history with rollback, fix release dates and same-day order
 - Stats, year in review, compare taste and lists from the design mockup (planned for later phases, built early to match the mockup)
@@ -144,7 +145,7 @@ Still to do for phase 1:
 
 - **Auth follow-ups**: email verification, and real sign-in for the mobile app (Better Auth's Expo plugin; until then mobile uses the dev `x-user-id` header)
 - **Catalogue importers (4), next steps**: TMDB and IGDB run once their keys are set (not yet tried with real keys); GCD comics, chronological drafts from Wikidata series positions, fuzzy matching for works without a Wikidata ID, a weekly scheduled run, and removing a work's `catalogue_sources` rows when the "merge duplicate works" tool deletes it (they have no foreign key)
-- Diary edit/delete of single entries, creating lists from the UI (the API exists: `POST /me/lists`), watchlist view
+- Creating lists from the UI (the API exists: `POST /me/lists`), watchlist view
 - Editor tools: merge duplicate works, add missing works, edit franchise editorial content, roll back catalogue edits from the UI
 - **Mobile**: the Expo app still shows the old franchise screen; it needs the new screens
 - Error tracking (Sentry); a data export (the privacy policy says to email for a copy for now)
