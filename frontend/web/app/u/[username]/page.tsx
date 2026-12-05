@@ -218,9 +218,14 @@ export default async function ProfilePage({ params, searchParams }: Props) {
         )}
 
         <section aria-labelledby="h-logged" className="border-t border-line pt-9">
-          <h2 id="h-logged" className="mb-4 mt-0 text-xl font-bold">
-            Everything logged
-          </h2>
+          <div className="mb-4 flex items-baseline justify-between gap-3">
+            <h2 id="h-logged" className="m-0 text-xl font-bold">
+              Everything logged
+            </h2>
+            <Link href={`/u/${user.username}/watchlist`} className="text-sm font-semibold">
+              {own ? "Your watchlist" : "Watchlist"}
+            </Link>
+          </div>
           <div className="mb-5 flex flex-wrap gap-2">
             {[undefined, ...MEDIA_TYPES].map((m) => (
               <Link
