@@ -1,26 +1,29 @@
 import Link from "next/link";
 import { MEDIA_COLORS, MEDIA_PLURALS, MEDIA_TYPES, type FranchiseSummary } from "@canon/core";
+import { Icon, ICONS } from "./ui";
 
 /** Home page for visitors who aren't signed in: what canon is, and the way in. */
 export function SignedOutHome({ franchises }: { franchises: FranchiseSummary[] | null }) {
   return (
     <main className="mx-auto max-w-[1120px] px-6 pb-16 pt-14">
-      <section className="max-w-[640px]">
-        <h1 className="m-0 text-[40px] font-extrabold leading-[1.1] tracking-[-0.8px]">
+      <section className="max-w-[720px]">
+        <h1 className="m-0 text-[38px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[52px]">
           Every version of the stories you love, in one place.
         </h1>
-        <p className="mb-0 mt-4 text-[17px] text-muted">
+        <p className="mb-0 mt-5 max-w-[600px] text-[17px] leading-relaxed text-muted">
           Log and rate the games, shows, films, anime, manga, comics and books of a franchise. See where to start, track
           how far you are, and find out what&apos;s next.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Link
             href="/sign-up"
-            className="inline-flex h-12 items-center rounded-xl bg-accent px-6 text-[15px] font-semibold text-white no-underline hover:text-white hover:opacity-90"
+            className="group inline-flex h-12 items-center gap-2 rounded-full bg-accent pl-6 pr-5 text-[15px] font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent"
           >
             Create an account
+            <Icon d={ICONS.arrow} size={16} strokeWidth={2.5} className="transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
           </Link>
-          <Link href="/sign-in" className="inline-flex h-12 items-center rounded-xl border border-ink px-6 text-[15px] font-semibold no-underline">
+          {/* The quieter way in: a soft pill, no outline. */}
+          <Link href="/sign-in" className="inline-flex h-12 items-center rounded-full bg-ink/[.06] px-6 text-[15px] font-semibold no-underline hover:bg-ink/[.1]">
             Sign in
           </Link>
         </div>
@@ -43,7 +46,7 @@ export function SignedOutHome({ franchises }: { franchises: FranchiseSummary[] |
           <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
             {franchises.slice(0, 6).map((f) => (
               <li key={f.id}>
-                <Link href={`/franchise/${f.slug}`} className="block rounded-2xl border border-line-strong p-5 no-underline shadow-sm transition hover:shadow-md">
+                <Link href={`/franchise/${f.slug}`} className="block rounded-2xl border border-line bg-surface p-5 no-underline hover:border-line-strong hover:shadow-[var(--elev-card)]">
                   <div className="text-lg font-bold">{f.name}</div>
                   <div className="text-sm text-muted">{f.workCount} works</div>
                 </Link>

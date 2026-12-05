@@ -17,7 +17,7 @@ export default async function EditorPage() {
   return (
     <main className="mx-auto flex max-w-[1120px] flex-col gap-10 px-6 pb-16 pt-8">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Editor tools</h1>
+        <h1 className="text-[30px] font-bold tracking-[-0.025em]">Editor tools</h1>
         <p className="text-muted">
           A chronological order goes live only after an editor approves it. Every change is saved as a revision and can be
           rolled back. Release orders rebuild from release dates by themselves.
@@ -26,7 +26,7 @@ export default async function EditorPage() {
 
       <section className="flex flex-col gap-4">
         <h2 className="text-xl font-bold">
-          Chronological orders {drafts > 0 && <span className="text-accent">· {drafts} waiting for review</span>}
+          Chronological orders {drafts > 0 && <span className="text-accent-fg">· {drafts} waiting for review</span>}
         </h2>
         {orders.length === 0 && <p className="text-muted">No chronological orders yet.</p>}
         {orders.map((o) => (
@@ -40,7 +40,7 @@ export default async function EditorPage() {
         {flagged.length === 0 ? (
           <p className="text-muted">Nothing flagged. Every work has a full release date.</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-line rounded-lg border border-line">
+          <ul className="flex flex-col divide-y divide-line rounded-2xl border border-line">
             {flagged.map((f) => (
               <FlaggedWorkRow key={f.work.id} item={f} />
             ))}

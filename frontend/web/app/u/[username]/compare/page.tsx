@@ -22,16 +22,16 @@ export default async function ComparePage({ params }: Props) {
     <main className="mx-auto max-w-[1120px] px-6 pb-16 pt-10">
       <div className="flex flex-wrap items-center gap-6">
         <div className="flex -space-x-3">
-          <Avatar user={me} size={64} className="ring-4 ring-white" />
-          <Avatar user={them} size={64} className="ring-4 ring-white" />
+          <Avatar user={me} size={64} className="ring-4 ring-paper" />
+          <Avatar user={them} size={64} className="ring-4 ring-paper" />
         </div>
         <div>
-          <h1 className="m-0 text-[30px] font-bold tracking-[-0.4px]">You and {name}</h1>
+          <h1 className="m-0 text-[30px] font-bold tracking-[-0.025em]">You and {name}</h1>
           <p className="mt-1 text-[15px] text-muted">
             <Link href={`/u/${them.username}`}>@{them.username}</Link> · {data.inCommon} works in common
           </p>
         </div>
-        <div className="ml-auto rounded-2xl p-6 text-center shadow-[0_6px_20px_rgba(0,0,0,.12)]">
+        <div className="ml-auto rounded-2xl bg-surface p-6 text-center shadow-[var(--elev-card)] dark:ring-1 dark:ring-line">
           <div className="text-[44px] font-extrabold leading-none tracking-[-1px]">{data.agreement != null ? `${data.agreement}%` : "–"}</div>
           <div className="mt-1 text-[13px] font-semibold text-muted">rating agreement</div>
         </div>
@@ -51,11 +51,11 @@ export default async function ComparePage({ params }: Props) {
                   <div className="text-[13px] text-muted">{MEDIA_LABELS[b.work.type]}</div>
                 </div>
                 <div className="w-24 text-right text-sm">
-                  <div className="text-[11px] font-bold uppercase text-muted">You</div>
+                  <div className="text-xs font-bold text-muted">You</div>
                   {b.mine != null ? starAverage(b.mine) : "–"}
                 </div>
                 <div className="w-24 text-right text-sm">
-                  <div className="text-[11px] font-bold uppercase text-muted">{name}</div>
+                  <div className="text-xs font-bold text-muted">{name}</div>
                   {b.theirs != null ? starAverage(b.theirs) : "–"}
                 </div>
               </li>

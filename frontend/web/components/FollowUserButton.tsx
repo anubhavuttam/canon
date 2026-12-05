@@ -8,22 +8,22 @@ export function FollowUserButton({
   username,
   following,
   size = "sm",
-  variant = "outline",
+  variant = "soft",
 }: {
   username: string;
   following: boolean;
   size?: "sm" | "lg";
-  variant?: "outline" | "accent";
+  variant?: "soft" | "accent";
 }) {
   const router = useRouter();
   const [on, setOn] = useState(following);
   const [pending, startTransition] = useTransition();
   const big = size === "lg";
   const cls = on
-    ? "border border-ink bg-ink text-white"
+    ? "bg-ink text-paper"
     : variant === "accent"
-      ? "border-0 bg-accent text-white"
-      : "border border-ink bg-white text-ink";
+      ? "bg-accent text-on-accent hover:bg-accent-hover"
+      : "bg-ink/[.06] text-ink hover:bg-ink/[.1]";
   return (
     <button
       type="button"
@@ -42,7 +42,7 @@ export function FollowUserButton({
           }
         });
       }}
-      className={`${big ? "h-12 flex-1 rounded-[10px] text-[15px] font-semibold" : "h-10 rounded-full px-3.5 text-[13px] font-bold"} ${cls}`}
+      className={`${big ? "h-12 flex-1 rounded-full text-[15px] font-semibold" : "h-10 rounded-full px-3.5 text-[13px] font-bold"} ${cls}`}
     >
       {on ? "Following" : "Follow"}
     </button>

@@ -49,7 +49,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
   return (
     <main className="mx-auto flex max-w-[1120px] flex-wrap items-start gap-14 px-6 pb-16 pt-10">
       <aside className="flex max-w-[360px] flex-[1_1_300px] flex-col gap-7">
-        <div className="flex items-center gap-6 rounded-[20px] p-7 shadow-[0_6px_20px_rgba(0,0,0,.12)]">
+        <div className="flex items-center gap-6 rounded-[20px] bg-surface p-7 shadow-[var(--elev-card)] dark:ring-1 dark:ring-line">
           <div className="flex flex-1 flex-col items-center gap-2">
             <Avatar user={user} size={96} />
             <h1 className="m-0 text-[26px] font-extrabold">{name}</h1>
@@ -57,7 +57,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
               @{user.username} · since {since}
             </div>
           </div>
-          <dl className="m-0 flex min-w-24 flex-col">
+          <dl className="m-0 flex min-w-24 flex-col tabular-nums">
             <div className="border-b border-line-strong pb-2.5">
               <dd className="m-0 text-[22px] font-extrabold">{counts.logged.toLocaleString("en-US")}</dd>
               <dt className="text-[11px] font-semibold">Logged</dt>
@@ -76,17 +76,17 @@ export default async function ProfilePage({ params, searchParams }: Props) {
         <div className="flex gap-2">
           {own ? (
             <>
-              <Link href="/settings" className="flex h-12 flex-1 items-center justify-center rounded-[10px] bg-accent text-[15px] font-semibold text-white no-underline hover:text-white">
+              <Link href="/settings" className="flex h-12 flex-1 items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-on-accent no-underline hover:text-on-accent hover:bg-accent-hover">
                 Edit profile
               </Link>
-              <Link href={`/u/${user.username}/year/${year}`} className="flex h-12 flex-1 items-center justify-center rounded-[10px] border border-ink text-[15px] font-semibold no-underline">
+              <Link href={`/u/${user.username}/year/${year}`} className="flex h-12 flex-1 items-center justify-center rounded-full bg-ink/[.06] text-[15px] font-semibold no-underline hover:bg-ink/[.1]">
                 {year} in review
               </Link>
             </>
           ) : (
             <>
               <FollowUserButton username={user.username} following={profile.followedByMe} size="lg" variant="accent" />
-              <Link href={`/u/${user.username}/compare`} className="flex h-12 flex-1 items-center justify-center rounded-[10px] border border-ink text-[15px] font-semibold no-underline">
+              <Link href={`/u/${user.username}/compare`} className="flex h-12 flex-1 items-center justify-center rounded-full bg-ink/[.06] text-[15px] font-semibold no-underline hover:bg-ink/[.1]">
                 Compare taste
               </Link>
             </>
@@ -141,7 +141,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-11">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="m-0 text-[30px] font-bold tracking-[-0.4px]">
+            <h2 className="m-0 text-[30px] font-bold tracking-[-0.025em]">
               {range === "year" ? `${own ? "Your" : `${name}'s`} ${year} so far` : "All time"}
             </h2>
             <p className="mt-1.5 text-[15px] text-muted">
@@ -150,14 +150,14 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                 : "Stats unavailable"}
             </p>
           </div>
-          <nav aria-label="Time range" className="flex rounded-full border border-line-strong p-1">
+          <nav aria-label="Time range" className="flex rounded-full bg-ink/[.06] p-1">
             {(["year", "all"] as const).map((r) => (
               <Link
                 key={r}
                 href={tab(r)}
                 scroll={false}
                 aria-current={range === r ? "page" : undefined}
-                className={`flex h-10 items-center rounded-full px-[18px] text-sm font-semibold no-underline ${range === r ? "bg-ink text-white hover:text-white" : ""}`}
+                className={`flex h-10 items-center rounded-full px-[18px] text-sm font-semibold no-underline ${range === r ? "bg-ink text-paper hover:text-paper" : ""}`}
               >
                 {r === "year" ? year : "All time"}
               </Link>
@@ -178,10 +178,10 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                 </p>
                 <div className="flex flex-col gap-2.5">
                   {[4, 3, 2, 1, 0].map((i) => (
-                    <div key={i} className="flex items-center gap-3 text-sm">
+                    <div key={i} className="flex items-center gap-3 text-sm tabular-nums">
                       <span className="flex-[0_0_34px]">{i + 1} ★</span>
                       <span title={`${i + 1} stars: ${dist[i]}`} className="flex h-2.5 flex-1">
-                        <span className="block h-full rounded-r bg-[#2a78d6]" style={{ width: `${(dist[i]! / distMax) * 100}%` }} />
+                        <span className="block h-full rounded-r bg-chart" style={{ width: `${(dist[i]! / distMax) * 100}%` }} />
                       </span>
                       <span className="flex-[0_0_34px] text-right text-muted">{dist[i]}</span>
                     </div>
@@ -223,7 +223,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                 href={`/u/${user.username}?${new URLSearchParams({ ...(range === "all" && { range }), ...(m && { medium: m }) }).toString()}#h-logged`}
                 scroll={false}
                 aria-current={m === medium ? "page" : undefined}
-                className={`rounded-full border px-3.5 py-2 text-sm font-semibold no-underline ${m === medium ? "border-ink bg-ink text-white hover:text-white" : "border-line-strong"}`}
+                className={`rounded-full px-3.5 py-2 text-sm font-semibold no-underline ${m === medium ? "bg-ink text-paper hover:text-paper" : "bg-ink/[.06] hover:bg-ink/[.1]"}`}
               >
                 {m ? MEDIA_PLURALS[m] : "All"}
               </Link>

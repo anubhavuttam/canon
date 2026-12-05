@@ -2,9 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { MEDIA_LABELS, RATING_SCALES, RATING_SCALE_LABELS, scoreOnScale, type MeDto, type RatingScale, type WorkSummary } from "@canon/core";
+import { MEDIA_COLORS, MEDIA_ICONS, RATING_SCALES, RATING_SCALE_LABELS, scoreOnScale, type MeDto, type RatingScale, type WorkSummary } from "@canon/core";
 import { browserApi } from "../lib/browser-api";
 import { errorMessage } from "../lib/errors";
+import { Select } from "./Select";
+import { FIELD, SWITCH } from "./ui";
 
 export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] }) {
   const router = useRouter();
@@ -31,7 +33,7 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
     });
   };
 
-  const input = "w-full rounded-xl border border-edge px-3.5 py-3 text-[15px]";
+  const input = `w-full rounded-2xl px-4 py-3 text-[15px] font-normal ${FIELD}`;
   return (
     <form
       className={`flex flex-col gap-8 ${pending ? "opacity-70" : ""}`}
@@ -58,21 +60,21 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
         <p className="m-0 text-sm text-muted">Shown on your profile. Pick from what you&apos;ve logged.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {favs.map((id, i) => (
-            <label key={i} className="flex flex-col gap-1.5 text-sm font-semibold">
-              Favourite {i + 1}
-              <select
-                value={id}
-                onChange={(e) => setFavs((f) => f.map((x, j) => (j === i ? e.target.value : x)))}
-                className={`${input} bg-white`}
-              >
-                <option value="">None</option>
-                {logged.map((w) => (
-                  <option key={w.id} value={w.id} disabled={favs.includes(w.id) && id !== w.id}>
-                    {w.title} ({MEDIA_LABELS[w.type]})
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Select
+              key={i}
+              label={`Favourite ${i + 1}`}
+              value={id}
+              onChange={(v) => setFavs((f) => f.map((x, j) => (j === i ? v : x)))}
+              options={[
+                { value: "", label: "None" },
+                // A work picked in another slot shows, but can't be picked twice.
+                ...logged.map((w) => ({ value: w.id, label: w.title, icon: MEDIA_ICONS[w.type], color: MEDIA_COLORS[w.type], disabled: favs.includes(w.id) && id !== w.id })),
+              ]}
+              className="flex min-w-0 flex-col gap-1.5"
+              labelClassName="text-sm font-semibold"
+              buttonClassName="flex h-12 w-full items-center justify-between gap-3 rounded-2xl bg-ink/[.05] px-4 text-[15px] hover:bg-ink/[.08] aria-expanded:bg-ink/[.08]"
+              listClassName="left-0 right-0 top-[calc(100%+8px)] max-h-80 origin-top overflow-y-auto"
+            />
           ))}
         </div>
       </section>
@@ -88,7 +90,7 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
               role="radio"
               aria-checked={scale === s}
               onClick={() => setScale(s)}
-              className={`h-11 rounded-full border px-[18px] text-sm font-semibold ${scale === s ? "border-ink bg-ink text-white" : "border-line-strong"}`}
+              className={`h-11 rounded-full px-[18px] text-sm font-semibold ${scale === s ? "bg-ink text-paper" : "bg-ink/[.06] hover:bg-ink/[.1]"}`}
             >
               {RATING_SCALE_LABELS[s]} <span className="font-normal opacity-80">({scoreOnScale(80, s)})</span>
             </button>
@@ -98,19 +100,19 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
 
       <section className="flex flex-col gap-2">
         <h2 className="m-0 text-xl font-bold">Spoilers</h2>
-        <label className="flex min-h-11 cursor-pointer items-center gap-3">
-          <input type="checkbox" checked={spoilerSafe} onChange={(e) => setSpoilerSafe(e.target.checked)} className="h-5 w-5 accent-[#c1273f]" />
+        <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3">
+          <input type="checkbox" role="switch" checked={spoilerSafe} onChange={(e) => setSpoilerSafe(e.target.checked)} className={SWITCH} />
           <span className="font-semibold">Spoiler-safe mode</span>
         </label>
-        <p className="m-0 pl-8 text-sm text-muted">Synopses of works after the one you&apos;re on stay hidden until you tap them.</p>
+        <p className="m-0 pl-[52px] text-sm text-muted">Synopses of works after the one you&apos;re on stay hidden until you tap them.</p>
       </section>
 
       <div className="flex items-center gap-4 border-t border-line pt-6">
-        <button type="submit" disabled={pending} className="h-12 rounded-[10px] bg-accent px-[26px] text-base font-semibold text-white disabled:opacity-60">
+        <button type="submit" disabled={pending} className="h-12 rounded-full bg-accent px-7 text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:hover:bg-accent">
           {pending ? "Saving…" : "Save settings"}
         </button>
         {message && (
-          <span role="status" className={message.ok ? "text-sm font-semibold text-[#1f7a4d]" : "text-sm text-accent"}>
+          <span role="status" className={message.ok ? "text-sm font-semibold text-success" : "text-sm text-accent-fg"}>
             {message.text}
           </span>
         )}

@@ -1,13 +1,12 @@
 import { MEDIA_COLORS, MEDIA_ICONS, MEDIA_LABELS, coverColor, type MediaType, type UserSummary, type WorkSummary } from "@canon/core";
 import type { ReactNode } from "react";
 
-/** The canon mark: a ring and a dot. */
-export function Logo({ size = 30 }: { size?: number }) {
+/** The canon wordmark: the name alone, brand red in light and white in dark. `color` pins it (the year card has its own theme). */
+export function Wordmark({ className = "", color }: { className?: string; color?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" strokeWidth="3" />
-      <circle cx="16" cy="16" r="6" fill="currentColor" />
-    </svg>
+    <span className={`font-extrabold leading-none tracking-[-0.045em] text-accent-fg dark:text-strong ${className}`} style={color ? { color } : undefined}>
+      canon
+    </span>
   );
 }
 
@@ -49,7 +48,32 @@ export const ICONS = {
   prequel: "M5 4h11l3 3v13H5zM9 10h6M9 14h6",
   info: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8h.01M11 12h1v5h1",
   timeline: "M4 6h16M4 12h10M4 18h13",
+  moon: "M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z",
+  sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4",
+  home: "M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5",
+  user: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.5 20a7.5 7.5 0 0 1 15 0",
+  users: "M9 5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM2.5 20a6.5 6.5 0 0 1 13 0M15.5 5.3a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8",
+  sliders: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5",
+  pencil: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
+  "sign-out": "M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10",
+  minus: "M5 12h14",
+  plus: "M12 5v14M5 12h14",
 } as const;
+
+/**
+ * A soft, filled field (input, textarea) that lifts into a raised surface while you type in it.
+ * Add the shape: rounded-2xl for fields in a form, rounded-full for one-line inputs beside a button.
+ */
+export const FIELD =
+  "border border-transparent bg-ink/[.05] outline-none placeholder:text-muted hover:bg-ink/[.08] focus:border-edge focus:bg-surface focus:shadow-[var(--elev-pill)]";
+/** The same for a box that wraps an input with other content, such as an icon and a label. */
+export const FIELD_WRAP =
+  "border border-transparent bg-ink/[.05] hover:bg-ink/[.08] has-[input:focus]:border-edge has-[input:focus]:bg-surface has-[input:focus]:shadow-[var(--elev-pill)]";
+/** A button that reads as a link inside a sentence ("Try again", "Use the release order instead"). */
+export const TEXT_LINK = "font-semibold text-ink underline decoration-current/35 underline-offset-[3px] hover:decoration-current";
+/** A checkbox drawn as an on/off switch. Give the input role="switch". */
+export const SWITCH =
+  "relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-ink/[.15] checked:bg-ink before:absolute before:left-0.5 before:top-0.5 before:h-5 before:w-5 before:rounded-full before:bg-white before:shadow-[0_1px_2px_rgb(0_0_0/.3)] before:transition-transform before:duration-200 before:ease-out checked:before:translate-x-4 checked:before:bg-paper";
 
 export function MediumIcon({ type, size = 24 }: { type: MediaType | "all"; size?: number }) {
   return <Icon d={MEDIA_ICONS[type]} size={size} />;
@@ -91,7 +115,10 @@ export function ArtTile({
   children?: ReactNode;
 }) {
   return (
-    <div className={`relative overflow-hidden ${rounded} ${className}`} style={{ background: coverColor(work.slug) }}>
+    <div
+      className={`relative overflow-hidden ${rounded} ${className} after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)] dark:after:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)]`}
+      style={{ background: coverColor(work.slug) }}
+    >
       {work.coverUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={work.coverUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -101,7 +128,7 @@ export function ArtTile({
         </svg>
       )}
       {badge !== null && (
-        <span className="absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2 py-1 text-[11px] font-bold text-ink">{badge ?? MEDIA_LABELS[work.type]}</span>
+        <span className="absolute left-2.5 top-2.5 rounded-full bg-surface/90 px-2 py-1 text-[11px] font-bold text-ink backdrop-blur-sm">{badge ?? MEDIA_LABELS[work.type]}</span>
       )}
       {showTitle && !work.coverUrl && (
         <span className="absolute inset-x-3 bottom-3 font-extrabold leading-[1.15] text-white" style={{ fontSize: titleSize }}>
@@ -116,7 +143,7 @@ export function ArtTile({
 /** Pill chip with a medium dot: "● Games". */
 export function MediumChip({ type, label }: { type: MediaType; label: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-2.5 py-1 text-xs font-semibold">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/[.06] px-2.5 py-1 text-xs font-semibold">
       <MediaDot type={type} />
       {label}
     </span>

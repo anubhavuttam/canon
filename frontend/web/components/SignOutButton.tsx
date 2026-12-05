@@ -1,15 +1,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { authClient } from "../lib/auth-client";
 
-export function SignOutButton() {
+type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type" | "onClick" | "disabled" | "children"> & {
+  /** Shown before the label, such as the account menu's icon tile. */
+  icon?: ReactNode;
+};
+
+export function SignOutButton({ icon, className = "", ...rest }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
   return (
     <button
+      {...rest}
       type="button"
       disabled={pending}
       onClick={() => {
@@ -25,9 +31,10 @@ export function SignOutButton() {
           router.refresh();
         });
       }}
-      className="border-t border-line px-4 py-2.5 text-left hover:bg-soft disabled:opacity-60"
+      className={`disabled:opacity-60 ${className}`}
     >
-      {failed ? "Couldn't sign out. Try again" : "Sign out"}
+      {icon}
+      <span aria-live="polite">{failed ? "Couldn't sign out. Try again" : "Sign out"}</span>
     </button>
   );
 }

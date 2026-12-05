@@ -6,7 +6,7 @@ import type { UserSummary } from "@canon/core";
 import { browserApi } from "../lib/browser-api";
 import { errorMessage } from "../lib/errors";
 import { FollowUserButton } from "./FollowUserButton";
-import { Avatar } from "./ui";
+import { Avatar, FIELD } from "./ui";
 
 type Person = UserSummary & { followedByMe: boolean };
 
@@ -68,7 +68,7 @@ export function FindPeople({ meId }: { meId: string }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="cursor-pointer text-sm font-semibold hover:text-black"
+        className="cursor-pointer text-sm font-semibold hover:text-strong"
       >
         Find people
       </button>
@@ -102,7 +102,7 @@ export function FindPeople({ meId }: { meId: string }) {
               autoComplete="off"
               enterKeyHint="search"
               placeholder="Name or @username"
-              className="h-10 w-full rounded-full border border-line-strong bg-white pl-4 pr-10 text-sm"
+              className={`h-10 w-full rounded-full pl-4 pr-10 text-sm ${FIELD}`}
             />
             {loading && (
               <span role="status" className="absolute right-3.5 top-1/2 -mt-2 h-4 w-4 animate-spin rounded-full border-2 border-line-strong border-t-ink">
@@ -112,7 +112,7 @@ export function FindPeople({ meId }: { meId: string }) {
           </form>
 
           {error && (
-            <p role="alert" className="mb-0 mt-2 text-sm text-accent">
+            <p role="alert" className="mb-0 mt-2 text-sm text-accent-fg">
               {error}
             </p>
           )}

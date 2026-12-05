@@ -1,34 +1,177 @@
 @import "tailwindcss";
 
+/* Dark theme: the "dark" class on <html>, set before first paint by the script in layout.tsx. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Colour tokens. Components use these (bg-paper, text-ink, border-line…), never raw colours, so
+ * both themes come from this one place. The dark values are set on .dark below.
+ */
 @theme {
+  /* The main action colour as a fill: primary buttons, progress bars, rings. Brand red; white in dark. */
   --color-accent: #c1273f;
+  --color-accent-hover: #d42f49;
+  /* Text and icons on an accent fill. */
+  --color-on-accent: #ffffff;
+  /* Brand red for text and icons on the page (the wordmark in light, errors, likes, "in progress"). */
+  --color-accent-fg: #c1273f;
   --color-ink: #222222;
+  /* One step past ink, for hovered links. */
+  --color-strong: #000000;
   --color-muted: #6a6a6a;
   --color-line: #ebebeb;
   --color-line-strong: #dddddd;
   --color-edge: #b0b0b0;
   --color-soft: #f7f7f7;
+  /* Page background. */
+  --color-paper: #ffffff;
+  /* Menus, dialogs and raised cards. */
+  --color-surface: #ffffff;
+  --color-success: #1f7a4d;
+  --color-chart: #2a78d6;
   --font-sans: var(--font-jakarta, "Plus Jakarta Sans"), ui-sans-serif, system-ui, sans-serif;
 }
 
-body {
-  background: #ffffff;
-  color: var(--color-ink);
+/* Elevation: two layers each (ambient + direct light). Plain variables, so .dark can swap them. */
+:root {
+  --elev-pill: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.05);
+  --elev-pill-hover: 0 1px 2px rgb(0 0 0 / 0.08), 0 6px 18px rgb(0 0 0 / 0.1);
+  --elev-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px rgb(0 0 0 / 0.08);
+  --elev-menu: 0 2px 6px rgb(0 0 0 / 0.06), 0 12px 32px rgb(0 0 0 / 0.14);
+  --elev-modal: 0 4px 12px rgb(0 0 0 / 0.08), 0 24px 64px rgb(0 0 0 / 0.24);
+  --overlay: rgb(34 34 34 / 0.55);
 }
 
-a:hover {
-  color: #000;
+/* Soft dark, not black: neutral greys with a brighter red for text so it stays readable. */
+.dark {
+  /* Primary actions are plain white in dark, like most dark interfaces: red stays for errors and likes. */
+  --color-accent: #ffffff;
+  --color-accent-hover: #dcdcdc;
+  --color-on-accent: #141414;
+  --color-accent-fg: #ef5b6f;
+  --color-ink: #ececec;
+  --color-strong: #ffffff;
+  --color-muted: #a3a3a3;
+  --color-line: #282828;
+  --color-line-strong: #363636;
+  --color-edge: #555555;
+  --color-soft: #232323;
+  --color-paper: #141414;
+  --color-surface: #1c1c1c;
+  --color-success: #4cc38a;
+  --color-chart: #4a90ec;
+
+  --elev-pill: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 12px rgb(0 0 0 / 0.25);
+  --elev-pill-hover: 0 1px 2px rgb(0 0 0 / 0.6), 0 6px 18px rgb(0 0 0 / 0.4);
+  --elev-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.3);
+  --elev-menu: 0 0 0 1px rgb(255 255 255 / 0.04), 0 16px 40px rgb(0 0 0 / 0.6);
+  --elev-modal: 0 0 0 1px rgb(255 255 255 / 0.05), 0 24px 64px rgb(0 0 0 / 0.7);
+  --overlay: rgb(0 0 0 / 0.7);
 }
 
-button,
-input,
-select,
-textarea {
-  font-family: inherit;
+@layer base {
+  html {
+    color-scheme: light;
+    background: var(--color-paper);
+    -webkit-text-size-adjust: 100%;
+  }
+  /* Native controls, scrollbars and date pickers follow the theme too. */
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-feature-settings: "kern", "calt";
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Headings sit a little tighter than body text, the larger the tighter. A heading's own tracking class wins. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+  h1 {
+    letter-spacing: -0.02em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+  /* Windows draws <select> lists with the system colours unless told otherwise. */
+  option {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  /* Links inside running text (they carry no classes of their own): a quiet underline that firms up on hover. */
+  a:not([class]) {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  }
+  a:not([class]):hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* Hover and press states ease in rather than snapping. Colours and shadows only, never layout. */
+  a,
+  button,
+  summary,
+  input,
+  select,
+  textarea {
+    transition-property: color, background-color, border-color, text-decoration-color, box-shadow, opacity, filter;
+    transition-duration: 150ms;
+    transition-timing-function: ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  summary {
+    touch-action: manipulation;
+  }
+
+  /* Visible keyboard focus everywhere. In this layer, so a component can replace it (the header search pill does). */
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
 }
 
-/* Visible keyboard focus everywhere. */
-:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
+/*
+ * Hovered links darken a step, unless the link sets its own hover colour (the red wordmark,
+ * white text on a red button). Outside the layers so it also beats a link's own text colour.
+ */
+a:not([class*="hover:text-"]):hover {
+  color: var(--color-strong);
+}
+
+/* While the theme switches, every colour changes at once instead of each one fading. */
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
 }
