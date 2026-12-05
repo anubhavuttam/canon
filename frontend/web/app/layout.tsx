@@ -35,13 +35,18 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <SiteHeader me={me} />
         {children}
         <footer className="mx-auto max-w-[1120px] px-6 pb-12 pt-6 text-[13px] leading-relaxed text-muted">
-          <div className="border-t border-line pt-6">
+          {/* The note on the left, the links stacked on the right; on narrow screens the links go under the note. */}
+          <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-4 border-t border-line pt-6">
             <p className="m-0 max-w-[760px]">
               Catalogue data from Wikidata (CC0), TVmaze (CC BY-SA), Wikipedia (CC BY-SA) and Open Library. Covers and posters come from
               TVmaze and Open Library; the rest are placeholders until licensed artwork is loaded. People, logs and reviews in this
-              development build are sample data. <Link href="/franchises">Browse franchises</Link> · <Link href="/credits">Credits</Link> ·{" "}
-              <Link href="/privacy">Privacy</Link>
+              development build are sample data.
             </p>
+            <nav aria-label="Site" className="flex flex-col items-start gap-1 lg:items-end">
+              <Link href="/franchises">Browse franchises</Link>
+              <Link href="/credits">Credits</Link>
+              <Link href="/privacy">Privacy</Link>
+            </nav>
           </div>
         </footer>
       </body>
