@@ -36,13 +36,17 @@ export default async function HomePage({ searchParams }: Props) {
   const me = await getMe().catch(() => undefined);
   if (me === null) return <SignedOutHome franchises={await api.listFranchises().catch(() => null)} />;
   const medium = (MEDIA_TYPES as readonly string[]).includes(sp.medium ?? "") ? (sp.medium as MediaType) : undefined;
-  const [feed, mine, upNext, updates, people] = await Promise.all([
-    personalApi.feed({ medium, before: sp.before }).catch(() => null),
-    personalApi.feed({ scope: "mine", limit: 5 }).catch(() => null),
-    personalApi.upNext().catch(() => []),
-    personalApi.franchiseUpdates().catch(() => []),
-    personalApi.suggestions().catch(() => []),
-  ]);
+  // When the API didn't answer the sign-in check, these would only wait to fail the same way.
+  const [feed, mine, upNext, updates, people] =
+    me === undefined
+      ? [null, null, [], [], []]
+      : await Promise.all([
+          personalApi.feed({ medium, before: sp.before }).catch(() => null),
+          personalApi.feed({ scope: "mine", limit: 5 }).catch(() => null),
+          personalApi.upNext().catch(() => []),
+          personalApi.franchiseUpdates().catch(() => []),
+          personalApi.suggestions().catch(() => []),
+        ]);
   const nowDate = new Date();
   const now = nowDate.toISOString();
   const items = feed?.items ?? [];
