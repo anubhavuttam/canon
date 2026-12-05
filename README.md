@@ -35,6 +35,8 @@ pnpm dev                 # API on :4000, web on :3000
 
 ```bash
 pnpm test                # Vitest: shared logic + API against an in-memory Postgres
+pnpm test:e2e            # Playwright: the core loop in a real browser, on its own seeded database and ports (3100/4100)
+                         # first time: pnpm --filter @canon/web exec playwright install chromium
 pnpm typecheck
 pnpm db:reset            # deletes the local embedded database (never touches DATABASE_URL); then db:seed
 pnpm db:backup           # saves the DATABASE_URL database to .data/backups (needs pg_dump)
@@ -145,6 +147,6 @@ Still to do for phase 1:
 - Diary edit/delete of single entries, creating lists from the UI (the API exists: `POST /me/lists`), watchlist view
 - Editor tools: merge duplicate works, add missing works, edit franchise editorial content, roll back catalogue edits from the UI
 - **Mobile**: the Expo app still shows the old franchise screen; it needs the new screens
-- Credits page with each source's attribution, error tracking (Sentry), privacy policy, Playwright end-to-end test
+- Credits page with each source's attribution, error tracking (Sentry), privacy policy
 - TMDB and IGDB are free only for non-commercial use; sign their commercial terms (or replace them) before Canon earns money. Check image rules per source before caching covers.
 - The mobile app pins Expo SDK 53; run `npx expo install expo@latest --fix` in `frontend/mobile` to move to the newest SDK.
