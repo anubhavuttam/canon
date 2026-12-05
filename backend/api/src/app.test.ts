@@ -2,6 +2,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import type {
   DiaryEntryDto,
+  ListDto,
+  ListSummaryDto,
   LoggedWorkDto,
   DiaryPage,
   FeedPage,
@@ -698,5 +700,49 @@ describe("watchlist", () => {
     expect(await slugs("?status=planned&medium=movie")).toEqual(["film1"]);
     expect(await slugs("")).toHaveLength(3);
     expect((await call("GET", "/users/hana/entries?status=wishlist")).status).toBe(400);
+  });
+});
+
+describe("lists", () => {
+  it("creates, shows on the profile, replaces and deletes a list; only its owner can change it", async () => {
+    const { db } = database;
+    const [i] = await db.insert(users).values({ username: "ines" }).returning();
+    const [j] = await db.insert(users).values({ username: "jo" }).returning();
+    const ines = i!.id;
+    const all = [ids.w.film1, ids.w.show, ids.w.game, ids.w.prequel, ids.w.lone];
+
+    const made = await call<ListDto>("POST", "/me/lists", ines, { title: "Start here", description: "", workIds: all });
+    expect(made.status).toBe(200);
+    expect(made.body.description).toBeNull();
+    const id = made.body.id;
+
+    const onProfile = await call<ListSummaryDto[]>("GET", "/users/ines/lists");
+    expect(onProfile.body).toHaveLength(1);
+    expect(onProfile.body[0]).toMatchObject({ id, title: "Start here", itemCount: 5 });
+    expect(onProfile.body[0]!.works.map((w) => w.slug)).toEqual(["film1", "show", "game", "prequel"]);
+    expect((await call("GET", "/users/nobody-here/lists")).status).toBe(404);
+
+    // Saving replaces everything: new order, duplicates dropped.
+    const edited = await call<ListDto>("PUT", `/me/lists/${id}`, ines, {
+      title: "Best order",
+      description: "Trust me",
+      workIds: [ids.w.game, ids.w.film1, ids.w.game],
+    });
+    expect(edited.status).toBe(200);
+    expect(edited.body).toMatchObject({ title: "Best order", description: "Trust me" });
+    expect(edited.body.works.map((w) => w.slug)).toEqual(["game", "film1"]);
+    expect((await call<ListDto>("GET", `/lists/${id}`)).body.works.map((w) => w.slug)).toEqual(["game", "film1"]);
+
+    expect((await call("PUT", `/me/lists/${id}`, j!.id, { title: "Mine", workIds: [] })).status).toBe(404);
+    expect((await call("PUT", `/me/lists/${id}`, ines, { title: "", workIds: [] })).status).toBe(400);
+    const unknown = "00000000-0000-7000-8000-000000000000";
+    expect((await call("PUT", `/me/lists/${id}`, ines, { title: "x", workIds: [unknown] })).status).toBe(400);
+    // A refused edit leaves the list as it was.
+    expect((await call<ListDto>("GET", `/lists/${id}`)).body.title).toBe("Best order");
+
+    expect((await call("DELETE", `/me/lists/${id}`, j!.id)).status).toBe(404);
+    expect((await call("DELETE", `/me/lists/${id}`, ines)).status).toBe(204);
+    expect((await call("GET", `/lists/${id}`)).status).toBe(404);
+    expect((await call<ListSummaryDto[]>("GET", "/users/ines/lists")).body).toEqual([]);
   });
 });

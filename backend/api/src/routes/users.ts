@@ -13,6 +13,7 @@ import {
   tasteType,
   type CompareDto,
   type DiaryPage,
+  type ListSummaryDto,
   type LoggedWorkDto,
   type MediaType,
   type ProfileDto,
@@ -24,6 +25,8 @@ import {
   follows,
   franchises,
   franchiseWorks,
+  listItems,
+  lists,
   logEvents,
   userEntries,
   userFavourites,
@@ -410,6 +413,32 @@ export const userRoutes =
         return rows.map((r) => ({ work: toWorkSummary(r.work), entry: toEntryDto(r.entry) }));
       },
     );
+
+    // Someone's lists, newest first, each with its first few works for the covers.
+    app.get("/users/:username/lists", { schema: { params: usernameParams } }, async (req, reply): Promise<ListSummaryDto[] | undefined> => {
+      const user = await findUser(req.params.username);
+      if (!user) return reply.code(404).send({ error: "User not found" });
+      const rows = await db.select().from(lists).where(eq(lists.userId, user.id)).orderBy(desc(lists.createdAt), desc(lists.id)).limit(100);
+      const items = rows.length
+        ? await db
+            .select({ listId: listItems.listId, work: works })
+            .from(listItems)
+            .innerJoin(works, eq(works.id, listItems.workId))
+            .where(inArray(listItems.listId, rows.map((l) => l.id)))
+            .orderBy(asc(listItems.position))
+        : [];
+      return rows.map((l) => {
+        const ws = items.filter((i) => i.listId === l.id);
+        return {
+          id: l.id,
+          title: l.title,
+          description: l.description,
+          createdAt: l.createdAt.toISOString(),
+          itemCount: ws.length,
+          works: ws.slice(0, 4).map((i) => toWorkSummary(i.work)),
+        };
+      });
+    });
 
     async function people(ids: string[], viewerId: string | null): Promise<(UserSummary & { followedByMe: boolean })[]> {
       if (!ids.length) return [];

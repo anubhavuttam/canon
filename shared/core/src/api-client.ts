@@ -10,6 +10,7 @@ import type {
   FranchiseSummary,
   FranchiseUpdateDto,
   ListDto,
+  ListSummaryDto,
   LoggedWorkDto,
   MeDto,
   OrderRevisionDto,
@@ -127,6 +128,10 @@ export function createApiClient(baseUrl: string, options: ApiClientOptions = {})
     suggestions: () => request<PersonDto[]>("/me/suggestions"),
     franchiseUpdates: () => request<FranchiseUpdateDto[]>("/me/franchise-updates"),
     createList: (input: CreateListInput) => request<ListDto>("/me/lists", json("POST", input)),
+    /** Replaces a list's title, description and works. */
+    updateList: (listId: string, input: CreateListInput) =>
+      request<ListDto>(`/me/lists/${encodeURIComponent(listId)}`, json("PUT", input)),
+    deleteList: (listId: string) => request<void>(`/me/lists/${encodeURIComponent(listId)}`, { method: "DELETE" }),
 
     feed: (opts: { scope?: "following" | "mine"; medium?: MediaType; before?: string; limit?: number } = {}) =>
       request<FeedPage>(`/feed${qs(opts)}`),
@@ -143,6 +148,7 @@ export function createApiClient(baseUrl: string, options: ApiClientOptions = {})
     /** What someone has logged, newest change first. `status: "planned"` is their watchlist. */
     loggedWorks: (username: string, opts: { medium?: MediaType; status?: EntryStatus } = {}) =>
       request<LoggedWorkDto[]>(`${u(username)}/entries${qs(opts)}`),
+    lists: (username: string) => request<ListSummaryDto[]>(`${u(username)}/lists`),
     followers: (username: string) => request<(UserSummary & { followedByMe: boolean })[]>(`${u(username)}/followers`),
     following: (username: string) => request<(UserSummary & { followedByMe: boolean })[]>(`${u(username)}/following`),
     followUser: (username: string) => request<{ followers: number }>(`${u(username)}/follow`, { method: "PUT" }),

@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MEDIA_LABELS, describeUnits, starAverage } from "@canon/core";
+import { DeleteListButton } from "../../../components/DeleteListButton";
 import { ArtTile, Avatar } from "../../../components/ui";
 import { loadList } from "../../../lib/loaders";
+import { getMe } from "../../../lib/session";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -15,8 +17,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ListPage({ params }: Props) {
   const { id } = await params;
-  const list = await loadList(id);
+  const [list, me] = await Promise.all([loadList(id), getMe().catch(() => null)]);
   if (!list) notFound();
+  const own = me?.id === list.owner.id;
   return (
     <main className="mx-auto max-w-[1120px] px-6 pb-16 pt-10">
       <p className="m-0 text-xs font-bold text-muted">List</p>
@@ -28,6 +31,27 @@ export default async function ListPage({ params }: Props) {
         </span>
       </Link>
       {list.description && <p className="mt-4 max-w-2xl text-base leading-relaxed">{list.description}</p>}
+      {own && (
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <Link href={`/lists/${list.id}/edit`} className="flex h-11 items-center rounded-full bg-ink/[.06] px-5 text-sm font-semibold no-underline hover:bg-ink/[.1]">
+            Edit list
+          </Link>
+          <DeleteListButton listId={list.id} title={list.title} username={list.owner.username} />
+        </div>
+      )}
+      {list.works.length === 0 && (
+        <div className="mt-8 rounded-2xl bg-soft p-8 text-center">
+          <p className="m-0 text-[15px] text-muted">
+            {own ? (
+              <>
+                No works on this list yet. <Link href={`/lists/${list.id}/edit`}>Add some</Link>
+              </>
+            ) : (
+              "No works on this list yet."
+            )}
+          </p>
+        </div>
+      )}
       <ol className="mt-8 grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-x-5 gap-y-7">
         {list.works.map((w, i) => (
           <li key={w.id}>

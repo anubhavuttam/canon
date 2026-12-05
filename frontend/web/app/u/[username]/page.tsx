@@ -31,10 +31,11 @@ export default async function ProfilePage({ params, searchParams }: Props) {
   const range = sp.range === "all" ? "all" : "year";
   const medium = (MEDIA_TYPES as readonly string[]).includes(sp.medium ?? "") ? (sp.medium as MediaType) : undefined;
   const year = new Date().getFullYear();
-  const [profile, stats, logged] = await Promise.all([
+  const [profile, stats, logged, lists] = await Promise.all([
     loadProfile(username),
     personalApi.stats(username, { range, year }).catch(() => null),
     personalApi.loggedWorks(username, { medium }).catch(() => []),
+    personalApi.lists(username).catch(() => []),
   ]);
   if (!profile) notFound();
 
@@ -215,6 +216,47 @@ export default async function ProfilePage({ params, searchParams }: Props) {
               </div>
             </section>
           </>
+        )}
+
+        {(lists.length > 0 || own) && (
+          <section aria-labelledby="h-lists" className="border-t border-line pt-9">
+            <div className="mb-4 flex items-baseline justify-between gap-3">
+              <h2 id="h-lists" className="m-0 text-xl font-bold">
+                Lists
+              </h2>
+              {own && (
+                <Link href="/lists/new" className="text-sm font-semibold">
+                  New list
+                </Link>
+              )}
+            </div>
+            {lists.length === 0 ? (
+              <div className="rounded-2xl bg-soft p-8 text-center">
+                <p className="m-0 text-[15px] text-muted">
+                  No lists yet. <Link href="/lists/new">Make a list</Link>: a watch order, your favourites, where to start.
+                </p>
+              </div>
+            ) : (
+              <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4 p-0">
+                {lists.map((l) => (
+                  <li key={l.id}>
+                    <Link href={`/lists/${l.id}`} className="block rounded-2xl border border-line p-4 no-underline hover:border-line-strong hover:shadow-[var(--elev-card)]">
+                      <div className="grid grid-cols-4 gap-2">
+                        {l.works.map((w) => (
+                          <ArtTile key={w.id} work={w} badge={null} titleSize={10} rounded="rounded-lg" className="aspect-[2/3]" />
+                        ))}
+                      </div>
+                      <div className="mt-3 truncate text-[15px] font-semibold">{l.title}</div>
+                      <div className="mt-0.5 truncate text-[13px] text-muted">
+                        {l.itemCount} {l.itemCount === 1 ? "work" : "works"}
+                        {l.description ? ` · ${l.description}` : ""}
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         )}
 
         <section aria-labelledby="h-logged" className="border-t border-line pt-9">
