@@ -3,7 +3,7 @@ export function SpoilerText({ hidden, label, children }: { hidden: boolean; labe
   if (!hidden) return <>{children}</>;
   return (
     <details className="group">
-      <summary className="cursor-pointer list-none text-sm font-semibold text-muted hover:text-ink">
+      <summary className="list-none text-sm font-semibold text-muted hover:text-ink">
         <span className="group-open:hidden">▸ {label}</span>
         <span className="hidden group-open:inline">▾ Hide</span>
       </summary>

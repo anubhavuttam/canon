@@ -68,7 +68,7 @@ export function FindPeople({ meId }: { meId: string }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="cursor-pointer text-sm font-semibold hover:text-strong"
+        className="text-sm font-semibold hover:text-strong"
       >
         Find people
       </button>

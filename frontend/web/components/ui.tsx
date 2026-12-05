@@ -73,7 +73,7 @@ export const FIELD_WRAP =
 export const TEXT_LINK = "font-semibold text-ink underline decoration-current/35 underline-offset-[3px] hover:decoration-current";
 /** A checkbox drawn as an on/off switch. Give the input role="switch". */
 export const SWITCH =
-  "relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-ink/[.15] checked:bg-ink before:absolute before:left-0.5 before:top-0.5 before:h-5 before:w-5 before:rounded-full before:bg-white before:shadow-[0_1px_2px_rgb(0_0_0/.3)] before:transition-transform before:duration-200 before:ease-out checked:before:translate-x-4 checked:before:bg-paper";
+  "relative h-6 w-10 shrink-0 appearance-none rounded-full bg-ink/[.15] checked:bg-ink before:absolute before:left-0.5 before:top-0.5 before:h-5 before:w-5 before:rounded-full before:bg-white before:shadow-[0_1px_2px_rgb(0_0_0/.3)] before:transition-transform before:duration-200 before:ease-out checked:before:translate-x-4 checked:before:bg-paper";
 
 export function MediumIcon({ type, size = 24 }: { type: MediaType | "all"; size?: number }) {
   return <Icon d={MEDIA_ICONS[type]} size={size} />;

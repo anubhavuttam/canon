@@ -100,7 +100,7 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
 
       <section className="flex flex-col gap-2">
         <h2 className="m-0 text-xl font-bold">Spoilers</h2>
-        <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3">
+        <label className="flex min-h-11 w-fit items-center gap-3">
           <input type="checkbox" role="switch" checked={spoilerSafe} onChange={(e) => setSpoilerSafe(e.target.checked)} className={SWITCH} />
           <span className="font-semibold">Spoiler-safe mode</span>
         </label>

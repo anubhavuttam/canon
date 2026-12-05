@@ -145,6 +145,28 @@
     touch-action: manipulation;
   }
 
+  /*
+   * The mouse pointer stays the normal arrow everywhere, like a desktop app: over links, buttons,
+   * menus, switches and text alike. Only fields you can type in show the text cursor (I-beam).
+   * Components don't set cursor classes; a component that needs another cursor sets it explicitly.
+   */
+  html,
+  a,
+  button,
+  summary,
+  label,
+  select,
+  input,
+  [role="button"],
+  [role="option"] {
+    cursor: default;
+  }
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="file"], [type="color"]),
+  textarea,
+  [contenteditable]:not([contenteditable="false"]) {
+    cursor: text;
+  }
+
   /* Visible keyboard focus everywhere. In this layer, so a component can replace it (the header search pill does). */
   :focus-visible {
     outline: 2px solid var(--color-ink);

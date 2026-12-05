@@ -115,10 +115,10 @@ export function AccountMenu({ user, year, isEditor }: { user: User; year: number
     </>
   );
   const triggerClass =
-    "flex h-11 cursor-pointer list-none items-center gap-2.5 rounded-full border border-line-strong bg-surface py-1.5 pl-3.5 pr-1.5 hover:shadow-[var(--elev-pill-hover)] focus-visible:outline-offset-[3px] [&::-webkit-details-marker]:hidden";
+    "flex h-11 list-none items-center gap-2.5 rounded-full border border-line-strong bg-surface py-1.5 pl-3.5 pr-1.5 hover:shadow-[var(--elev-pill-hover)] focus-visible:outline-offset-[3px] [&::-webkit-details-marker]:hidden";
   const panelClass =
     "absolute right-0 top-[calc(100%+10px)] z-40 w-64 origin-top-right rounded-2xl border border-line bg-surface p-1.5 text-sm shadow-[var(--elev-menu)]";
-  const rowClass = "flex w-full cursor-pointer items-center gap-3 rounded-xl px-2 py-1.5 text-left text-ink no-underline outline-none";
+  const rowClass = "flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left text-ink no-underline outline-none";
   const tile = (d: string) => (
     <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-ink/[.07]">
       <Icon d={d} size={17} strokeWidth={2} />
