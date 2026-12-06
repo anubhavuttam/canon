@@ -9,7 +9,7 @@ test("a standalone work has a page with its details, rating, reviews and lists",
   await page.goto("/work/spirited-away");
   const main = page.getByRole("main");
   await expect(page.getByRole("heading", { level: 1, name: "Spirited Away" })).toBeVisible();
-  await expect(main).toContainText("Movie · 2001");
+  await expect(main).toContainText("Film · 2001");
   await expect(main).toContainText("Chihiro");
   await expect(main).toContainText("千と千尋の神隠し");
 
@@ -54,7 +54,7 @@ test("your log shows on the work page after you log it", async ({ page }) => {
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Completed" }).click();
   await dialog.getByRole("button", { name: "Save log" }).click();
-  await expect(dialog.getByRole("status")).toContainText("· Completed");
+  await expect(dialog.getByRole("status").filter({ hasText: "Logged" })).toContainText("· Completed");
   await dialog.getByRole("link", { name: "Close" }).click();
   await expect(dialog).toBeHidden();
 
