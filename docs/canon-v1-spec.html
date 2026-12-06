@@ -66,13 +66,13 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <li><a href="#plan">8-week build plan</a></li>
 <li><a href="#components">Component design</a></li>
 <li><a href="#repo">Repository and development plan</a></li>
-<li><a href="#appendix">Appendices: stack, data sources, viewing-order data, franchise list</a></li>
+<li><a href="#appendix">Appendices: stack, data sources, viewing-order data, franchise list, risks</a></li>
 </ol>
 </nav>
 
 <h2 id="summary">1. Summary</h2>
 <p>Canon lets people log and rate every version of a story (films, shows, games, books, anime, manga, light novels and comics) and connects those versions as franchises. Franchises are one feature. The catalogue also holds standalone works, as on Letterboxd.</p>
-<p>Most of Phase 1 is already live at <a href="https://canon-franchises.vercel.app">canon-franchises.vercel.app</a>: sign-up, logging with exact progress, franchise pages with release and chronological orders, Up next, the feed, profiles, diary, watchlist, lists, stats, export and account deletion. v1 is the work between that site and a private beta. It adds an Android app with every website screen except editor tools, a page for every work, about 6,000 standalone works, on-demand import and work requests, four editor tools, Google sign-in and Sentry.</p>
+<p>Most of Phase 1 is already live at <a href="https://canon-franchises.vercel.app">canon-franchises.vercel.app</a>: sign-up, logging with exact progress, franchise pages with release and chronological orders, Up next, the feed, profiles, diary, watchlist, lists, stats, export and account deletion. v1 is the work between that site and a private beta. It adds an Android app with every website screen except editor tools, a page for every work, about 6,000 standalone works, on-demand import and work requests, editor tools to merge and add works and edit editorial content, Google sign-in and Sentry.</p>
 <p>v1 is not a launch. Friends get the link and the APK. Canon stays non-commercial for the whole of v1: no ads, no paid tier and no donations.</p>
 <p>This document is the build contract. Coding agents build against it, and the acceptance criteria in section 7 are the tests each change must pass. The decisions come from a grilling session on 2026-12-06. Everything the old Phase 1 plan still needed is in the appendices.</p>
 
@@ -80,7 +80,7 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <table>
 <thead><tr><th>Topic</th><th>Decision</th></tr></thead>
 <tbody>
-<tr><td>Readers</td><td>Anubhav, Ayush and the coding agents that build v1. Each acceptance criterion maps to a test.</td></tr>
+<tr><td>Readers</td><td>Anubhav, Ayush and the coding agents that build v1. Each acceptance criterion maps to a test or a named manual check.</td></tr>
 <tr><td>Testers</td><td>Friends. There is no fixed number of testers.</td></tr>
 <tr><td>Sign-up</td><td>Open. Anyone with the link can make an account. The link is shared with friends only.</td></tr>
 <tr><td>Platforms</td><td>The website, plus an Android app. iPhone testers use the website on their phones. There is no iOS app in v1, so no Apple Developer Program fee.</td></tr>
@@ -147,9 +147,9 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <table>
 <thead><tr><th>Gate</th><th>Date</th><th>Must be true to pass</th></tr></thead>
 <tbody>
-<tr><td>G1</td><td>Sun 2026-12-20</td><td>Expo is on the latest SDK. On Android, sign-in, home, the franchise page and logging work against <code>canon-dev</code>. The web work page is live. Sentry receives errors from the website and the API. Criteria 1, 3, 4, 5 and 6 pass.</td></tr>
+<tr><td>G1</td><td>Sun 2026-12-20</td><td>Expo is on the latest SDK. On Android, sign-in, home, the franchise page and logging work against <code>canon-dev</code>. The web work page is live. Sentry receives errors from the website and the API. Criteria 3, 4 and 5 pass, and so do the website parts of criteria 1 and 6. Anubhav checks the Android screens by hand.</td></tr>
 <tr><td>G2</td><td>Sun 2027-01-03</td><td>The bulk import (50 franchises, about 6,000 standalone titles) has run on <code>canon-dev</code>. On-demand import works on the website. Merge and add-work are live for editors. Criteria 7, 8, 9 and 11 pass.</td></tr>
-<tr><td>G3</td><td>Sun 2027-01-17</td><td>The Android app has every website screen except editor tools. Requests, editorial edits and Wikidata chronological drafts are done. Criteria 10, 12, 13 and 14 pass. Anubhav decides here what to cut if anything has slipped, and this spec records each cut.</td></tr>
+<tr><td>G3</td><td>Sun 2027-01-17</td><td>The Android app has every website screen except editor tools. Requests, editorial edits and Wikidata chronological drafts are done. Criteria 10, 12 and 13 pass. Anubhav checks the Android screens by hand. The Maestro flows for criterion 14 are written in week 7 and count at G4. Anubhav decides here what to cut if anything has slipped, and this spec records each cut.</td></tr>
 <tr><td>G4</td><td>Sun 2027-01-31</td><td>Every criterion in section 7 passes. The live database has the new catalogue, the APK is shared, and friends are invited.</td></tr>
 </tbody>
 </table>
@@ -243,7 +243,7 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <h3>Standalone titles</h3>
 <p>Today the pipeline only collects members of the franchises in <code>franchises.toml</code>. The schema already allows a work with no franchise, because <code>franchise_works</code> is a join table, and <code>/works/:slug</code> serves any work. v1 adds a seed list of standalone titles for each medium, ranked by Wikidata sitelinks: 2,000 films, 1,000 shows, 1,000 games, 1,000 books, 500 anime and 500 manga. Shows and anime are split into one work per season, so the number of <code>works</code> rows will be higher than 6,000. These counts are targets, not measurements.</p>
 <h3>Quality gate</h3>
-<p>Every bulk run passes this gate before anything is written. On-demand imports run the two row checks only.</p>
+<p>Every bulk run passes this gate before anything is written. On-demand imports run only the two row checks (valid units and plausible dates), plus the https cover check that promotion applies to every work.</p>
 <table>
 <thead><tr><th>Check</th><th>Rule</th><th>On failure</th></tr></thead>
 <tbody>
@@ -253,11 +253,11 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <tr><td>Unique IDs and slugs</td><td>No external ID or slug points to two works</td><td>Stop the run</td></tr>
 <tr><td>Clean graph</td><td>No self-relations and no sequel loops</td><td>Stop the run</td></tr>
 <tr><td>Franchises</td><td>Every franchise has at least one work</td><td>Stop the run</td></tr>
-<tr><td>Row count drift</td><td>Each source's row count is within 20% of the last run</td><td>Stop until a person reruns with <code>--accept-drift</code></td></tr>
+<tr><td>Row count drift</td><td>Each source's row count is within 20% of the last passed run with the same franchise list</td><td>Stop until a person reruns with <code>--accept-drift</code></td></tr>
 <tr><td>Season dates, match quality</td><td>Reported each run</td><td>Report only</td></tr>
 </tbody>
 </table>
-<p>The first standalone run adds far more rows than the last run, so it needs <code>--accept-drift</code> after Anubhav reads the report.</p>
+<p>The drift check only compares runs whose franchise list is identical (<code>load/__init__.py</code>). The first run with 50 franchises has no such run, so it passes with "no earlier run with the same franchises" and nothing guards its row counts. Standalone runs are new work and need their own comparison key, or every standalone run will be unguarded too. Anubhav reads the full report of each first run before it is imported.</p>
 <h3>Licences</h3>
 <p>Every imported row records its source, source ID, licence, fields and fetch time in <code>catalogue_sources</code>, so any source can be removed or relicensed later. TMDB and IGDB are free only while Canon is non-commercial. The credits page must show TMDB's logo and its notice before TMDB data goes live. Appendix B lists every source and its terms.</p>
 
@@ -297,6 +297,9 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <li><strong>Thresholds for very large franchises.</strong> Star Wars, Marvel, Pokémon, Batman and Gundam can each add hundreds of works. Each needs its own <code>min_sitelinks</code> after a first run.</li>
 <li><strong>Required CI checks.</strong> The end-to-end job runs on every PR but is not a required check. Decide at G1 whether to require it.</li>
 <li><strong>A site-wide cap on on-demand imports.</strong> The 20-a-day limit is per account, and sign-up is open with no email check, so throwaway accounts can import without limit and use up TMDB and IGDB quota. Decide before G2 whether to add a total daily cap across all accounts.</li>
+<li><strong>Seasons imported twice.</strong> Bulk seasons of multi-season shows carry only <code>tvmaze_season</code> IDs (<code>match/__init__.py</code>), and an on-demand import from TMDB carries TMDB IDs. The external-ID check can't see that they are the same season, so a season already in the catalogue can be imported again. Decide before week 3: match on the show's shared IDs before importing a season, or leave the duplicates to the merge tool.</li>
+<li><strong>Licence records on merge.</strong> The merge deletes the duplicate's <code>catalogue_sources</code> rows (criterion 11). Moving them to the kept work instead keeps a record of every source behind the kept work's fields. Decide before the merge tool is built in week 3.</li>
+<li><strong>On-demand imports before review.</strong> Today an on-demand import is public at once and also appears in the editor's flagged list. Decide before G2 whether new imports stay hidden until an editor checks them.</li>
 <li><strong>Old Supabase projects.</strong> The projects on Ayush's account were kept as a fallback after the move on 2026-12-06. Delete them once the new ones have run cleanly for a week.</li>
 </ul>
 
@@ -329,11 +332,11 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <tbody>
 <tr><td>1 (Dec 7 to 13)</td><td>New criteria written as failing tests. Expo upgrade. Sentry on web and API. Google OAuth client. Work page on web.</td><td>Tests exist and fail for the right reasons.</td></tr>
 <tr><td>2 (Dec 14 to 20)</td><td>Android sign-in, home, franchise page and log dialog. Standalone seed list in the pipeline.</td><td>G1</td></tr>
-<tr><td>3 (Dec 21 to 27)</td><td>Bulk import on <code>canon-dev</code>. Merge and add-work. On-demand import API.</td><td>Import report reviewed.</td></tr>
+<tr><td>3 (Dec 21 to 27)</td><td>Bulk import on <code>canon-dev</code>. Merge and add-work. On-demand import API with its daily limits. Read the TMDB and IGDB terms before using their keys.</td><td>Import report reviewed.</td></tr>
 <tr><td>4 (Dec 28 to Jan 3)</td><td>On-demand import on web. 32 franchises imported. TMDB and IGDB keys.</td><td>G2</td></tr>
 <tr><td>5 (Jan 4 to 10)</td><td>Remaining Android screens. Work requests: table, API, form, editor queue.</td><td>Requests work on web.</td></tr>
 <tr><td>6 (Jan 11 to 17)</td><td>Editorial edits. Wikidata chronological drafts. Android screens finished.</td><td>G3, with cut decisions</td></tr>
-<tr><td>7 (Jan 18 to 24)</td><td>Hardening: Maestro flows, mobile-viewport e2e, Sentry scrubbing test, import limits. Backup, then the live import.</td><td>Criteria pass on <code>canon-dev</code> and live.</td></tr>
+<tr><td>7 (Jan 18 to 24)</td><td>Hardening: Maestro flows, mobile-viewport e2e, Sentry scrubbing test. Backup, then the live import.</td><td>Criteria pass on <code>canon-dev</code> and live.</td></tr>
 <tr><td>8 (Jan 25 to 31)</td><td>Tester notice, APK release, runbook dry run, full acceptance run, invitations.</td><td>G4</td></tr>
 </tbody>
 </table>
@@ -401,7 +404,7 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 
 <h3 id="c-pipeline">11.5 Catalogue pipeline and bulk import</h3>
 <ul>
-<li><code>canon-data build</code> fetches with a disk cache (30 days), at least 1 second between calls per source, and up to 6 retries on 429 and 5xx. It matches works across sources by exact Wikidata external IDs only, and splits TV and anime into TVmaze seasons.</li>
+<li><code>canon-data build</code> fetches with a disk cache (30 days), at least 1 second between calls per source, and up to 6 tries in total on 429 and 5xx. It matches works across sources by exact Wikidata external IDs only, and splits TV and anime into TVmaze seasons.</li>
 <li>A failed gate writes <code>report.json</code> only. A passed gate writes <code>catalogue.json</code>.</li>
 <li><code>pnpm db:import</code> stages the newest bundle in <code>staging.catalogue_runs</code>, then promotes it in one transaction. It matches works by external ID, never by title, fills only empty fields so editors' changes win, records ID conflicts instead of changing them, and queues a release-order rebuild per franchise.</li>
 <li><span class="tag new">v1</span> A seed list of standalone titles (proposed: <code>data-engineering/standalone.toml</code>, one entry per medium with its Wikidata classes and a count). Standalone works get no <code>franchise_works</code> row.</li>
@@ -412,7 +415,7 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <ul>
 <li>Signed-in people only, up to 20 imports a day each.</li>
 <li>Sources: TMDB for films and shows (one work per season, as in the bulk import), IGDB for games, Open Library for books. There is no live source for anime or manga, because AniList's and MyAnimeList's terms forbid it.</li>
-<li>Before insert, the API runs the gate's row checks (valid units, plausible dates, https covers) and looks for the external ID. A match returns the existing work.</li>
+<li>Before insert, the API runs the gate's two row checks (valid units, plausible dates) and promotion's https cover check, and looks for the external ID. A match returns the existing work.</li>
 <li>Each import writes <code>catalogue_sources</code> with the source <code>on_demand:&lt;source&gt;</code>. New works appear in the editor's flagged list.</li>
 <li><code>TMDB_API_KEY</code>, <code>IGDB_CLIENT_ID</code> and <code>IGDB_CLIENT_SECRET</code> become Vercel Production variables.</li>
 </ul>
@@ -428,7 +431,7 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <h3 id="c-editor">11.8 Editor tools</h3>
 <ul>
 <li>Built: order review, publish, hide, rollback, flagged works, release-date fixes and same-day positions. Every catalogue edit writes <code>catalogue_revisions</code>.</li>
-<li><span class="tag new">v1</span> <strong>Merge duplicates.</strong> The kept work takes both copies' external IDs, titles and relations. Each person's two entries become one, with the highest progress, the latest status, and the rating from their most recent log. Every diary entry moves to the kept work. The duplicate's rows in <code>list_items</code>, <code>user_favourites</code>, <code>franchise_works</code>, <code>viewing_order_steps</code> and <code>work_relations</code> move to the kept work. Where the kept work already has the matching row, the duplicate's row is dropped, and a relation between the two copies is dropped. The duplicate's <code>catalogue_sources</code> rows are deleted, because that table has no foreign key. The merge saves a revision and can't be undone in v1, so take a backup before merging on the live database.</li>
+<li><span class="tag new">v1</span> <strong>Merge duplicates.</strong> The kept work takes both copies' external IDs, titles and relations. Each person's two entries become one, with the highest progress, the latest status, and the rating from their most recent log. Every diary entry moves to the kept work. The duplicate's rows in <code>list_items</code>, <code>user_favourites</code>, <code>franchise_works</code>, <code>viewing_order_steps</code> and <code>work_relations</code> move to the kept work. Where the kept work already has the matching row, the duplicate's row is dropped, and a relation between the two copies is dropped. The duplicate's <code>catalogue_sources</code> rows are deleted, because that table has no foreign key. Order revisions store work IDs in their snapshots, so a rollback to a revision saved before the merge would point at the deleted work and fail. Proposed: the merge also rewrites the duplicate's ID to the kept work's ID in <code>viewing_order_revisions</code> snapshots, in the same transaction. The merge saves a revision and can't be undone in v1, so take a backup before merging on the live database.</li>
 <li><span class="tag new">v1</span> <strong>Add missing works.</strong> Title, medium, release date and precision, progress unit and total, cover URL, external IDs, and an optional franchise.</li>
 <li><span class="tag new">v1</span> <strong>Edit editorial content.</strong> A franchise's tagline, creators, highlights, content notes and adaptation map, each change saved as a revision.</li>
 </ul>
@@ -595,6 +598,21 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <li>MangaDex <a href="https://api.mangadex.org/docs/2-limitations/">limitations</a>. Comic Vine <a href="https://comicvine.gamespot.com/api/">API</a>. <a href="https://www.fandom.com/terms-of-use">Fandom terms of use</a>.</li>
 <li>Not opened, check by hand: TMDB <a href="https://www.themoviedb.org/api-terms-of-use">API terms</a> and <a href="https://developer.themoviedb.org/docs/faq">FAQ</a>, and the <a href="https://www.twitch.tv/p/legal/developer-agreement/">Twitch developer agreement</a> that covers IGDB.</li>
 </ul>
+</details>
+
+<details>
+<summary>Appendix F. Risks carried over from the old plan</summary>
+<table>
+<thead><tr><th>Risk</th><th>Effect</th><th>What v1 does about it</th></tr></thead>
+<tbody>
+<tr><td>TMDB or IGDB won't license commercial use</td><td>Film and game data must be replaced before any revenue</td><td>v1 is non-commercial. Every row records its source in <code>catalogue_sources</code>, so a source can be removed. Wikidata and TVmaze already cover identities and TV under open licences.</td></tr>
+<tr><td>Thin manga and light-novel data without AniList</td><td>Manga pages are incomplete</td><td>Wikidata, Open Library, editor curation and work requests. Accepted as enough for the beta.</td></tr>
+<tr><td>Wrong cross-media matches</td><td>A franchise shows the wrong work</td><td>Matches use exact external IDs only, never titles. Editors can merge duplicates. Splitting a wrong merge and fuzzy matching wait for Phase 2.</td></tr>
+<tr><td>Editorial orders are slow to write</td><td>Few franchises have a chronological order</td><td>The release order is automatic for every franchise. Wikidata drafts give editors a start, and editors do the most popular franchises first.</td></tr>
+<tr><td>Spoilers in notes</td><td>A bad first impression</td><td>Spoiler-safe mode is on by default for every account, and notes marked as spoilers are hidden.</td></tr>
+<tr><td>Free tiers run out</td><td>Downtime or paused services</td><td>The daily job keeps Supabase awake. Vercel, Supabase and Sentry all have paid plans that need no code changes.</td></tr>
+</tbody>
+</table>
 </details>
 
 </main>
