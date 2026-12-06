@@ -16,11 +16,11 @@ canon/
 ├── shared/
 │   └── core/             Shared types, media vocabulary, rating helpers, typed API client
 ├── data-engineering/     Python pipeline: extract → clean → match → quality gate → staging
-├── docs/                 Plans and design docs (start with phase-1-technical-plan.md)
+├── docs/                 Plans and design docs (start with canon-v1-spec.html)
 └── infra/                docker-compose (optional real Postgres + Redis), later CI and deploy configs
 ```
 
-Web and mobile import the same `@canon/core` package (in `shared/core`), so a change to a type or helper is checked across every app. The phase 1 plan, data sources and system design are in [docs/phase-1-technical-plan.md](docs/phase-1-technical-plan.md).
+Web and mobile import the same `@canon/core` package (in `shared/core`), so a change to a type or helper is checked across every app. The v1 spec, [docs/canon-v1-spec.html](docs/canon-v1-spec.html), has the scope, architecture diagrams, data sources and build plan. Open it in a browser: GitHub shows only its source.
 
 ## Quick start
 
@@ -131,7 +131,7 @@ The seed adds three franchises and nine **sample people** with sample logs, revi
 
 ## Phase 1 status
 
-Done (see [docs/phase-1-technical-plan.md](docs/phase-1-technical-plan.md) for the feature list):
+Done (the [v1 spec](docs/canon-v1-spec.html) has the full scope):
 
 - **Profiles (2)**: `/u/:username` with public fields only (settings never leave the API), favourite four, logged works filterable by medium
 - **Follows and feed (3)**: follow and unfollow people, followers and following lists, feed of followed people (your own activity is separate: `GET /feed?scope=mine`), newest first, paged; likes and comments
@@ -144,7 +144,7 @@ Done (see [docs/phase-1-technical-plan.md](docs/phase-1-technical-plan.md) for t
 - API rate limiting (429; sign-in endpoints have a tighter limit), and the dev `x-user-id` header is ignored in production
 - **Catalogue importers (4, part)**: `data-engineering/` builds franchises from Wikidata (types, dates, cross-site IDs, sequel and adaptation links), splits TV and anime into TVmaze seasons with episode counts and posters, adds Open Library covers and Wikipedia synopses, runs the quality gate, and writes a bundle that `pnpm db:import` promotes
 
-Still to do for phase 1:
+Still to do for phase 1 (the [v1 spec](docs/canon-v1-spec.html) decides which of these ship before the private beta):
 
 - **Auth follow-ups**: email verification, and real sign-in for the mobile app (Better Auth's Expo plugin; until then mobile uses the dev `x-user-id` header)
 - **Catalogue importers (4), next steps**: TMDB and IGDB run once their keys are set (not yet tried with real keys); GCD comics, chronological drafts from Wikidata series positions, fuzzy matching for works without a Wikidata ID, a weekly scheduled run, and removing a work's `catalogue_sources` rows when the "merge duplicate works" tool deletes it (they have no foreign key)

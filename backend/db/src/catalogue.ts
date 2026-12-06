@@ -15,7 +15,7 @@ import {
 } from "./schema";
 
 /**
- * Catalogue imports from data-engineering/ (see docs/phase-1-technical-plan.md, "Load and promote").
+ * Catalogue imports from data-engineering/ (see docs/canon-v1-spec.html, section 11.5).
  *
  * 1. stageCatalogue: the pipeline's checked bundle is saved in staging.catalogue_runs, untouched.
  * 2. promoteCatalogue: one transaction copies it into the product tables and queues release-order

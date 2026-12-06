@@ -2,7 +2,7 @@
 
 Status: **draft for review** · 2026-12-01
 
-> Phase 1 scope (what ships first) is set in [../phase-1-technical-plan.md](../phase-1-technical-plan.md). This note is the longer-term design for viewing orders, version comparison and the social layer.
+> v1 scope (what ships before the private beta) is set in [../canon-v1-spec.html](../canon-v1-spec.html). This note is the longer-term design for viewing orders, version comparison and the social layer.
 
 Canon is Letterboxd for whole story worlds: a social network where people log, rate and review every version of a story (game, show, film, anime, manga, light novel, comic, book) and learn **what order to experience a franchise in** and **which version is best**.
 
