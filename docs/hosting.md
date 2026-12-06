@@ -36,6 +36,8 @@ Import the repo with the root directory left at the repo root, then add these va
 | `INTERNAL_API_KEY` | Another long random string. Lets the API tell the website's own calls from visitors', so they don't share one rate limit |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Optional: password reset emails. Needs a domain verified in Resend |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional: Google sign-in |
+| `SENTRY_DSN` | Optional: the DSN of the API's Sentry project. Server errors (5xx) are reported, scrubbed of personal data |
+| `NEXT_PUBLIC_SENTRY_DSN` | Optional: the DSN of the website's Sentry project, for browser and server errors. Read at build time, so redeploy after setting it |
 
 Don't set `API_URL`: Vercel fills it in with the API's private address.
 
