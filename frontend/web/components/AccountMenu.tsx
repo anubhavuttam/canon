@@ -13,7 +13,8 @@ type Item = { href: string; label: string; icon: string; divider?: boolean };
 const noSubscribe = () => () => {};
 
 /**
- * The header's account menu, in the same style as the Medium picker: an animated panel of icon rows.
+ * The header's account menu: the avatar and name, opening an animated panel of icon rows. A mouse opens
+ * it by hovering (it closes a moment after the pointer leaves); a tap or a key press opens it too.
  * After hydration it is a WAI-ARIA menu button: arrow keys, Home/End and typing a letter move through it,
  * Escape closes it and returns focus, Tab closes it, and a click outside or picking a page closes it
  * (the header stays mounted across navigations). Before hydration, and without JavaScript, it is a plain
@@ -26,7 +27,11 @@ export function AccountMenu({ user, year, isEditor }: { user: User; year: number
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** How the last press on the button came: a mouse that hovered it open shouldn't close it by clicking. */
+  const pointerType = useRef<string>("");
   const id = useId();
+  const name = user.displayName ?? user.username;
 
   const items: Item[] = [
     { href: "/", label: "Home", icon: ICONS.home },
@@ -59,6 +64,27 @@ export function AccountMenu({ user, year, isEditor }: { user: User; year: number
     setOpen(false);
     if (returnFocus) button.current?.focus();
   };
+
+  // Hover: open on entering, close shortly after leaving, so crossing the gap to the panel doesn't close it.
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+  };
+  const onPointerEnter = (e: { pointerType: string }) => {
+    if (e.pointerType !== "mouse") return;
+    cancelClose();
+    setOpen(true);
+  };
+  const onPointerLeave = (e: { pointerType: string }) => {
+    if (e.pointerType !== "mouse") return;
+    cancelClose();
+    closeTimer.current = setTimeout(() => {
+      // Hovering the rows focuses them; hand focus back to the button so it isn't lost when the panel hides.
+      if (menu.current?.contains(document.activeElement)) button.current?.focus({ preventScroll: true });
+      setOpen(false);
+    }, 180);
+  };
+  useEffect(() => cancelClose, []);
 
   const onButtonKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -96,28 +122,24 @@ export function AccountMenu({ user, year, isEditor }: { user: User; year: number
 
   const trigger = (
     <>
-      {/* The menu lines turn into a cross while it's open. */}
-      <span aria-hidden="true" className="grid h-4 w-4 place-items-center">
-        <Icon
-          d={ICONS.menu}
-          size={16}
-          strokeWidth={2.5}
-          className={`col-start-1 row-start-1 transition-[opacity,transform] duration-200 ease-out ${open ? "rotate-90 scale-50 opacity-0" : ""}`}
-        />
-        <Icon
-          d={ICONS.close}
-          size={14}
-          strokeWidth={2.5}
-          className={`col-start-1 row-start-1 transition-[opacity,transform] duration-200 ease-out ${open ? "" : "-rotate-90 scale-50 opacity-0"}`}
-        />
-      </span>
-      <Avatar user={user} size={32} />
+      <Avatar user={user} size={30} />
+      {/* The name shows from 1024 px; below that the avatar alone keeps the header on one line. */}
+      <span className="max-w-[140px] truncate text-sm font-semibold max-lg:sr-only">{name}</span>
+      <span className="sr-only"> account menu</span>
+      {/* Points down; turns over while the menu is open. */}
+      <Icon
+        d={ICONS.chevron}
+        size={13}
+        strokeWidth={3}
+        className={`text-muted transition-transform duration-200 ease-out max-sm:hidden ${open ? "-rotate-90" : "rotate-90"}`}
+      />
     </>
   );
   const triggerClass =
-    "flex h-11 list-none items-center gap-2.5 rounded-full border border-line-strong bg-surface py-1.5 pl-3.5 pr-1.5 hover:shadow-[var(--elev-pill-hover)] focus-visible:outline-offset-[3px] [&::-webkit-details-marker]:hidden";
+    "flex h-11 list-none items-center gap-2 rounded-full py-1.5 pl-1.5 pr-1.5 hover:bg-ink/[.06] focus-visible:outline-offset-[3px] sm:pr-3 [&::-webkit-details-marker]:hidden";
+  // The gap above the panel is bridged (before:), so the pointer can cross it without leaving the menu.
   const panelClass =
-    "absolute right-0 top-[calc(100%+10px)] z-40 w-64 origin-top-right rounded-2xl border border-line bg-surface p-1.5 text-sm shadow-[var(--elev-menu)]";
+    "absolute left-0 top-[calc(100%+8px)] z-40 w-64 origin-top-left rounded-2xl border border-line bg-surface p-1.5 text-sm shadow-[var(--elev-menu)] before:absolute before:inset-x-0 before:-top-3 before:h-3 before:content-['']";
   const rowClass = "flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left text-ink no-underline outline-none";
   const tile = (d: string) => (
     <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-ink/[.07]">
@@ -139,7 +161,7 @@ export function AccountMenu({ user, year, isEditor }: { user: User; year: number
   if (!enhanced) {
     return (
       <details className="relative">
-        <summary aria-label="Account menu" className={triggerClass}>
+        <summary className={triggerClass}>
           {trigger}
         </summary>
         <nav aria-label="Account" className={panelClass}>
@@ -168,19 +190,26 @@ export function AccountMenu({ user, year, isEditor }: { user: User; year: number
   const hoverFocus = (e: { currentTarget: HTMLElement }) => e.currentTarget.focus({ preventScroll: true });
 
   return (
-    <div ref={root} className="relative">
+    <div ref={root} className="relative" onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
       <button
         ref={button}
         id={`${id}-button`}
         type="button"
-        aria-label="Account menu"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={`${id}-menu`}
+        onPointerDown={(e) => (pointerType.current = e.pointerType)}
         // A keyboard press (detail 0) opens straight onto the first item; a mouse click leaves focus on the button.
-        onClick={(e) => (open ? setOpen(false) : e.detail === 0 ? openAndFocus("first") : setOpen(true))}
+        // A mouse has already opened it by hovering, so its click keeps it open instead of closing it.
+        onClick={(e) => {
+          const mouse = e.detail > 0 && pointerType.current === "mouse";
+          if (open) {
+            if (!mouse) setOpen(false);
+          } else if (e.detail === 0) openAndFocus("first");
+          else setOpen(true);
+        }}
         onKeyDown={onButtonKeyDown}
-        className={`${triggerClass} aria-expanded:border-edge aria-expanded:shadow-[var(--elev-pill-hover)]`}
+        className={`${triggerClass} aria-expanded:bg-ink/[.06]`}
       >
         {trigger}
       </button>
