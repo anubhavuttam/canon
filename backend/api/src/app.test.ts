@@ -14,6 +14,7 @@ import type {
   StatsDto,
   UpNextCard,
   UserEntryDto,
+  WorkDetail,
   WorkSummary,
   YearInReviewDto,
 } from "@canon/core";
@@ -744,6 +745,42 @@ describe("lists", () => {
     expect((await call("DELETE", `/me/lists/${id}`, ines)).status).toBe(204);
     expect((await call("GET", `/lists/${id}`)).status).toBe(404);
     expect((await call<ListSummaryDto[]>("GET", "/users/ines/lists")).body).toEqual([]);
+  });
+});
+
+describe("work page", () => {
+  it("serves a standalone work with its rating, your log, shared reviews and lists", async () => {
+    const { db } = database;
+    const [w] = await db
+      .insert(works)
+      .values({ slug: "solo", title: "Solo", type: "movie", progressUnit: "none", releaseDate: "2019-01-01", releaseDatePrecision: "day" })
+      .returning();
+    const [wr] = await db.insert(users).values({ username: "wren" }).returning();
+    const [yu] = await db.insert(users).values({ username: "yuki" }).returning();
+    const wren = wr!.id;
+    const yuki = yu!.id;
+
+    await call("PUT", `/me/entries/${w!.id}`, wren, { status: "completed", rating: 80, review: "Quiet and sure of itself." });
+    await call("PUT", `/me/entries/${w!.id}`, yuki, { status: "completed", rating: 60, review: "Kept to myself.", shared: false });
+    await call("POST", "/me/lists", wren, { title: "One-offs", workIds: [w!.id] });
+    await drain();
+
+    const signedOut = await call<WorkDetail>("GET", "/works/solo");
+    expect(signedOut.status).toBe(200);
+    expect(signedOut.body).toMatchObject({ slug: "solo", franchises: [], myEntry: null, averageRating: 70, ratingCount: 2 });
+    // Only shared reviews show.
+    expect(signedOut.body.reviews.map((r) => [r.user.username, r.text])).toEqual([["wren", "Quiet and sure of itself."]]);
+    expect(signedOut.body.reviewCount).toBe(1);
+    expect(signedOut.body.lists).toEqual([expect.objectContaining({ title: "One-offs", owner: "wren", itemCount: 1 })]);
+
+    const mine = await call<WorkDetail>("GET", "/works/solo", yuki);
+    expect(mine.body.myEntry).toMatchObject({ status: "completed", rating: 60 });
+    expect((await call("GET", "/works/no-such-work")).status).toBe(404);
+  });
+
+  it("names the franchises a work is part of", async () => {
+    const { body } = await call<WorkDetail>("GET", "/works/game");
+    expect(body.franchises).toEqual([{ slug: "saga", name: "Saga" }]);
   });
 });
 

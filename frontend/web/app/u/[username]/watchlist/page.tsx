@@ -76,7 +76,7 @@ export default async function WatchlistPage({ params, searchParams }: Props) {
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-4 gap-y-6 p-0">
           {planned.map(({ work }) => (
             <li key={work.id}>
-              <Link href={`/log/${work.slug}`} className="flex flex-col gap-1.5 no-underline">
+              <Link href={`/work/${work.slug}`} className="flex flex-col gap-1.5 no-underline">
                 <ArtTile work={work} titleSize={13} className="aspect-[2/3]" />
                 <span className="truncate text-sm font-semibold" title={work.title}>
                   {work.title}

@@ -420,9 +420,9 @@ export default async function FranchisePage({ params, searchParams }: Props) {
                 .filter((w) => w.averageRating != null)
                 .map((w) => (
                   <div key={w.id} className="flex items-center gap-3.5 text-sm tabular-nums">
-                    <span className="flex-[0_0_150px] truncate" title={w.title}>
+                    <Link href={`/work/${w.slug}`} className="flex-[0_0_150px] truncate no-underline" title={w.title}>
                       {shortTitle(w.title, f.name)}
-                    </span>
+                    </Link>
                     <span className="h-1 flex-1 overflow-hidden rounded-sm bg-line-strong">
                       <span className="block h-full bg-ink" style={{ width: `${w.averageRating}%` }} />
                     </span>

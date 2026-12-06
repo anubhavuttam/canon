@@ -71,7 +71,7 @@ export default async function ComparePage({ params }: Props) {
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-5 gap-y-6">
             {data.onlyThem.map((w) => (
               <li key={w.id}>
-                <Link href={`/log/${w.slug}`} className="flex flex-col gap-2 no-underline">
+                <Link href={`/work/${w.slug}`} className="flex flex-col gap-2 no-underline">
                   <ArtTile work={w} className="aspect-[2/3]" titleSize={14} />
                   <span className="text-sm font-semibold">{w.title}</span>
                 </Link>

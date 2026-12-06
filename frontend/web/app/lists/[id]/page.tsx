@@ -55,7 +55,7 @@ export default async function ListPage({ params }: Props) {
       <ol className="mt-8 grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-x-5 gap-y-7">
         {list.works.map((w, i) => (
           <li key={w.id}>
-            <Link href={`/log/${w.slug}`} className="flex flex-col gap-2.5 no-underline">
+            <Link href={`/work/${w.slug}`} className="flex flex-col gap-2.5 no-underline">
               <ArtTile work={w} className="aspect-[2/3]">
                 <span className="absolute right-2.5 top-2.5 grid h-7 min-w-7 place-items-center rounded-full bg-surface/90 px-1.5 text-xs font-extrabold text-ink backdrop-blur-sm">{i + 1}</span>
               </ArtTile>
