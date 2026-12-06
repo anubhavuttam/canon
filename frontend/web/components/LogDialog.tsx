@@ -225,7 +225,9 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
           <div className="flex max-w-[260px] flex-[1_1_220px] flex-col gap-3.5">
             <ArtTile work={work} titleSize={18} className="aspect-[2/3]" />
             <div>
-              <div className="text-lg font-bold">{work.title}</div>
+              <Link href={`/work/${work.slug}`} onClick={guardLeave} className="block text-lg font-bold no-underline">
+                {work.title}
+              </Link>
               <div className="mt-0.5 text-sm text-muted">
                 {[MEDIA_LABELS[work.type], work.releaseYear, describeUnits(work.progressUnit, work.totalUnits)].filter(Boolean).join(" · ")}
               </div>

@@ -19,7 +19,11 @@ export default defineConfig({
     baseURL: `http://localhost:${WEB_PORT}`,
     trace: "retain-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    // Criterion 17: the core loop on a phone-sized screen, for iPhone testers (Chromium with an iPhone's size).
+    { name: "mobile", testMatch: "core-loop.spec.ts", use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+  ],
   webServer: [
     {
       // Wipes and seeds .data/pglite-e2e, then starts the API on it.

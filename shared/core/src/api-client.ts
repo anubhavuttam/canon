@@ -100,7 +100,7 @@ export function createApiClient(baseUrl: string, options: ApiClientOptions = {})
     listFranchises: (medium?: MediaType) => request<FranchiseSummary[]>(`/franchises${qs({ medium })}`),
     getFranchise: (slug: string, opts: { order?: OrderKind; reviews?: "all" } = {}) =>
       orNull(request<FranchiseDetail>(`/franchises/${encodeURIComponent(slug)}${qs(opts)}`)),
-    getWork: (slug: string) => orNull(request<WorkDetail>(`/works/${encodeURIComponent(slug)}`)),
+    getWork: (slug: string, opts: { reviews?: "all" } = {}) => orNull(request<WorkDetail>(`/works/${encodeURIComponent(slug)}${qs(opts)}`)),
     searchWorks: (q: string) => request<WorkSummary[]>(`/works/search${qs({ q })}`),
     search: (q: string, medium?: MediaType) => request<SearchResults>(`/search${qs({ q, medium })}`),
     people: (q: string, limit?: number) => request<(UserSummary & { followedByMe: boolean })[]>(`/people${qs({ q, limit })}`),

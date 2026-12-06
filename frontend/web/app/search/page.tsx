@@ -67,7 +67,7 @@ export default async function SearchPage({ searchParams }: Props) {
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-x-5 gap-y-7">
               {results.works.map((w) => (
                 <li key={w.id}>
-                  <Link href={`/log/${w.slug}`} className="flex flex-col gap-2 no-underline">
+                  <Link href={`/work/${w.slug}`} className="flex flex-col gap-2 no-underline">
                     <ArtTile work={w} className="aspect-[2/3]" titleSize={15} />
                     <span className="flex justify-between gap-2">
                       <span className="text-[15px] font-semibold leading-tight">{w.title}</span>

@@ -348,6 +348,10 @@ const ACTIVITY: [string, string, string, Act][] = [
   ["ivy_k", "tlou.s2", "2026-06-01 21", { status: "completed", rating: 70, review: "Good, but stopping halfway through Part II makes it feel unfinished. Glad Canon shows exactly where it stops." }],
 
   ["dev.r", "tlou.comic", "2026-11-25 19", { status: "completed", rating: 80, review: "Short and worth it if you liked Riley in Left Behind. Read it between the two games." }],
+
+  ["kenji", "solo.spirited", "2026-10-11 20", { status: "completed", rating: 100, review: "Every frame is a painting, and the quiet train ride is the best scene in it." }],
+  ["nadia", "solo.hades", "2026-11-02 23", { status: "in_progress", progress: 9, platform: "Switch" }],
+  ["nadia", "solo.hades", "2026-11-26 22", { status: "completed", rating: 90, platform: "Switch" }],
   ["dev.r", "tlou.game2013", "2024-02-11 20", { status: "completed", rating: 100 }],
 
   ["nadia", "sw.anh", "2026-03-01 20", { status: "completed", rating: 80 }],
@@ -373,6 +377,16 @@ const ACTIVITY: [string, string, string, Act][] = [
   ["priya", "sw.rots", "2026-02-20 20", { status: "completed", rating: 80 }],
   ["priya", "sw.anh", "2026-02-27 20", { status: "completed", rating: 90 }],
   ["priya", "sw.esb", "2026-03-06 20", { status: "completed", rating: 100 }],
+];
+
+/**
+ * Standalone works: in the catalogue but in no franchise, like most of the v1 seed list.
+ * Keys start with "solo." in DEMO_ACTIVITY and the lists below.
+ */
+const STANDALONE: SeedWork[] = [
+  { key: "spirited", slug: "spirited-away", type: "movie", title: "Spirited Away", releaseDate: "2001-07-20", progressUnit: "none", totalUnits: null, synopsis: "Ten-year-old Chihiro wanders into a spirit world and works in a bathhouse to save her parents.", altTitles: [{ title: "千と千尋の神隠し", language: "ja" }, { title: "Sen to Chihiro no Kamikakushi", language: "ja-Latn" }] },
+  { key: "hades", slug: "hades", type: "game", title: "Hades", releaseDate: "2020-09-17", progressUnit: "hour", totalUnits: 22, synopsis: "Zagreus, son of Hades, fights his way out of the Underworld again and again." },
+  { key: "hailMary", slug: "project-hail-mary", type: "book", title: "Project Hail Mary", releaseDate: "2021-05-04", progressUnit: "page", totalUnits: 476, synopsis: "A science teacher wakes up alone on a spaceship with no memory of how he got there." },
 ];
 
 /**
@@ -418,6 +432,36 @@ const { db } = database;
 const workIds = new Map<string, string>();
 const workInfo = new Map<string, { progressUnit: ProgressUnit; totalUnits: number | null }>();
 
+/** Inserts or updates one work and its titles by slug, and remembers its ID under `key`. */
+async function upsertWork(tx: Tx, w: SeedWork, key: string): Promise<string> {
+  const values = {
+    slug: w.slug,
+    type: w.type,
+    title: w.title,
+    synopsis: w.synopsis ?? null,
+    releaseDate: w.releaseDate,
+    releaseDatePrecision: w.precision ?? "day",
+    releaseYear: Number(w.releaseDate.slice(0, 4)),
+    progressUnit: w.progressUnit,
+    totalUnits: w.totalUnits,
+  };
+  const [row] = await tx
+    .insert(works)
+    .values(values)
+    .onConflictDoUpdate({ target: works.slug, set: { ...values, updatedAt: new Date() } })
+    .returning({ id: works.id });
+  const workId = row!.id;
+  workIds.set(key, workId);
+  workInfo.set(workId, { progressUnit: w.progressUnit, totalUnits: w.totalUnits });
+  // Search finds works by alternate and native titles too.
+  await tx.delete(workTitles).where(eq(workTitles.workId, workId));
+  await tx.insert(workTitles).values([
+    { workId, title: w.title, language: "en", isPrimary: true },
+    ...(w.altTitles ?? []).map((t) => ({ workId, title: t.title, language: t.language })),
+  ]);
+  return workId;
+}
+
 async function seedFranchise(tx: Tx, f: SeedFranchise, demoId: string) {
   const editorial = {
     name: f.name,
@@ -437,32 +481,9 @@ async function seedFranchise(tx: Tx, f: SeedFranchise, demoId: string) {
 
   const ids = new Map<string, string>();
   for (const [i, w] of f.works.entries()) {
-    const values = {
-      slug: w.slug,
-      type: w.type,
-      title: w.title,
-      synopsis: w.synopsis ?? null,
-      releaseDate: w.releaseDate,
-      releaseDatePrecision: w.precision ?? "day",
-      releaseYear: Number(w.releaseDate.slice(0, 4)),
-      progressUnit: w.progressUnit,
-      totalUnits: w.totalUnits,
-    };
-    const [row] = await tx
-      .insert(works)
-      .values(values)
-      .onConflictDoUpdate({ target: works.slug, set: { ...values, updatedAt: new Date() } })
-      .returning({ id: works.id });
-    ids.set(w.key, row!.id);
-    workIds.set(`${f.prefix}.${w.key}`, row!.id);
-    workInfo.set(row!.id, { progressUnit: w.progressUnit, totalUnits: w.totalUnits });
-    await tx.insert(franchiseWorks).values({ franchiseId, workId: row!.id, position: i }).onConflictDoNothing();
-    // Search finds works by alternate and native titles too.
-    await tx.delete(workTitles).where(eq(workTitles.workId, row!.id));
-    await tx.insert(workTitles).values([
-      { workId: row!.id, title: w.title, language: "en", isPrimary: true },
-      ...(w.altTitles ?? []).map((t) => ({ workId: row!.id, title: t.title, language: t.language })),
-    ]);
+    const workId = await upsertWork(tx, w, `${f.prefix}.${w.key}`);
+    ids.set(w.key, workId);
+    await tx.insert(franchiseWorks).values({ franchiseId, workId, position: i }).onConflictDoNothing();
   }
 
   for (const [from, kind, to] of f.relations) {
@@ -592,6 +613,7 @@ await db.transaction(async (tx) => {
   }
 
   for (const f of FRANCHISES) await seedFranchise(tx, f, demoId);
+  for (const w of STANDALONE) await upsertWork(tx, w, `solo.${w.key}`);
 
   // Demo history: only for works with no diary yet, so re-running never duplicates anything.
   const demoWorkIds = [...new Set(DEMO_ACTIVITY.map(([k]) => workIds.get(k)!))];
@@ -688,6 +710,19 @@ await db.transaction(async (tx) => {
     await tx.insert(listItems).values(
       ["tlou.game2013", "tlou.s1", "tlou.part2", "tlou.s2"].map((k, position) => ({ listId: list!.id, workId: workIds.get(k)!, position })),
     );
+
+    const [solo] = await tx
+      .insert(lists)
+      .values({
+        userId: ids.get("kenji")!,
+        title: "No franchise needed",
+        description: "One story each, told once.",
+        createdAt: new Date("2026-11-29T18:00:00Z"),
+      })
+      .returning({ id: lists.id });
+    await tx.insert(listItems).values(
+      ["solo.spirited", "solo.hades", "solo.hailMary"].map((k, position) => ({ listId: solo!.id, workId: workIds.get(k)!, position })),
+    );
   }
 });
 
@@ -695,6 +730,6 @@ await db.transaction(async (tx) => {
 while ((await processOutbox(db)) > 0) {
   // drain
 }
-console.log("Seeded: The Last of Us, Star Wars, Attack on Titan, and sample people.");
+console.log("Seeded: The Last of Us, Star Wars, Attack on Titan, three standalone works, and sample people.");
 if (process.env.NODE_ENV !== "production") console.log(`Sign in as the demo user: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
 await database.close();
