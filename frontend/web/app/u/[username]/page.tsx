@@ -109,8 +109,6 @@ export default async function ProfilePage({ params, searchParams }: Props) {
     { label: "Diary", href: `${base}/diary` },
     { label: "Watchlist", href: `${base}/watchlist` },
     ...(showLists ? [{ label: "Lists", href: `${base}#h-lists` }] : []),
-    { label: "Followers", href: `${base}/followers` },
-    { label: "Following", href: `${base}/following` },
     { label: `${year} in review`, href: `${base}/year/${year}` },
   ];
 
