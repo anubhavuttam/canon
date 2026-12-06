@@ -152,4 +152,4 @@ Still to do for phase 1 (the [v1 spec](docs/canon-v1-spec.html) decides which of
 - **Mobile**: the Expo app still shows the old franchise screen; it needs the new screens
 - Error tracking (Sentry)
 - TMDB and IGDB are free only for non-commercial use; sign their commercial terms (or replace them) before Canon earns money. Check image rules per source before caching covers.
-- The mobile app pins Expo SDK 53; run `npx expo install expo@latest --fix` in `frontend/mobile` to move to the newest SDK.
+- The mobile app is on Expo SDK 58 (React Native 0.88). To move to a newer SDK, run `pnpm exec expo install expo@latest` and then `pnpm exec expo install --fix` in `frontend/mobile`.
