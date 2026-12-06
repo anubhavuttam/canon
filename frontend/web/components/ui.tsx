@@ -58,6 +58,7 @@ export const ICONS = {
   "sign-out": "M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10",
   minus: "M5 12h14",
   plus: "M12 5v14M5 12h14",
+  list: "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01",
 } as const;
 
 /**
