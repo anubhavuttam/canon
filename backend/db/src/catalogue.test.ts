@@ -199,3 +199,39 @@ describe("catalogue import", () => {
     expect(link!.position).toBe(99);
   });
 });
+
+// Criterion 13 (new in v1): the pipeline drafts chronological orders from Wikidata series positions
+// (P1545), and promotion saves each as a draft only when the franchise has no chronological order.
+// Marked `it.fails` until promotion reads the proposed `chronologicalDrafts` field: remove `.fails`
+// when you build it. The field name is a proposal; the behaviour is the criterion.
+describe("chronological drafts (criterion 13)", () => {
+  const draftsFor = (steps: string[]) => (b: typeof fixture) => {
+    b.chronologicalDrafts = [{ franchise: "franchise:sample-saga", source: "wikidata:P1545", steps }];
+  };
+  const chronological = async () => {
+    const [franchise] = await db().select().from(franchises).where(eq(franchises.slug, "sample-saga"));
+    const [order] = await db()
+      .select()
+      .from(viewingOrders)
+      .where(and(eq(viewingOrders.franchiseId, franchise!.id), eq(viewingOrders.slug, "chronological")));
+    return order;
+  };
+
+  it.fails("saves a draft that nobody sees until an editor publishes it", async () => {
+    await importCatalogue(db(), bundle("run-chrono-1", draftsFor(["wikidata:Q900010", "tvmaze_season:900021", "wikidata:Q900030"])));
+    const order = await chronological();
+    expect(order).toBeDefined();
+    expect(order!.status).toBe("draft");
+    const steps = await db().select().from(viewingOrderSteps).where(eq(viewingOrderSteps.orderId, order!.id));
+    expect(steps).toHaveLength(3);
+  });
+
+  it.fails("never overwrites an existing chronological order", async () => {
+    const before = await chronological();
+    expect(before).toBeDefined();
+    const stepsBefore = await db().select().from(viewingOrderSteps).where(eq(viewingOrderSteps.orderId, before!.id));
+    await importCatalogue(db(), bundle("run-chrono-2", draftsFor(["wikidata:Q900030", "wikidata:Q900010"])));
+    const stepsAfter = await db().select().from(viewingOrderSteps).where(eq(viewingOrderSteps.orderId, before!.id));
+    expect(stepsAfter).toEqual(stepsBefore);
+  });
+});

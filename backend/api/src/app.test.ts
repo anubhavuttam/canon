@@ -570,6 +570,22 @@ describe("social", () => {
     expect(games.body.works).toEqual([]);
   });
 
+  it("finds standalone works by English, native or alternate title (criterion 7)", async () => {
+    const [w] = await database.db
+      .insert(works)
+      .values({ slug: "spirited-away", title: "Spirited Away", type: "movie", progressUnit: "none", releaseDate: "2001-07-20", releaseDatePrecision: "day" })
+      .returning();
+    await database.db.insert(workTitles).values([
+      { workId: w!.id, title: "Spirited Away", language: "en", isPrimary: true },
+      { workId: w!.id, title: "千と千尋の神隠し", language: "ja" },
+      { workId: w!.id, title: "Sen to Chihiro no Kamikakushi", language: "ja-Latn" },
+    ]);
+    for (const q of ["spirited", "千と千尋", "chihiro"]) {
+      const r = await call<SearchResults>("GET", `/search?q=${encodeURIComponent(q)}`);
+      expect(r.body.works.map((x) => x.slug), q).toContain("spirited-away");
+    }
+  });
+
   it("finds people by username or name, exact username first, with who you follow", async () => {
     type Person = { username: string; followedByMe: boolean };
     // "@" is ignored; carol follows dave (earlier test), so dave comes back as followed.
