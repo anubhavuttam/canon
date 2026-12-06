@@ -1,7 +1,7 @@
 import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
 import swagger from "@fastify/swagger";
-import Fastify, { type FastifyRequest } from "fastify";
+import Fastify, { type FastifyError, type FastifyRequest } from "fastify";
 import { jsonSchemaTransform, serializerCompiler, validatorCompiler, type ZodTypeProvider } from "fastify-type-provider-zod";
 import { retryOutbox, type Db } from "@canon/db";
 import { authRoutes, registerAuth } from "./auth";
@@ -30,6 +30,8 @@ export interface AppOptions {
   cronSecret?: string;
   /** Shared with the website's server, so its calls can be told apart from visitors'. Default INTERNAL_API_KEY. */
   internalKey?: string;
+  /** Called with each error that becomes a 5xx response, before it is sent (server.ts reports it to Sentry). */
+  onServerError?: (error: FastifyError, request: FastifyRequest) => Promise<void>;
 }
 
 /**
@@ -64,6 +66,14 @@ export async function buildApp(db: Db, options: AppOptions = {}) {
   }).withTypeProvider<ZodTypeProvider>();
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
+
+  const onServerError = options.onServerError;
+  if (onServerError) {
+    // Validation errors and other 4xx answers are the caller's mistake, not a bug, so only 5xx are reported.
+    app.addHook("onError", async (request, _reply, error) => {
+      if ((error.statusCode ?? 500) >= 500) await onServerError(error, request);
+    });
+  }
 
   // The website calls the API through its own /api proxy, so browsers rarely need CORS. Allow only the
   // website (plus CORS_ORIGINS, comma-separated), and any localhost origin outside production for Expo web.

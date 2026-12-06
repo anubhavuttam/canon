@@ -104,6 +104,10 @@ export default function PrivacyPage() {
             <strong>Google</strong>, only if you choose to sign in with Google.
           </li>
           <li>
+            <strong>Sentry</strong> receives error reports when something breaks, so we can fix it. We remove emails, names, usernames and
+            review or comment text before a report is sent.
+          </li>
+          <li>
             <strong>TVmaze and Open Library</strong>: posters and covers load straight from their sites, so your browser sends them your IP
             address when it loads an image. See the <Link href="/credits">credits</Link>.
           </li>

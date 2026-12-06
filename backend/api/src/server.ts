@@ -1,5 +1,8 @@
 import { applyLocalSchema, openDatabase, startOutboxLoop } from "@canon/db";
 import { buildApp } from "./app";
+import { initSentry } from "./sentry";
+
+const onServerError = initSentry();
 
 if (process.env.VERCEL && !process.env.DATABASE_URL) throw new Error("DATABASE_URL must be set in the Vercel project");
 
@@ -12,7 +15,7 @@ if (!process.env.VERCEL) await applyLocalSchema(database);
 const runInlineWorker = database.driver === "pglite" || process.env.INLINE_WORKER === "true";
 const stopWorker = runInlineWorker ? startOutboxLoop(database.db) : () => {};
 
-const app = await buildApp(database.db, { allowDevHeader: !database.hosted });
+const app = await buildApp(database.db, { allowDevHeader: !database.hosted, onServerError });
 
 if (process.env.VERCEL) {
   // Vercel swaps out listen() while it loads this file: its stand-in only keeps the server, and Vercel starts

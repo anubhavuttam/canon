@@ -2,16 +2,22 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { captureException } from "@sentry/nextjs";
+import { useEffect, useTransition } from "react";
 import { TEXT_LINK } from "../components/ui";
 
 /**
  * Shown in place of a page that failed to load (usually the API being down or erroring), inside
  * the normal header and footer. Same look as the feed's empty state.
  */
-export default function PageError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function PageError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  // Errors from the server carry a digest and were already reported there (instrumentation.ts), so only
+  // errors thrown in the browser are sent from here. Does nothing when Sentry isn't set up.
+  useEffect(() => {
+    if (!error.digest) captureException(error);
+  }, [error]);
   return (
     <main className="mx-auto max-w-[1120px] px-6 pb-16 pt-8">
       <div role="alert" className="mt-6 rounded-2xl bg-soft p-8 text-center">
