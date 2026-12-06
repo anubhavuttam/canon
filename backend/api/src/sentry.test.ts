@@ -18,7 +18,8 @@ beforeAll(async () => {
     let body = "";
     req.on("data", (chunk: Buffer) => (body += chunk.toString()));
     req.on("end", () => {
-      envelopes.push(body);
+      // Only error events. The SDK may also send session updates or client reports (on CI it finds a release in GITHUB_SHA).
+      if (body.includes('"type":"event"')) envelopes.push(body);
       res.writeHead(200, { "content-type": "application/json" }).end("{}");
     });
   });
