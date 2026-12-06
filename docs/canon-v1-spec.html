@@ -84,16 +84,21 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <tr><td>Testers</td><td>Friends. There is no fixed number of testers.</td></tr>
 <tr><td>Sign-up</td><td>Open. Anyone with the link can make an account. The link is shared with friends only.</td></tr>
 <tr><td>Platforms</td><td>The website, plus an Android app. iPhone testers use the website on their phones. There is no iOS app in v1, so no Apple Developer Program fee.</td></tr>
-<tr><td>Android app scope</td><td>Everything the website has except editor tools. Native Expo screens on the shared <code>@canon/core</code> API client, using the website's design tokens (colours, Plus Jakarta Sans, the colour for each medium).</td></tr>
+<tr><td>Android app scope</td><td>Everything the website has except editor tools. Native Expo screens on the shared <code>@canon/core</code> API client, using the website's design tokens (colours, Plus Jakarta Sans, the colour for each medium). The core screens are built first, and an agreed cut order applies if Android slips (section 11.9).</td></tr>
 <tr><td>Expo version</td><td>Upgrade from SDK 53 to the latest SDK before building any screen.</td></tr>
 <tr><td>Android releases</td><td>EAS Build makes an APK, and Anubhav shares the link with testers. Fixes that change only JavaScript ship through EAS Update. The app talks to the live API.</td></tr>
 <tr><td>Sign-in</td><td>Email and password, or Google, on web and Android. Google sign-in is off on the live site today (<code>/api/auth-providers</code> returns <code>{"google":false}</code>). Anubhav creates the Google Cloud OAuth client in v1.</td></tr>
 <tr><td>Email</td><td>None in v1. There is no custom domain, and Resend only delivers to the account owner without one. Email verification is out. "Forgot password" stays as it is on the live site, where it sends nothing.</td></tr>
 <tr><td>Catalogue size</td><td>50 franchises (18 today) and about 6,000 standalone titles. Claude drafts the 32 new franchises (appendix D), and Anubhav edits the list before import.</td></tr>
 <tr><td>How works get in</td><td>Three ways: the bulk import through the quality gate, on-demand import from search, and work requests that editors fulfil.</td></tr>
+<tr><td>On-demand import</td><td>Films from TMDB, shows and anime series from TVmaze, games from IGDB, books from Open Library. Imports are public at once. Up to 20 a day per account and 300 a day across the site.</td></tr>
+<tr><td>Adult titles</td><td>TMDB adult titles and IGDB games with the erotic theme show in search only for people who turn on "Show adult titles in search" (off by default). They are marked as needing approval, show no poster, and can only be requested. An editor approves each one.</td></tr>
 <tr><td>Work page</td><td>A page for every work at <code>/work/:slug</code> on web and Android. A browse page for each medium waits for Phase 2.</td></tr>
-<tr><td>Editor tools</td><td>Merge duplicate works, add missing works, edit a franchise's editorial content, and a queue of work requests. Plus chronological drafts from Wikidata series positions.</td></tr>
-<tr><td>Data sources</td><td>TMDB and IGDB run with real keys for posters and covers, under their non-commercial terms (still to be read, section 8). GCD comics, fuzzy matching and a scheduled import are out of v1.</td></tr>
+<tr><td>Editor tools</td><td>Merge duplicate works, add missing works, edit a franchise's editorial content, a queue of work requests, and a list of recent imports. Plus chronological drafts from Wikidata series positions.</td></tr>
+<tr><td>Editors</td><td>Anubhav and Ayush. Anubhav checks requests, recent imports and duplicates every Sunday, the same day as the gates. Ayush is the backup.</td></tr>
+<tr><td>Data sources</td><td>TMDB (films) and IGDB (games) run with real keys for posters and covers, under their non-commercial terms, read on 2026-12-06 (appendix B). Images are hotlinked from each source and never copied. GCD comics, fuzzy matching and a scheduled import are out of v1.</td></tr>
+<tr><td>TMDB data</td><td>Kept no longer than 6 months, as TMDB's terms require. A daily refresh job is built in Phase 2 and must run before 2027-06-01. No TMDB data is live before week 4, so the beta launches without it.</td></tr>
+<tr><td>Beta name</td><td>"Canon", on canon-franchises.vercel.app, for the whole beta. The APK is called "Canon (beta)". The real name is chosen in Phase 2.</td></tr>
 <tr><td>Moderation</td><td>No report or block in v1. Anubhav removes bad content by hand.</td></tr>
 <tr><td>Errors</td><td>Sentry free plan on the website, the API and the Android app. Errors only, with no session replay. Emails, names and review text are removed from events.</td></tr>
 <tr><td>Backups</td><td>Anubhav runs <code>pnpm db:backup</code> against the live database every week and before every schema change. Supabase's free plan has no downloadable backups.</td></tr>
@@ -124,7 +129,7 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <li>Google sign-in turned on for web and Android.</li>
 <li>A page for every work at <code>/work/:slug</code>, on web and Android.</li>
 <li>About 6,000 standalone titles from a seed list, and 32 more franchises (50 in total).</li>
-<li>On-demand import from TMDB, IGDB and Open Library, from search.</li>
+<li>On-demand import from search: films (TMDB), shows and anime series (TVmaze), games (IGDB) and books (Open Library).</li>
 <li>Work requests, with a queue for editors.</li>
 <li>Editor tools: merge duplicate works, add missing works, edit franchise editorial content.</li>
 <li>Chronological drafts from Wikidata series positions.</li>
@@ -148,8 +153,8 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <thead><tr><th>Gate</th><th>Date</th><th>Must be true to pass</th></tr></thead>
 <tbody>
 <tr><td>G1</td><td>Sun 2026-12-20</td><td>Expo is on the latest SDK. On Android, sign-in, home, the franchise page and logging work against <code>canon-dev</code>. The web work page is live. Sentry receives errors from the website and the API. Criteria 3, 4 and 5 pass, and so do the website parts of criteria 1 and 6. Anubhav checks the Android screens by hand.</td></tr>
-<tr><td>G2</td><td>Sun 2027-01-03</td><td>The bulk import (50 franchises, about 6,000 standalone titles) has run on <code>canon-dev</code>. On-demand import works on the website. Merge and add-work are live for editors. Criteria 7, 8, 9 and 11 pass.</td></tr>
-<tr><td>G3</td><td>Sun 2027-01-17</td><td>The Android app has every website screen except editor tools. Requests, editorial edits and Wikidata chronological drafts are done. Criteria 10, 12 and 13 pass. Anubhav checks the Android screens by hand. The Maestro flows for criterion 14 are written in week 7 and count at G4. Anubhav decides here what to cut if anything has slipped, and this spec records each cut.</td></tr>
+<tr><td>G2</td><td>Sun 2027-01-03</td><td>The bulk import (50 franchises, about 6,000 standalone titles) has run on <code>canon-dev</code>. On-demand import works on the website. Merge and add-work are live for editors. Criteria 7, 8, 9, 11 and 20 pass.</td></tr>
+<tr><td>G3</td><td>Sun 2027-01-17</td><td>The Android app has every website screen except editor tools. Requests, editorial edits and Wikidata chronological drafts are done. Criteria 10, 12 and 13 pass. Anubhav checks the Android screens by hand. The Maestro flows for criterion 14 are written in week 7 and count at G4. Anubhav decides here what to cut if anything has slipped, and this spec records each cut. Android cuts follow the order agreed in section 11.9.</td></tr>
 <tr><td>G4</td><td>Sun 2027-01-31</td><td>Every criterion in section 7 passes. The live database has the new catalogue, the APK is shared, and friends are invited.</td></tr>
 </tbody>
 </table>
@@ -236,8 +241,8 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <thead><tr><th>Way in</th><th>Who starts it</th><th>Checks</th><th>Covers</th></tr></thead>
 <tbody>
 <tr><td>Bulk import</td><td>Anubhav runs <code>canon-data build</code>, then <code>pnpm db:import</code></td><td>The full quality gate, then promotion in one transaction</td><td>50 franchises and about 6,000 standalone titles, every medium</td></tr>
-<tr><td>On-demand import <span class="tag new">new</span></td><td>A signed-in person picks a result under "Not here?" in search</td><td>The gate's row checks in the API, and dedupe by external ID</td><td>Films and shows (TMDB), games (IGDB), books (Open Library)</td></tr>
-<tr><td>Work request <span class="tag new">new</span></td><td>A signed-in person fills in "Request a work"</td><td>An editor adds the work, points the request at an existing work, or rejects it</td><td>Anime, manga, comics, and anything the sources miss</td></tr>
+<tr><td>On-demand import <span class="tag new">new</span></td><td>A signed-in person picks a result under "Not here?" in search</td><td>The gate's row checks in the API, dedupe by external ID, and daily caps</td><td>Films (TMDB), shows and anime series (TVmaze), games (IGDB), books (Open Library)</td></tr>
+<tr><td>Work request <span class="tag new">new</span></td><td>A signed-in person fills in "Request a work"</td><td>An editor adds the work, points the request at an existing work, or rejects it</td><td>Manga, comics, adult titles, and anything else the sources miss</td></tr>
 </tbody>
 </table>
 <h3>Standalone titles</h3>
@@ -259,7 +264,9 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 </table>
 <p>The drift check only compares runs whose franchise list is identical (<code>load/__init__.py</code>). The first run with 50 franchises has no such run, so it passes with "no earlier run with the same franchises" and nothing guards its row counts. Standalone runs are new work and need their own comparison key, or every standalone run will be unguarded too. Anubhav reads the full report of each first run before it is imported.</p>
 <h3>Licences</h3>
-<p>Every imported row records its source, source ID, licence, fields and fetch time in <code>catalogue_sources</code>, so any source can be removed or relicensed later. TMDB and IGDB are free only while Canon is non-commercial. The credits page must show TMDB's logo and its notice before TMDB data goes live. Appendix B lists every source and its terms.</p>
+<p>Every imported row records its source, source ID, licence, fields and fetch time in <code>catalogue_sources</code>, so any source can be removed or relicensed later. TMDB and IGDB are free only while Canon is non-commercial. The credits page must show TMDB's logo and the notice that section 3 of TMDB's API terms requires, word for word, before TMDB data goes live. Appendix B lists every source and its terms.</p>
+<p>TMDB's terms forbid keeping its data for more than 6 months. Promotion only fills empty fields, so rerunning the import doesn't refresh it. Phase 2 adds a step to the daily job that re-fetches the oldest TMDB records, overwrites only the fields TMDB still owns in <code>catalogue_sources</code>, and updates their fetch time. It must run before 2027-06-01.</p>
+<p>Images are hotlinked from each source and never copied. Open Library covers load by cover ID or Open Library ID, never by ISBN, because ISBN lookups are capped at 100 per 5 minutes per address.</p>
 
 <h2 id="tests">7. Acceptance criteria</h2>
 <p>Each criterion names the test that proves it. "New" means the test is written in v1. Agents write the new tests first, as failing tests.</p>
@@ -267,45 +274,34 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <thead><tr><th>#</th><th>Criterion</th><th>Test</th></tr></thead>
 <tbody>
 <tr><td>1</td><td>A person can sign up with email and password, sign in and sign out, on the website and on Android.</td><td><code>auth.test.ts</code>, Playwright <code>core-loop.spec.ts</code>, Maestro sign-in flow (new)</td></tr>
-<tr><td>2</td><td>Google sign-in works on the live website and on Android. <code>/api/auth-providers</code> returns <code>{"google":true}</code> on the live site.</td><td>Manual check on live before G4, Maestro Google flow on a test account (new)</td></tr>
+<tr><td>2</td><td>Google sign-in works on the live website and on Android. <code>/api/auth-providers</code> returns <code>{"google":true}</code> on the live site.</td><td>Manual check on the live website, and on a real Android phone before each APK and before G4</td></tr>
 <tr><td>3</td><td>In production the API ignores the <code>x-user-id</code> header.</td><td><code>app.test.ts</code> security block</td></tr>
 <tr><td>4</td><td>Logging saves exact progress, and rating averages stay correct after edits and deletes.</td><td><code>app.test.ts</code> logging block</td></tr>
 <tr><td>5</td><td>Up next shows one card per followed franchise and moves on after a log.</td><td><code>app.test.ts</code> Up next block, Playwright <code>core-loop.spec.ts</code></td></tr>
 <tr><td>6</td><td>Every work, standalone works included, has a page at <code>/work/:slug</code> with its details, rating, your log, reviews, lists, and a "Part of" link when it belongs to a franchise.</td><td>Playwright <code>work-page.spec.ts</code> (new), Maestro (new)</td></tr>
 <tr><td>7</td><td>Search finds standalone works by English, native or alternate title.</td><td><code>app.test.ts</code> search cases (extended)</td></tr>
 <tr><td>8</td><td>A bulk run with the new seed list passes the gate. <code>canon-dev</code> then has at least 50 franchises and at least 5,000 standalone titles, with works in every medium.</td><td>pytest for the seed list (new), the run's <code>report.json</code></td></tr>
-<tr><td>9</td><td>On-demand import works for signed-in people only. The 21st import in a day is refused with 429. Importing a work whose external ID exists returns the existing work and adds no row.</td><td>Vitest with fake sources (new)</td></tr>
-<tr><td>10</td><td>A signed-in person can request a work. An 11th open request is refused. An editor can add, link or reject a request, and the requester sees the status under <strong>Settings</strong>.</td><td>Vitest (new), Playwright <code>requests.spec.ts</code> (new)</td></tr>
-<tr><td>11</td><td>Merging a duplicate leaves each person one entry with the highest progress and latest status, moves every diary entry, deletes the duplicate's <code>catalogue_sources</code> rows, and keeps rating totals correct.</td><td>Vitest (new)</td></tr>
+<tr><td>9</td><td>On-demand import works for signed-in people only. One person's 21st import in a day, and the site's 301st, are refused with 429. Importing a work whose external ID exists returns the existing work and adds no row. Adult results appear only with "Show adult titles in search" on, marked and without a poster, and importing one returns 403 and adds nothing.</td><td>Vitest with fake sources (new)</td></tr>
+<tr><td>10</td><td>A signed-in person can request a work. An 11th open request is refused. An editor can add, link or reject a request, and the requester sees the status under <strong>Settings</strong>. Adding a request that carries a TMDB, TVmaze, IGDB or Open Library link imports that record.</td><td>Vitest (new), Playwright <code>requests.spec.ts</code> (new)</td></tr>
+<tr><td>11</td><td>Merging a duplicate leaves each person one entry with the highest progress and latest status, moves every diary entry, moves the duplicate's <code>catalogue_sources</code> rows to the kept work, rewrites its ID in saved order versions so a rollback still works, and keeps rating totals correct.</td><td>Vitest (new)</td></tr>
 <tr><td>12</td><td>Adding a work and editing a franchise's editorial content save a catalogue revision. Non-editors get 403.</td><td>Vitest (new)</td></tr>
 <tr><td>13</td><td>Chronological drafts from Wikidata land as drafts and never show to people until an editor publishes them. A run never overwrites an existing chronological order.</td><td>pytest (new), <code>catalogue.test.ts</code> (extended)</td></tr>
-<tr><td>14</td><td>The Android app has every website screen except editor tools, and the Maestro flows (sign in, log a work, Up next, request a work) pass on an emulator against <code>canon-dev</code>.</td><td>Maestro flows (new), run before each APK</td></tr>
+<tr><td>14</td><td>The Android app has every website screen except editor tools, and the Maestro flows (email sign-in, log a work, Up next, request a work) pass on an emulator against <code>canon-dev</code>.</td><td>Maestro flows (new), run before each APK</td></tr>
 <tr><td>15</td><td>Sentry receives a test error from the website, the API and the Android app, and no event contains an email, a name or review text.</td><td>Unit test of the scrubbing hook (new), manual test error per app</td></tr>
 <tr><td>16</td><td>Films and games imported with the TMDB and IGDB keys have posters and covers, and the credits page shows TMDB's logo and notice.</td><td><code>report.json</code> cover counts, Playwright credits check (new)</td></tr>
 <tr><td>17</td><td>The core loop works on a phone-sized screen, for iPhone testers.</td><td>Playwright <code>core-loop.spec.ts</code> in a mobile viewport (new project)</td></tr>
 <tr><td>18</td><td>Delete account and export still work.</td><td>Playwright <code>delete-account.spec.ts</code>, <code>export.spec.ts</code></td></tr>
 <tr><td>19</td><td>An outbox event that fails is retried by the daily job and reported as failing until it succeeds.</td><td><code>backend/db/src/hosting.test.ts</code>, <code>backend/api/src/hosting.test.ts</code></td></tr>
+<tr><td>20</td><td>An on-demand TVmaze import of a season that the bulk import already added returns the existing work. A new season is stored with its <code>tvmaze_season</code> ID.</td><td>Vitest with fake sources (new)</td></tr>
 </tbody>
 </table>
 
 <h2 id="open">8. Open questions</h2>
-<ul>
-<li><strong>Name and domain.</strong> "Canon" is a placeholder. Email, password reset and verification all wait for a domain, and a domain waits for the name.</li>
-<li><strong>Editors during the beta.</strong> Anubhav is the only editor unless someone else is named. The request queue and merge tool need at least one editor checking them weekly.</li>
-<li><strong>TMDB and IGDB terms.</strong> TMDB's API terms and the Twitch developer agreement that covers IGDB were never opened for the old plan. Read both before the keys go into Vercel.</li>
-<li><strong>Images.</strong> v1 stores source image URLs only. Rules for caching covers and posters still need checking per source.</li>
-<li><strong>Thresholds for very large franchises.</strong> Star Wars, Marvel, Pokémon, Batman and Gundam can each add hundreds of works. Each needs its own <code>min_sitelinks</code> after a first run.</li>
-<li><strong>Required CI checks.</strong> The end-to-end job runs on every PR but is not a required check. Decide at G1 whether to require it.</li>
-<li><strong>A site-wide cap on on-demand imports.</strong> The 20-a-day limit is per account, and sign-up is open with no email check, so throwaway accounts can import without limit and use up TMDB and IGDB quota. Decide before G2 whether to add a total daily cap across all accounts.</li>
-<li><strong>Seasons imported twice.</strong> Bulk seasons of multi-season shows carry only <code>tvmaze_season</code> IDs (<code>match/__init__.py</code>), and an on-demand import from TMDB carries TMDB IDs. The external-ID check can't see that they are the same season, so a season already in the catalogue can be imported again. Decide before week 3: match on the show's shared IDs before importing a season, or leave the duplicates to the merge tool.</li>
-<li><strong>Licence records on merge.</strong> The merge deletes the duplicate's <code>catalogue_sources</code> rows (criterion 11). Moving them to the kept work instead keeps a record of every source behind the kept work's fields. Decide before the merge tool is built in week 3.</li>
-<li><strong>On-demand imports before review.</strong> Today an on-demand import is public at once and also appears in the editor's flagged list. Decide before G2 whether new imports stay hidden until an editor checks them.</li>
-<li><strong>Old Supabase projects.</strong> The projects on Ayush's account were kept as a fallback after the move on 2026-12-06. Delete them once the new ones have run cleanly for a week.</li>
-</ul>
+<p>None. A second grilling on 2026-12-06 settled every open question. Section 2 records the answers, and the sections they touch say what changed.</p>
 
 <h2 id="later">9. Later phases</h2>
 <ul>
-<li><strong>Phase 2: launch basics.</strong> A name and domain, then email (verification, password reset), report and block, a browse page for each medium, an iOS app through TestFlight, a scheduled import, notifications, undo for catalogue edits, fuzzy matching, GCD comics, and Maestro flows in CI.</li>
+<li><strong>Phase 2: launch basics.</strong> A name and domain, then email (verification, password reset), report and block, a browse page for each medium, an iOS app through TestFlight, a scheduled import, the TMDB refresh job (due by 2027-06-01), notifications, undo for catalogue edits, fuzzy matching, GCD comics, and Maestro flows in CI.</li>
 <li><strong>Phase 2: orders and social.</strong> Recommended orders with optional and partial steps, drafted from open data (appendix C), and imports from Letterboxd, MyAnimeList and Goodreads export files.</li>
 <li><strong>Phase 3: versions.</strong> "Which did you prefer" head-to-heads, the compare page, and choice steps in orders.</li>
 <li><strong>Phase 4: money and community.</strong> Community-written orders and a paid tier, only after TMDB's commercial agreement, an IGDB partnership (or replacements for both), and a paid Vercel plan.</li>
@@ -320,7 +316,7 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <tr><td>A. Android foundation</td><td>Expo upgrade, navigation, design tokens and fonts, Better Auth Expo plugin, Google sign-in, EAS Build and Update, Android lint in CI</td><td>Criteria 1, 2</td></tr>
 <tr><td>B. Android screens</td><td>Every website screen except editor tools, on <code>@canon/core</code></td><td>Criterion 14</td></tr>
 <tr><td>C. Catalogue</td><td>Standalone seed list, 32 franchises, TMDB and IGDB keys, Wikidata chronological drafts, imports to <code>canon-dev</code> then live</td><td>Criteria 8, 13, 16</td></tr>
-<tr><td>D. On-demand and requests</td><td>Import API with limits and dedupe, the <code>work_requests</code> table and API, the editor queue</td><td>Criteria 9, 10</td></tr>
+<tr><td>D. On-demand and requests</td><td>Import API with limits, dedupe and adult routing, the <code>work_requests</code> table and API with link recognition, the editor queue and recent imports</td><td>Criteria 9, 10, 20</td></tr>
 <tr><td>E. Website</td><td>Work page, "Not here?" in search, request form, <strong>Settings → Your requests</strong>, mobile-viewport e2e</td><td>Criteria 6, 7, 17</td></tr>
 <tr><td>F. Editor tools</td><td>Merge duplicates, add missing works, edit editorial content</td><td>Criteria 11, 12</td></tr>
 <tr><td>G. Operations</td><td>Sentry on three apps, Google OAuth client, backups, tester notice, runbook</td><td>Criteria 15, 18, 19 and the checks in 10.3</td></tr>
@@ -331,9 +327,9 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <thead><tr><th>Week</th><th>Work</th><th>Exit</th></tr></thead>
 <tbody>
 <tr><td>1 (Dec 7 to 13)</td><td>New criteria written as failing tests. Expo upgrade. Sentry on web and API. Google OAuth client. Work page on web.</td><td>Tests exist and fail for the right reasons.</td></tr>
-<tr><td>2 (Dec 14 to 20)</td><td>Android sign-in, home, franchise page and log dialog. Standalone seed list in the pipeline.</td><td>G1</td></tr>
-<tr><td>3 (Dec 21 to 27)</td><td>Bulk import on <code>canon-dev</code>. Merge and add-work. On-demand import API with its daily limits. Read the TMDB and IGDB terms before using their keys.</td><td>Import report reviewed.</td></tr>
-<tr><td>4 (Dec 28 to Jan 3)</td><td>On-demand import on web. 32 franchises imported. TMDB and IGDB keys.</td><td>G2</td></tr>
+<tr><td>2 (Dec 14 to 20)</td><td>Android sign-in, home, franchise page and log dialog. Standalone seed list in the pipeline. After Dec 13, Ayush deletes the old Supabase projects, once Anubhav confirms a clean week and takes a fresh backup of the live database.</td><td>G1</td></tr>
+<tr><td>3 (Dec 21 to 27)</td><td>Bulk import on <code>canon-dev</code>. Merge and add-work. On-demand import API with its limits and adult routing. Ayush gets the editor role. Anubhav sets <code>min_sitelinks</code> for the large franchises from the first run.</td><td>Import report reviewed.</td></tr>
+<tr><td>4 (Dec 28 to Jan 3)</td><td>On-demand import on web. 32 franchises imported. TMDB and IGDB keys, and TMDB's logo and notice on the credits page.</td><td>G2</td></tr>
 <tr><td>5 (Jan 4 to 10)</td><td>Remaining Android screens. Work requests: table, API, form, editor queue.</td><td>Requests work on web.</td></tr>
 <tr><td>6 (Jan 11 to 17)</td><td>Editorial edits. Wikidata chronological drafts. Android screens finished.</td><td>G3, with cut decisions</td></tr>
 <tr><td>7 (Jan 18 to 24)</td><td>Hardening: Maestro flows, mobile-viewport e2e, Sentry scrubbing test. Backup, then the live import.</td><td>Criteria pass on <code>canon-dev</code> and live.</td></tr>
@@ -344,7 +340,7 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <ul>
 <li>The tester notice has gone out. It says that data could be lost because backups are weekly and done by hand, that a forgotten password can't be reset (Google sign-in avoids this), and that the beta is non-commercial.</li>
 <li>A fresh <code>pnpm db:backup</code> of the live database exists and has been opened.</li>
-<li>Google sign-in works on the live site.</li>
+<li>Google sign-in works on the live site and on a real Android phone.</li>
 <li>Sentry has received a test error from each app, with no personal data in it.</li>
 <li>The APK installs on a clean Android phone and signs in against the live API.</li>
 <li>The live catalogue counts match the <code>canon-dev</code> import report.</li>
@@ -368,7 +364,7 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <li>Next.js 15 App Router, React 19 and Tailwind 4, server components by default. <code>api</code> fetches public data cached for 60 seconds. <code>personalApi</code> fetches signed-in data with <code>no-store</code> and forwards the cookie and visitor address.</li>
 <li>The website sends <code>INTERNAL_API_KEY</code> with its own calls, so the API rate-limits by the visitor's address instead of the website's.</li>
 <li><span class="tag new">v1</span> <code>/work/[slug]</code>, built from the franchise page's components. Franchise pages link each work to it.</li>
-<li><span class="tag new">v1</span> A "Not here?" section under search results with on-demand matches, a "Request a work" link on empty results, and <strong>Settings → Your requests</strong>.</li>
+<li><span class="tag new">v1</span> A "Not here?" section under search results with on-demand matches, a "Request a work" link on empty results, <strong>Settings → Your requests</strong>, and a "Show adult titles in search" setting, off by default.</li>
 <li><span class="tag new">v1</span> Sentry for browser and server errors.</li>
 </ul>
 
@@ -406,6 +402,7 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <ul>
 <li><code>canon-data build</code> fetches with a disk cache (30 days), at least 1 second between calls per source, and up to 6 tries in total on 429 and 5xx. It matches works across sources by exact Wikidata external IDs only, and splits TV and anime into TVmaze seasons.</li>
 <li>A failed gate writes <code>report.json</code> only. A passed gate writes <code>catalogue.json</code>.</li>
+<li><span class="tag new">v1</span> Very large franchises (marked * in appendix D) get their own <code>min_sitelinks</code> after the first <code>canon-dev</code> run in week 3, so that each has at most about 150 works. Specific works can still be added with <code>items</code> or through requests.</li>
 <li><code>pnpm db:import</code> stages the newest bundle in <code>staging.catalogue_runs</code>, then promotes it in one transaction. It matches works by external ID, never by title, fills only empty fields so editors' changes win, records ID conflicts instead of changing them, and queues a release-order rebuild per franchise.</li>
 <li><span class="tag new">v1</span> A seed list of standalone titles (proposed: <code>data-engineering/standalone.toml</code>, one entry per medium with its Wikidata classes and a count). Standalone works get no <code>franchise_works</code> row.</li>
 <li><span class="tag new">v1</span> The live import runs from an up-to-date <code>main</code> with <code>ENV_FILE=.env.live</code>, right after a backup (<code>docs/hosting.md</code>).</li>
@@ -413,11 +410,13 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 
 <h3 id="c-ondemand">11.6 On-demand import <span class="tag new">new</span></h3>
 <ul>
-<li>Signed-in people only, up to 20 imports a day each.</li>
-<li>Sources: TMDB for films and shows (one work per season, as in the bulk import), IGDB for games, Open Library for books. There is no live source for anime or manga, because AniList's and MyAnimeList's terms forbid it.</li>
+<li>Signed-in people only, up to 20 imports a day each and 300 a day across the site. At the site cap, the import button points to the request form instead.</li>
+<li>Sources: TMDB for films, TVmaze for shows and anime series (one work per season, as in the bulk import), IGDB for games, Open Library for books. There is no live source for manga, because AniList's and MyAnimeList's terms forbid it.</li>
+<li>Imports store the same kinds of ID that the bulk import takes from Wikidata: TMDB film IDs, TVmaze season IDs, IGDB slugs and Open Library work IDs. That is what lets the external-ID check find a work that is already there.</li>
 <li>Before insert, the API runs the gate's two row checks (valid units, plausible dates) and promotion's https cover check, and looks for the external ID. A match returns the existing work.</li>
-<li>Each import writes <code>catalogue_sources</code> with the source <code>on_demand:&lt;source&gt;</code>. New works appear in the editor's flagged list.</li>
-<li><code>TMDB_API_KEY</code>, <code>IGDB_CLIENT_ID</code> and <code>IGDB_CLIENT_SECRET</code> become Vercel Production variables.</li>
+<li>Each import writes <code>catalogue_sources</code> with the source <code>on_demand:&lt;source&gt;</code>. Imports are public at once, and editors see them in the recent imports list (section 11.8).</li>
+<li>Adult titles: TMDB titles marked adult and IGDB games with the erotic theme appear in search only for people who turn on <strong>Show adult titles in search</strong> in settings, which is off by default. They are marked as needing an editor's approval, show no poster, and their button says "Request" instead of "Import". The import API refuses them with 403, so calling it directly can't skip the approval.</li>
+<li><code>TMDB_API_KEY</code>, <code>IGDB_CLIENT_ID</code> and <code>IGDB_CLIENT_SECRET</code> become Vercel Production variables. TVmaze needs no key. Its limit of 20 calls per 10 seconds is per server address, so all on-demand calls share it.</li>
 </ul>
 
 <h3 id="c-requests">11.7 Work requests <span class="tag new">new</span></h3>
@@ -425,13 +424,16 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <li>A form with title, medium, year and an optional link, reached from empty search results on web and Android.</li>
 <li>Proposed table <code>work_requests</code>: <code>id</code>, <code>user_id</code>, <code>title</code>, <code>medium</code>, <code>year</code>, <code>link</code>, <code>status</code> (open, added, linked, rejected), <code>reason</code>, <code>work_id</code>, <code>resolved_by</code>, <code>created_at</code>, <code>resolved_at</code>.</li>
 <li>At most 10 open requests per person.</li>
+<li>The form recognises TMDB, TVmaze, IGDB and Open Library links and stores the source and ID. An editor's "Add" then imports that record through the on-demand import path, outside the daily caps. This is the only way adult titles get in.</li>
 <li>Editors see the queue in <code>/editor</code> and add the work, link the request to an existing work, or reject it with a reason. The requester sees the status under <strong>Settings → Your requests</strong>. There are no notifications in v1.</li>
 </ul>
 
 <h3 id="c-editor">11.8 Editor tools</h3>
 <ul>
-<li>Built: order review, publish, hide, rollback, flagged works, release-date fixes and same-day positions. Every catalogue edit writes <code>catalogue_revisions</code>.</li>
-<li><span class="tag new">v1</span> <strong>Merge duplicates.</strong> The kept work takes both copies' external IDs, titles and relations. Each person's two entries become one, with the highest progress, the latest status, and the rating from their most recent log. Every diary entry moves to the kept work. The duplicate's rows in <code>list_items</code>, <code>user_favourites</code>, <code>franchise_works</code>, <code>viewing_order_steps</code> and <code>work_relations</code> move to the kept work. Where the kept work already has the matching row, the duplicate's row is dropped, and a relation between the two copies is dropped. The duplicate's <code>catalogue_sources</code> rows are deleted, because that table has no foreign key. Order revisions store work IDs in their snapshots, so a rollback to a revision saved before the merge would point at the deleted work and fail. Proposed: the merge also rewrites the duplicate's ID to the kept work's ID in <code>viewing_order_revisions</code> snapshots, in the same transaction. The merge saves a revision and can't be undone in v1, so take a backup before merging on the live database.</li>
+<li>Built: order review, publish, hide, rollback, flagged works (a missing or partial release date), release-date fixes and same-day positions. Every catalogue edit writes <code>catalogue_revisions</code>.</li>
+<li>Editors in the beta are Anubhav and Ayush. Anubhav checks requests, recent imports and duplicates every Sunday, and Ayush is the backup.</li>
+<li><span class="tag new">v1</span> <strong>Merge duplicates.</strong> The kept work takes both copies' external IDs, titles and relations. Each person's two entries become one, with the highest progress, the latest status, and the rating from their most recent log. Every diary entry moves to the kept work. The duplicate's rows in <code>list_items</code>, <code>user_favourites</code>, <code>franchise_works</code>, <code>viewing_order_steps</code> and <code>work_relations</code> move to the kept work. Where the kept work already has the matching row, the duplicate's row is dropped, and a relation between the two copies is dropped. The duplicate's <code>catalogue_sources</code> rows move to the kept work. Where the kept work already has a row with the same source and source ID, the more recently fetched one is kept. That table has no foreign key, so the merge moves the rows itself. Order revisions store work IDs in their snapshots, so a rollback to a revision saved before the merge would point at the deleted work and fail. The merge therefore also rewrites the duplicate's ID to the kept work's ID in <code>viewing_order_revisions</code> snapshots, in the same transaction. The merge saves a revision and can't be undone in v1, so take a backup before merging on the live database.</li>
+<li><span class="tag new">v1</span> <strong>Recent imports.</strong> Works imported on demand in the last 7 days, listed next to the flagged works.</li>
 <li><span class="tag new">v1</span> <strong>Add missing works.</strong> Title, medium, release date and precision, progress unit and total, cover URL, external IDs, and an optional franchise.</li>
 <li><span class="tag new">v1</span> <strong>Edit editorial content.</strong> A franchise's tagline, creators, highlights, content notes and adaptation map, each change saved as a revision.</li>
 </ul>
@@ -442,8 +444,9 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <li>v1: upgrade to the latest SDK first. Then native screens for everything the website has except editor tools, on the <code>@canon/core</code> API client. Proposed navigation is Expo Router, with routes that mirror the website's.</li>
 <li>Styles come from the website's tokens: the theme colours, Plus Jakarta Sans bundled with the app, and the colour for each medium. Dark mode follows the phone.</li>
 <li>Sharing a year-in-review card and downloading your data use Android's share sheet.</li>
-<li>Package <code>app.canon.mobile</code>. EAS Build makes the APK and EAS Update ships fixes that only change JavaScript. The app talks to the live API.</li>
-<li>CI adds the app to ESLint. Maestro flows run on an emulator before each release.</li>
+<li>Core screens, built first: sign-in (email and Google), home with Up next and the feed, search with import and request, the franchise page, the work page, the log dialog, your diary and profile, and settings with export and account deletion. If Android has slipped at G3, cut in this order: year in review, compare taste, stats, lists, then comments and likes. Testers use the website for anything cut.</li>
+<li>Package <code>app.canon.mobile</code>, named "Canon (beta)". If the package name changes after the beta, testers reinstall the app. Accounts live on the server, so nothing is lost. EAS Build makes the APK and EAS Update ships fixes that only change JavaScript. The app talks to the live API.</li>
+<li>CI adds the app to ESLint. Maestro flows (email sign-in, log a work, Up next, request a work) run on an emulator before each release. Google sign-in is checked by hand on a real phone.</li>
 </ul>
 
 <h3 id="c-sentry">11.10 Sentry <span class="tag new">new</span></h3>
@@ -464,11 +467,13 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <h3 id="c-limits">11.12 Accepted v1 limits</h3>
 <ul>
 <li><strong>A forgotten password can't be reset.</strong> There is no email, so password-only accounts are stuck. Google sign-in is the way around it.</li>
-<li><strong>Emails aren't verified,</strong> and anyone with the link can sign up. Throwaway accounts are possible, and each one gets its own 20 on-demand imports a day (section 8). The repository is public and pages are indexed, so the link will not stay among friends.</li>
+<li><strong>Emails aren't verified,</strong> and anyone with the link can sign up. Throwaway accounts are possible, and each one gets its own 20 on-demand imports a day, up to 300 a day across the site. The repository is public and pages are indexed, so the link will not stay among friends.</li>
 <li><strong>No report or block.</strong> Anubhav removes content by hand.</li>
 <li><strong>Up to a week of data can be lost</strong> if the database fails, because backups are weekly and manual.</li>
-<li><strong>On-demand imports skip the full gate.</strong> They run the row checks and dedupe only, and editors see new works in the flagged list.</li>
-<li><strong>Anime, manga and comics are thinner.</strong> They come from the bulk import and requests only.</li>
+<li><strong>On-demand imports skip the full gate.</strong> They run the row checks and dedupe only, and editors see new works in the recent imports list.</li>
+<li><strong>No way to hide or delete a work.</strong> A bad import stays public. An editor can fix its fields or merge it into the right work. Imports come from real source records, so this should be rare.</li>
+<li><strong>TMDB data has no refresh yet.</strong> TMDB's terms allow 6 months. The refresh job is Phase 2 work and must run before 2027-06-01.</li>
+<li><strong>Manga and comics are thinner.</strong> They come from the bulk import and requests only.</li>
 <li><strong>Vercel Hobby keeps about an hour of logs.</strong> Sentry covers errors after that.</li>
 <li><strong>No iOS app.</strong> iPhone testers use the website.</li>
 </ul>
@@ -495,7 +500,7 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <ul>
 <li>Only <code>backend/db</code> changes the schema. The pipeline writes only to the <code>staging</code> schema, and promotion copies checked rows into the product tables.</li>
 <li>The website and the app never touch the database. They call the API through <code>@canon/core</code>.</li>
-<li>Nobody pushes to <code>main</code>. Each person works on their own branch, and PRs are squash-merged with linear history. <code>main</code> needs one approval and two passing checks: "Typecheck and test (TypeScript)" and "Test (data engineering)". The end-to-end job runs on every PR but isn't required yet.</li>
+<li>Nobody pushes to <code>main</code>. Each person works on their own branch, and PRs are squash-merged with linear history. <code>main</code> needs one approval and three passing checks: "Typecheck and test (TypeScript)", "Test (data engineering)" and "End-to-end test (web)". The end-to-end check became required on 2026-12-06.</li>
 <li>Vercel deploys only from <code>main</code>, so a hosting change can only be checked live after it merges.</li>
 </ul>
 <h3 id="repo-ci">12.3 Checks before merge</h3>
@@ -537,9 +542,9 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <tr><td>All media: identities, franchise links, cross-site IDs</td><td><a href="https://www.wikidata.org/wiki/Wikidata:Licensing">Wikidata</a></td><td>Free, CC0, any use</td><td>No fixed number. Obey 429 and send a User-Agent with a contact</td><td>Not required</td></tr>
 <tr><td>TV, including anime series</td><td><a href="https://www.tvmaze.com/api">TVmaze</a></td><td>Free, CC BY-SA, commercial use allowed</td><td>At least 20 calls per 10 seconds per IP</td><td>Link back to TVmaze. ShareAlike applies</td></tr>
 <tr><td>Synopses</td><td>Wikipedia</td><td>CC BY-SA 4.0</td><td>MediaWiki API with a User-Agent</td><td>Credit and ShareAlike</td></tr>
-<tr><td>Films, TV posters</td><td>TMDB</td><td>Free for non-commercial use. Commercial use needs a written agreement</td><td>Not confirmed</td><td>TMDB logo and "This product uses the TMDB API but is not endorsed or certified by TMDB."</td></tr>
-<tr><td>Games</td><td><a href="https://api-docs.igdb.com/">IGDB</a></td><td>Free for non-commercial use under the Twitch developer agreement. Commercial use needs a partnership</td><td>4 requests per second, 8 open requests</td><td>Not confirmed</td></tr>
-<tr><td>Books, manga and light novel volumes</td><td><a href="https://openlibrary.org/developers/api">Open Library</a></td><td>Free. The APIs must not back a high-traffic commercial service</td><td>1 request per second, 3 with a User-Agent and email</td><td>Not stated</td></tr>
+<tr><td>Films</td><td><a href="https://www.themoviedb.org/api-terms-of-use">TMDB</a></td><td>Free for non-commercial use. Commercial use needs a written agreement. Data may be kept for 6 months at most (section 1.C)</td><td>About 40 requests per second, no daily quota</td><td>TMDB logo in the credits section, less prominent than Canon's own marks, and the notice from section 3 of the API terms</td></tr>
+<tr><td>Games</td><td><a href="https://api-docs.igdb.com/">IGDB</a></td><td>Free for non-commercial use under the Twitch developer agreement. Commercial use needs a partnership. Storing its data is allowed: the IGDB FAQ gives the permission the Twitch agreement asks for</td><td>4 requests per second, 8 open requests</td><td>Not required for non-commercial use. A commercial partnership asks for visible attribution</td></tr>
+<tr><td>Books, manga and light novel volumes</td><td><a href="https://openlibrary.org/developers/api">Open Library</a></td><td>Free. The APIs must not back a high-traffic commercial service</td><td>1 request per second, 3 with a User-Agent and email. Covers by ISBN: 100 per 5 minutes per IP</td><td>A link back is appreciated, not required</td></tr>
 <tr><td>Comics (Phase 2)</td><td><a href="https://www.comics.org/">Grand Comics Database</a></td><td>Free, CC BY-SA 4.0. Cover images are not covered</td><td>Early API, fields may change</td><td>Credit GCD. ShareAlike applies</td></tr>
 </tbody>
 </table>
@@ -548,7 +553,8 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <ul>
 <li>Wikidata is the backbone. Its items carry the TMDB, IGDB, TVmaze and Open Library IDs and the "based on" and "part of the series" links, so works are matched by ID, not by title. IDs come from P4947 (TMDB film), P4983 (TMDB series), P8600 (TVmaze), P5794 (IGDB), P648 (Open Library) and P212 (ISBN-13).</li>
 <li>Every row records its source, ID, fetch time and licence.</li>
-<li>v1 stores image URLs only. Check each source's rules before caching any image.</li>
+<li>v1 stores image URLs only and hotlinks them. TVmaze and Open Library allow hotlinking, TMDB has no rule against it, and IGDB builds image links from its image IDs. Open Library covers load by cover ID or Open Library ID, never by ISBN.</li>
+<li>TMDB data is refreshed within 6 months of its fetch time (section 6).</li>
 <li>Before Canon earns money: sign TMDB's commercial agreement and an IGDB partnership, or replace both.</li>
 </ul>
 </details>
@@ -589,14 +595,14 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 </details>
 
 <details>
-<summary>Appendix E. Sources opened for the old plan</summary>
+<summary>Appendix E. Sources opened for the old plan and for v1</summary>
 <ul>
 <li>AniList <a href="https://docs.anilist.co/guide/terms-of-use">terms of use</a> and <a href="https://docs.anilist.co/guide/rate-limiting">rate limiting</a>. MyAnimeList <a href="https://myanimelist.net/static/apiagreement.html">API agreement</a>.</li>
 <li>TVmaze <a href="https://www.tvmaze.com/api">API</a> and <a href="https://www.tvmaze.com/faq/40/alternate-episodes">alternate episodes</a>. IGDB <a href="https://api-docs.igdb.com/">API docs</a>.</li>
 <li>Open Library <a href="https://openlibrary.org/developers/api">API</a>, <a href="https://openlibrary.org/developers/dumps">dumps</a> and <a href="https://openlibrary.org/developers/licensing">licensing</a>.</li>
 <li>Wikidata <a href="https://www.wikidata.org/wiki/Wikidata:Licensing">licensing</a> and <a href="https://www.wikidata.org/wiki/Wikidata:Data_access">data access</a>. Grand Comics Database <a href="https://www.comics.org/">licence notice</a>.</li>
 <li>MangaDex <a href="https://api.mangadex.org/docs/2-limitations/">limitations</a>. Comic Vine <a href="https://comicvine.gamespot.com/api/">API</a>. <a href="https://www.fandom.com/terms-of-use">Fandom terms of use</a>.</li>
-<li>Not opened, check by hand: TMDB <a href="https://www.themoviedb.org/api-terms-of-use">API terms</a> and <a href="https://developer.themoviedb.org/docs/faq">FAQ</a>, and the <a href="https://www.twitch.tv/p/legal/developer-agreement/">Twitch developer agreement</a> that covers IGDB.</li>
+<li>Opened on 2026-12-06 for v1: TMDB <a href="https://www.themoviedb.org/api-terms-of-use">API terms</a>, <a href="https://developer.themoviedb.org/docs/faq">FAQ</a> and <a href="https://developer.themoviedb.org/docs/rate-limiting">rate limiting</a>, the <a href="https://legal.twitch.com/legal/developer-agreement/">Twitch developer agreement</a> and the <a href="https://api-docs.igdb.com/">IGDB docs and FAQ</a>, and the Open Library <a href="https://openlibrary.org/dev/docs/api/covers">covers API</a>.</li>
 </ul>
 </details>
 
