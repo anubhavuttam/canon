@@ -9,9 +9,9 @@ import { Icon, ICONS, Wordmark } from "./ui";
 const YIELD_TO_SEARCH = "max-sm:group-has-[[data-search]:focus-within]/header:hidden";
 
 /**
- * Top bar: the wordmark on the left; on the right the account menu (opens on hover), search (widens on
- * hover), the theme switch, Log something and Start a list. Signed out, Sign in and Sign up take the
- * account menu's and the buttons' places.
+ * Top bar: the wordmark on the left; on the right, in order, search (widens on hover), the theme switch,
+ * Log something and Start a list (equal widths), and the account menu (opens on hover). Signed out, Sign in
+ * and Sign up take the buttons' and the account menu's places.
  */
 export function SiteHeader({ me }: { me: MeDto | null }) {
   const isEditor = me?.role === "editor" || me?.role === "admin";
@@ -23,51 +23,61 @@ export function SiteHeader({ me }: { me: MeDto | null }) {
         </Link>
 
         <div className="flex min-w-0 items-center gap-1 sm:gap-2">
-          <div className={YIELD_TO_SEARCH}>
-            {me ? (
-              <AccountMenu
-                user={{ username: me.username, displayName: me.displayName, avatarColor: me.avatarColor }}
-                year={new Date().getFullYear()}
-                isEditor={isEditor}
-              />
-            ) : (
-              <Link href="/sign-in" className="flex h-11 items-center rounded-full px-3.5 text-sm font-semibold no-underline hover:bg-ink/[.06]">
-                Sign in
-              </Link>
-            )}
-          </div>
           <HeaderSearch />
           <div className={YIELD_TO_SEARCH}>
             <ThemeToggle />
           </div>
           {me ? (
             <>
-              <Link
-                href="/log"
-                className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-accent px-3.5 text-sm font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent sm:px-4 ${YIELD_TO_SEARCH}`}
-              >
-                <Icon d={ICONS.plus} size={15} strokeWidth={3} />
-                {/* Just "Log" below 768 px, so everything fits beside the wordmark. */}
-                Log<span className="max-md:sr-only"> something</span>
-              </Link>
-              <Link
-                href="/lists/new"
-                aria-label="Start a list"
-                className={`flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-ink/[.06] px-3 text-sm font-semibold no-underline hover:bg-ink/[.1] md:px-4 ${YIELD_TO_SEARCH}`}
-              >
-                <Icon d={ICONS.list} size={16} strokeWidth={2.4} />
-                <span aria-hidden="true" className="max-md:hidden">
-                  Start a list
-                </span>
-              </Link>
+              {/* Two equal columns, so both buttons are as wide as the wider one. Icons only on phones. */}
+              <div className={`grid shrink-0 grid-cols-2 gap-1 sm:gap-2 ${YIELD_TO_SEARCH}`}>
+                <Link
+                  href="/log"
+                  aria-label="Log something"
+                  className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-accent px-3 text-sm font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent sm:px-4"
+                >
+                  <Icon d={ICONS.plus} size={15} strokeWidth={3} />
+                  <span aria-hidden="true" className="max-sm:hidden">
+                    Log<span className="max-md:hidden"> something</span>
+                  </span>
+                </Link>
+                <Link
+                  href="/lists/new"
+                  aria-label="Start a list"
+                  className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-ink/[.06] px-3 text-sm font-semibold no-underline hover:bg-ink/[.1] sm:px-4"
+                >
+                  <Icon d={ICONS.list} size={16} strokeWidth={2.4} />
+                  <span aria-hidden="true" className="max-sm:hidden md:hidden">
+                    List
+                  </span>
+                  <span aria-hidden="true" className="max-md:hidden">
+                    Start a list
+                  </span>
+                </Link>
+              </div>
+              <div className={YIELD_TO_SEARCH}>
+                <AccountMenu
+                  user={{ username: me.username, displayName: me.displayName, avatarColor: me.avatarColor }}
+                  year={new Date().getFullYear()}
+                  isEditor={isEditor}
+                />
+              </div>
             </>
           ) : (
-            <Link
-              href="/sign-up"
-              className={`flex h-11 shrink-0 items-center rounded-full bg-accent px-4 text-sm font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent ${YIELD_TO_SEARCH}`}
-            >
-              Sign up
-            </Link>
+            <>
+              <Link
+                href="/sign-in"
+                className={`flex h-11 items-center rounded-full px-3.5 text-sm font-semibold no-underline hover:bg-ink/[.06] ${YIELD_TO_SEARCH}`}
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/sign-up"
+                className={`flex h-11 shrink-0 items-center rounded-full bg-accent px-4 text-sm font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent ${YIELD_TO_SEARCH}`}
+              >
+                Sign up
+              </Link>
+            </>
           )}
         </div>
       </div>

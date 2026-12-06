@@ -139,7 +139,7 @@ export function AccountMenu({ user, year, isEditor }: { user: User; year: number
     "flex h-11 list-none items-center gap-2 rounded-full py-1.5 pl-1.5 pr-1.5 hover:bg-ink/[.06] focus-visible:outline-offset-[3px] sm:pr-3 [&::-webkit-details-marker]:hidden";
   // The gap above the panel is bridged (before:), so the pointer can cross it without leaving the menu.
   const panelClass =
-    "absolute left-0 top-[calc(100%+8px)] z-40 w-64 origin-top-left rounded-2xl border border-line bg-surface p-1.5 text-sm shadow-[var(--elev-menu)] before:absolute before:inset-x-0 before:-top-3 before:h-3 before:content-['']";
+    "absolute right-0 top-[calc(100%+8px)] z-40 w-64 origin-top-right rounded-2xl border border-line bg-surface p-1.5 text-sm shadow-[var(--elev-menu)] before:absolute before:inset-x-0 before:-top-3 before:h-3 before:content-['']";
   const rowClass = "flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left text-ink no-underline outline-none";
   const tile = (d: string) => (
     <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-ink/[.07]">
