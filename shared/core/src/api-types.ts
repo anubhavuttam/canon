@@ -197,6 +197,11 @@ export interface WorkDetail extends WorkSummary {
   altTitles: { title: string; language: string | null }[];
   relations: (WorkRelationDto & { otherWork: WorkSummary })[];
   franchises: { slug: string; name: string }[];
+  /** Shared reviews, newest first: the latest 4, or up to 100 with reviews=all. */
+  reviews: ReviewDto[];
+  reviewCount: number;
+  /** The 5 newest lists this work is on. */
+  lists: { id: string; title: string; itemCount: number; owner: string }[];
 }
 
 export interface FeedItem {

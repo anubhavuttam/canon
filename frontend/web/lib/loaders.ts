@@ -6,6 +6,6 @@ import { personalApi } from "./api";
  * its generateMetadata both need the same record; React's cache() makes them share one request
  * per page load instead of asking the API twice.
  */
-export const loadWork = cache((slug: string) => personalApi.getWork(slug));
+export const loadWork = cache((slug: string, reviews?: "all") => personalApi.getWork(slug, { reviews }));
 export const loadList = cache((id: string) => personalApi.getList(id));
 export const loadProfile = cache((username: string) => personalApi.profile(username));
