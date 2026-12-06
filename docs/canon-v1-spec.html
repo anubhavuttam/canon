@@ -93,7 +93,7 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <tr><td>How works get in</td><td>Three ways: the bulk import through the quality gate, on-demand import from search, and work requests that editors fulfil.</td></tr>
 <tr><td>Work page</td><td>A page for every work at <code>/work/:slug</code> on web and Android. A browse page for each medium waits for Phase 2.</td></tr>
 <tr><td>Editor tools</td><td>Merge duplicate works, add missing works, edit a franchise's editorial content, and a queue of work requests. Plus chronological drafts from Wikidata series positions.</td></tr>
-<tr><td>Data sources</td><td>TMDB and IGDB run with real keys for posters and covers, under their non-commercial terms. GCD comics, fuzzy matching and a scheduled import are out of v1.</td></tr>
+<tr><td>Data sources</td><td>TMDB and IGDB run with real keys for posters and covers, under their non-commercial terms (still to be read, section 8). GCD comics, fuzzy matching and a scheduled import are out of v1.</td></tr>
 <tr><td>Moderation</td><td>No report or block in v1. Anubhav removes bad content by hand.</td></tr>
 <tr><td>Errors</td><td>Sentry free plan on the website, the API and the Android app. Errors only, with no session replay. Emails, names and review text are removed from events.</td></tr>
 <tr><td>Backups</td><td>Anubhav runs <code>pnpm db:backup</code> against the live database every week and before every schema change. Supabase's free plan has no downloadable backups.</td></tr>
@@ -148,8 +148,8 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <thead><tr><th>Gate</th><th>Date</th><th>Must be true to pass</th></tr></thead>
 <tbody>
 <tr><td>G1</td><td>Sun 2026-12-20</td><td>Expo is on the latest SDK. On Android, sign-in, home, the franchise page and logging work against <code>canon-dev</code>. The web work page is live. Sentry receives errors from the website and the API. Criteria 1, 3, 4, 5 and 6 pass.</td></tr>
-<tr><td>G2</td><td>Sun 2027-01-03</td><td>The bulk import (50 franchises, about 6,000 standalone titles) has run on <code>canon-dev</code>. On-demand import works on the website. Merge and add-work are live for editors. Criteria 7 to 9, 11 and 12 pass.</td></tr>
-<tr><td>G3</td><td>Sun 2027-01-17</td><td>The Android app has every website screen except editor tools. Requests, editorial edits and Wikidata chronological drafts are done. Anubhav decides here what to cut if anything has slipped, and this spec records each cut.</td></tr>
+<tr><td>G2</td><td>Sun 2027-01-03</td><td>The bulk import (50 franchises, about 6,000 standalone titles) has run on <code>canon-dev</code>. On-demand import works on the website. Merge and add-work are live for editors. Criteria 7, 8, 9 and 11 pass.</td></tr>
+<tr><td>G3</td><td>Sun 2027-01-17</td><td>The Android app has every website screen except editor tools. Requests, editorial edits and Wikidata chronological drafts are done. Criteria 10, 12, 13 and 14 pass. Anubhav decides here what to cut if anything has slipped, and this spec records each cut.</td></tr>
 <tr><td>G4</td><td>Sun 2027-01-31</td><td>Every criterion in section 7 passes. The live database has the new catalogue, the APK is shared, and friends are invited.</td></tr>
 </tbody>
 </table>
@@ -225,7 +225,7 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 </ul>
 <h3>What v1 changes</h3>
 <ul>
-<li><strong>Google sign-in on.</strong> Anubhav creates a Google Cloud OAuth client with basic scopes (web, plus Android) and sets <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> for Production in Vercel. Then <code>/api/auth-providers</code> returns <code>{"google":true}</code> and the website shows the button.</li>
+<li><strong>Google sign-in on.</strong> Anubhav creates a Google Cloud OAuth client with basic scopes (web, plus Android) and sets <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> for Production in Vercel. Then <code>/api/auth-providers</code> returns <code>{"google":true}</code> and the website shows the button. A new OAuth consent screen starts in Testing mode, where only test users added by hand can sign in, so it must be published. Check Google's rules for basic scopes at that point.</li>
 <li><strong>Android sign-in.</strong> The app uses Better Auth's Expo plugin. It keeps the session in secure storage and sends it as a cookie header on each API call. Google sign-in opens the system browser and returns to the app through its own URL scheme, which the API lists as a trusted origin.</li>
 <li><strong>No email.</strong> Without a domain, Resend can't deliver to testers. Email verification is out, and "Forgot password" stays as it is: on the live site it sends nothing. A tester who forgets a password-only account's password can't get back in during v1. This is an accepted limit (section 11.12), and testers are told so before they join.</li>
 </ul>
@@ -296,6 +296,7 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <li><strong>Images.</strong> v1 stores source image URLs only. Rules for caching covers and posters still need checking per source.</li>
 <li><strong>Thresholds for very large franchises.</strong> Star Wars, Marvel, Pokémon, Batman and Gundam can each add hundreds of works. Each needs its own <code>min_sitelinks</code> after a first run.</li>
 <li><strong>Required CI checks.</strong> The end-to-end job runs on every PR but is not a required check. Decide at G1 whether to require it.</li>
+<li><strong>A site-wide cap on on-demand imports.</strong> The 20-a-day limit is per account, and sign-up is open with no email check, so throwaway accounts can import without limit and use up TMDB and IGDB quota. Decide before G2 whether to add a total daily cap across all accounts.</li>
 <li><strong>Old Supabase projects.</strong> The projects on Ayush's account were kept as a fallback after the move on 2026-12-06. Delete them once the new ones have run cleanly for a week.</li>
 </ul>
 
@@ -427,7 +428,7 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <h3 id="c-editor">11.8 Editor tools</h3>
 <ul>
 <li>Built: order review, publish, hide, rollback, flagged works, release-date fixes and same-day positions. Every catalogue edit writes <code>catalogue_revisions</code>.</li>
-<li><span class="tag new">v1</span> <strong>Merge duplicates.</strong> The kept work takes both copies' external IDs, titles and relations. Each person's two entries become one, with the highest progress, the latest status, and the rating from their most recent log. Every diary entry moves to the kept work. The duplicate's <code>catalogue_sources</code> rows are deleted, because that table has no foreign key. The merge saves a revision and can't be undone in v1.</li>
+<li><span class="tag new">v1</span> <strong>Merge duplicates.</strong> The kept work takes both copies' external IDs, titles and relations. Each person's two entries become one, with the highest progress, the latest status, and the rating from their most recent log. Every diary entry moves to the kept work. The duplicate's rows in <code>list_items</code>, <code>user_favourites</code>, <code>franchise_works</code>, <code>viewing_order_steps</code> and <code>work_relations</code> move to the kept work. Where the kept work already has the matching row, the duplicate's row is dropped, and a relation between the two copies is dropped. The duplicate's <code>catalogue_sources</code> rows are deleted, because that table has no foreign key. The merge saves a revision and can't be undone in v1, so take a backup before merging on the live database.</li>
 <li><span class="tag new">v1</span> <strong>Add missing works.</strong> Title, medium, release date and precision, progress unit and total, cover URL, external IDs, and an optional franchise.</li>
 <li><span class="tag new">v1</span> <strong>Edit editorial content.</strong> A franchise's tagline, creators, highlights, content notes and adaptation map, each change saved as a revision.</li>
 </ul>
@@ -460,7 +461,7 @@ nav.toc ol { margin: 0; padding-left: 20px; }
 <h3 id="c-limits">11.12 Accepted v1 limits</h3>
 <ul>
 <li><strong>A forgotten password can't be reset.</strong> There is no email, so password-only accounts are stuck. Google sign-in is the way around it.</li>
-<li><strong>Emails aren't verified,</strong> and anyone with the link can sign up. Throwaway accounts are possible.</li>
+<li><strong>Emails aren't verified,</strong> and anyone with the link can sign up. Throwaway accounts are possible, and each one gets its own 20 on-demand imports a day (section 8). The repository is public and pages are indexed, so the link will not stay among friends.</li>
 <li><strong>No report or block.</strong> Anubhav removes content by hand.</li>
 <li><strong>Up to a week of data can be lost</strong> if the database fails, because backups are weekly and manual.</li>
 <li><strong>On-demand imports skip the full gate.</strong> They run the row checks and dedupe only, and editors see new works in the flagged list.</li>
