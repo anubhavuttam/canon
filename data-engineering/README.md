@@ -1,6 +1,6 @@
 # data-engineering
 
-Python pipeline that builds Canon's catalogue from free, openly licensed sources into a checked bundle that `pnpm db:import` stages and promotes. The full design is in [../docs/phase-1-technical-plan.md](../docs/phase-1-technical-plan.md).
+Python pipeline that builds Canon's catalogue from free, openly licensed sources into a checked bundle that `pnpm db:import` stages and promotes. The design and its v1 plan are in [../docs/canon-v1-spec.html](../docs/canon-v1-spec.html), section 6 and appendix B.
 
 ```
 src/canon_data/
