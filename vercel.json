@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
-    "deploymentEnabled": { "**": false, "main": true, "anubhav-covers": true }
+    "deploymentEnabled": { "**": false, "main": true }
   },
   "regions": ["bom1"],
   "images": {
