@@ -139,7 +139,7 @@ export function ListEditor({ list, cancelHref }: { list?: ListDto; cancelHref: s
             {works.map((w, i) => (
               <li key={w.id} className="flex items-center gap-3 border-b border-line py-2">
                 <span className="w-6 flex-none text-center text-sm font-bold tabular-nums text-muted">{i + 1}</span>
-                <ArtTile work={w} badge={null} showTitle={false} rounded="rounded" className="h-12 w-8 shrink-0" />
+                <ArtTile work={w} badge={null} showTitle={false} rounded="rounded" className="h-12 w-8 shrink-0" sizes="32px" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold">{w.title}</span>
                   <span className="block truncate text-[13px] text-muted">{meta(w)}</span>
@@ -191,7 +191,7 @@ export function ListEditor({ list, cancelHref }: { list?: ListDto; cancelHref: s
               const added = chosen.has(w.id);
               return (
                 <li key={w.id} className="flex items-center gap-3 border-b border-line py-2">
-                  <ArtTile work={w} badge={null} showTitle={false} rounded="rounded" className="h-12 w-8 shrink-0" />
+                  <ArtTile work={w} badge={null} showTitle={false} rounded="rounded" className="h-12 w-8 shrink-0" sizes="32px" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold">{w.title}</span>
                     <span className="block truncate text-[13px] text-muted">{meta(w)}</span>
