@@ -52,7 +52,7 @@ export function UpNextPanel({ cards }: { cards: UpNextCard[] }) {
         return (
           <div key={c.franchise.id} className={`flex items-center gap-3 border-t border-line py-2.5 ${busy === c.franchise.id ? "opacity-60" : ""}`}>
             {n ? (
-              <ArtTile work={n.work} badge={null} showTitle={false} rounded="rounded-md" className="h-[54px] w-9 shrink-0" sizes="36px" />
+              <ArtTile work={n.work} badge={null} showTitle={false} rounded="rounded-md" className="h-[54px] w-9 shrink-0" />
             ) : (
               <span className="h-[54px] w-9 shrink-0 rounded-md bg-line" aria-hidden="true" />
             )}

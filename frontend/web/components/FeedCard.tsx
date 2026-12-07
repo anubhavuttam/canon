@@ -98,7 +98,7 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
           {item.kind === "log" && item.work && (
             <div className="mt-4 flex gap-4 rounded-2xl border border-line p-3.5">
               <Link href={item.targetHref} scroll={false} aria-label={`Open ${item.work.title}`} className="shrink-0">
-                <ArtTile work={item.work} badge={null} showTitle={false} rounded="rounded-lg" className="h-24 w-16" sizes="64px" />
+                <ArtTile work={item.work} badge={null} showTitle={false} rounded="rounded-lg" className="h-24 w-16" />
               </Link>
               <div className="min-w-0 flex-1">
                 <div className="flex justify-between gap-2.5">
@@ -151,7 +151,7 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
             <Link href={item.targetHref} className="mt-4 block rounded-2xl border border-line p-4 no-underline hover:border-line-strong hover:shadow-[var(--elev-card)]">
               <div className="grid max-w-[360px] grid-cols-4 gap-2">
                 {item.list.works.map((w) => (
-                  <ArtTile key={w.id} work={w} badge={null} titleSize={10} rounded="rounded-lg" className="aspect-[2/3]" sizes="90px" />
+                  <ArtTile key={w.id} work={w} badge={null} titleSize={10} rounded="rounded-lg" className="aspect-[2/3]" />
                 ))}
               </div>
               <div className="mt-3 text-[15px] font-semibold">{item.list.title}</div>

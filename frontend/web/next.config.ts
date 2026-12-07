@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import { COVER_HOSTS } from "./lib/cover-hosts";
 
 const apiUrl = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
@@ -11,12 +10,7 @@ const nextConfig: NextConfig = {
   // Shared workspace packages ship TypeScript source; Next compiles them.
   transpilePackages: ["@canon/core"],
   images: {
-    remotePatterns: COVER_HOSTS.map((hostname) => ({ protocol: "https" as const, hostname })),
-    // Covers never change at a given address, so keep each resized copy for a month. Fewer widths than
-    // the default means fewer distinct copies to make (Vercel counts each one against the plan).
-    minimumCacheTTL: 60 * 60 * 24 * 31,
-    imageSizes: [32, 64, 96, 128, 192, 256, 384],
-    deviceSizes: [640, 828, 1080],
+    remotePatterns: [],
   },
   // The browser only ever talks to this site. /api/* is passed to the API server, so the
   // sign-in cookie is first-party and no cross-origin cookies or CORS are needed.

@@ -1,7 +1,5 @@
 import { MEDIA_COLORS, MEDIA_ICONS, MEDIA_LABELS, coverColor, type MediaType, type UserSummary, type WorkSummary } from "@canon/core";
-import Image from "next/image";
 import type { ReactNode } from "react";
-import { isOptimizedCover } from "../lib/cover-hosts";
 
 /** The canon wordmark: the name alone, brand red in light and white in dark. `color` pins it (the year card has its own theme). */
 export function Wordmark({ className = "", color }: { className?: string; color?: string }) {
@@ -107,8 +105,6 @@ export function ArtTile({
   titleSize = 17,
   className = "",
   rounded = "rounded-xl",
-  sizes = "(max-width: 640px) 50vw, 240px",
-  priority = false,
   children,
 }: {
   work: Pick<WorkSummary, "slug" | "title" | "type" | "coverUrl">;
@@ -117,10 +113,6 @@ export function ArtTile({
   titleSize?: number;
   className?: string;
   rounded?: string;
-  /** How wide the tile is shown, so the optimizer sends a cover no bigger than that. Default: a grid poster. */
-  sizes?: string;
-  /** Load the cover straight away instead of when it nears the screen: only for the main cover at the top of a page. */
-  priority?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -129,15 +121,8 @@ export function ArtTile({
       style={{ background: coverColor(work.slug) }}
     >
       {work.coverUrl ? (
-        <Image
-          src={work.coverUrl}
-          alt=""
-          fill
-          sizes={sizes}
-          priority={priority}
-          unoptimized={!isOptimizedCover(work.coverUrl)}
-          className="object-cover"
-        />
+        // eslint-disable-next-line @next/next/no-img-element -- covers come from several hosts at fixed sizes; next/image needs each host configured
+        <img src={work.coverUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
       ) : (
         <svg viewBox="0 0 120 180" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full" aria-hidden="true">
           <path d="M0 180v-50h16v-26h14v30h12V90h18v44h14v-24h16v-36h16v106z" fill="rgba(0,0,0,.32)" />
