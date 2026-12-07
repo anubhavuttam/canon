@@ -137,7 +137,15 @@ export default async function FranchisePage({ params, searchParams }: Props) {
                 scroll={false}
                 className={`relative block no-underline ${i === 0 ? "col-span-2 h-[260px] md:col-span-1 md:row-span-2 md:h-auto" : "h-[160px] md:h-auto"}`}
               >
-                <ArtTile work={w} badge={null} showTitle={false} rounded="rounded-none" className="h-full w-full" />
+                <ArtTile
+                  work={w}
+                  badge={null}
+                  showTitle={false}
+                  rounded="rounded-none"
+                  className="h-full w-full"
+                  sizes={i === 0 ? "(max-width: 768px) 100vw, 540px" : "(max-width: 768px) 50vw, 270px"}
+                  priority
+                />
                 <span className="absolute bottom-3 left-3.5 text-white [text-shadow:0_1px_6px_rgba(0,0,0,.4)]">
                   <span className="block text-[11px] font-semibold opacity-90">
                     {[MEDIA_LABELS[w.type], w.releaseYear, relationText(f, w.id) === "The original" ? "Original" : null].filter(Boolean).join(" · ")}

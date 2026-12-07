@@ -1,9 +1,21 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
-    "deploymentEnabled": { "**": false, "main": true }
+    "deploymentEnabled": { "**": false, "main": true, "anubhav-covers": true }
   },
   "regions": ["bom1"],
+  "images": {
+    "sizes": [32, 64, 96, 128, 192, 256, 384, 640, 828, 1080],
+    "remotePatterns": [
+      { "protocol": "https", "hostname": "covers.openlibrary.org" },
+      { "protocol": "https", "hostname": "static.tvmaze.com" },
+      { "protocol": "https", "hostname": "image.tmdb.org" },
+      { "protocol": "https", "hostname": "images.igdb.com" }
+    ],
+    "minimumCacheTTL": 2678400,
+    "formats": ["image/webp"],
+    "qualities": [75]
+  },
   "services": {
     "web": {
       "root": "frontend/web",

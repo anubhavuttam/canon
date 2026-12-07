@@ -86,7 +86,7 @@ export default async function WorkPage({ params, searchParams }: Props) {
 
         <div className="mt-7 flex flex-wrap items-start gap-16">
           <div className="flex min-w-0 flex-[999_1_560px] flex-wrap gap-8">
-            <ArtTile work={work} titleSize={18} className="aspect-[2/3] w-full max-w-[260px] flex-[1_1_220px]" />
+            <ArtTile work={work} titleSize={18} className="aspect-[2/3] w-full max-w-[260px] flex-[1_1_220px]" sizes="260px" priority />
             <div className="flex min-w-0 flex-[999_1_280px] flex-col gap-5">
               {work.synopsis && <p className="m-0 text-base leading-relaxed">{work.synopsis}</p>}
               {work.franchises.map((f) => (

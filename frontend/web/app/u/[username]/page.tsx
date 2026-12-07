@@ -183,7 +183,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
               <div className="grid grid-cols-4 gap-2.5 sm:gap-3">
                 {profile.favourites.map((w) => (
                   <Link key={w.id} href={`/work/${w.slug}`} className="flex flex-col gap-1.5 no-underline" title={w.title}>
-                    <ArtTile work={w} badge={null} titleSize={12} rounded="rounded-lg" className="aspect-[2/3] transition-shadow hover:shadow-[var(--elev-card)]" />
+                    <ArtTile work={w} badge={null} titleSize={12} rounded="rounded-lg" className="aspect-[2/3] transition-shadow hover:shadow-[var(--elev-card)]" sizes="(max-width: 640px) 25vw, 160px" />
                     <span className="text-[11px] text-muted">{MEDIA_LABELS[w.type]}</span>
                   </Link>
                 ))}
@@ -207,7 +207,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                 {recent.map(({ work, entry }) => (
                   <li key={work.id}>
                     <Link href={`/work/${work.slug}`} className="flex flex-col gap-1.5 no-underline" title={work.title}>
-                      <ArtTile work={work} badge={null} titleSize={12} rounded="rounded-lg" className="aspect-[2/3] transition-shadow hover:shadow-[var(--elev-card)]" />
+                      <ArtTile work={work} badge={null} titleSize={12} rounded="rounded-lg" className="aspect-[2/3] transition-shadow hover:shadow-[var(--elev-card)]" sizes="(max-width: 640px) 25vw, 160px" />
                       <span className="truncate text-xs text-muted">
                         {entry.rating != null ? <Stars score={entry.rating} /> : statusLabel(entry.status, work.type)}
                       </span>
@@ -234,7 +234,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                 {reviews.map((e) => (
                   <li key={e.id} className="flex gap-4 border-b border-line py-4 first:pt-1 last:border-b-0">
                     <Link href={`/work/${e.work.slug}`} className="shrink-0" tabIndex={-1} aria-hidden="true">
-                      <ArtTile work={e.work} badge={null} showTitle={false} rounded="rounded-md" className="h-[84px] w-14" />
+                      <ArtTile work={e.work} badge={null} showTitle={false} rounded="rounded-md" className="h-[84px] w-14" sizes="56px" />
                     </Link>
                     <div className="min-w-0 flex-1">
                       <h3 className="m-0 text-lg font-bold leading-snug">
@@ -318,7 +318,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                       <Link href={`/lists/${l.id}`} className="block rounded-2xl border border-line p-4 no-underline hover:border-line-strong hover:shadow-[var(--elev-card)]">
                         <div className="grid grid-cols-4 gap-2">
                           {l.works.map((w) => (
-                            <ArtTile key={w.id} work={w} badge={null} titleSize={10} rounded="rounded-lg" className="aspect-[2/3]" />
+                            <ArtTile key={w.id} work={w} badge={null} titleSize={10} rounded="rounded-lg" className="aspect-[2/3]" sizes="96px" />
                           ))}
                         </div>
                         <div className="mt-3 truncate text-[15px] font-semibold">{l.title}</div>
@@ -392,6 +392,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                     showTitle={false}
                     rounded="rounded-md"
                     className={`aspect-[2/3] w-1/4 shrink-0 shadow-[0_0_0_2px_var(--color-paper),2px_0_10px_rgb(0_0_0/0.25)] [&:not(:first-child)]:-ml-[6.25%] ${STACK[i]}`}
+                    sizes="64px"
                   />
                 ))}
               </Link>
