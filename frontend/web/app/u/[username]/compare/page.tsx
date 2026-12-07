@@ -45,7 +45,7 @@ export default async function ComparePage({ params }: Props) {
           <ul className="flex flex-col">
             {data.both.map((b) => (
               <li key={b.work.id} className="flex items-center gap-4 border-b border-line py-2.5">
-                <ArtTile work={b.work} badge={null} showTitle={false} rounded="rounded" className="h-12 w-8 shrink-0" />
+                <ArtTile work={b.work} badge={null} showTitle={false} rounded="rounded" className="h-12 w-8 shrink-0" sizes="32px" />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-semibold">{b.work.title}</div>
                   <div className="text-[13px] text-muted">{MEDIA_LABELS[b.work.type]}</div>
@@ -72,7 +72,7 @@ export default async function ComparePage({ params }: Props) {
             {data.onlyThem.map((w) => (
               <li key={w.id}>
                 <Link href={`/work/${w.slug}`} className="flex flex-col gap-2 no-underline">
-                  <ArtTile work={w} className="aspect-[2/3]" titleSize={14} />
+                  <ArtTile work={w} className="aspect-[2/3]" titleSize={14} sizes="(max-width: 640px) 33vw, 160px" />
                   <span className="text-sm font-semibold">{w.title}</span>
                 </Link>
               </li>

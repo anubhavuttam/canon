@@ -76,7 +76,7 @@ export default async function DiaryPage({ params, searchParams }: Props) {
                 <span className="block text-[11px] text-muted">{e.loggedOn.slice(0, 4)}</span>
               </span>
               <Link href={`/log/${e.work.slug}`} className="shrink-0">
-                <ArtTile work={e.work} badge={null} showTitle={false} rounded="rounded" className="h-12 w-8" />
+                <ArtTile work={e.work} badge={null} showTitle={false} rounded="rounded" className="h-12 w-8" sizes="32px" />
               </Link>
               <span className="min-w-0 flex-1">
                 <Link href={`/log/${e.work.slug}`} className="block truncate text-sm font-semibold no-underline">

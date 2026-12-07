@@ -223,7 +223,7 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
 
         <div className="flex flex-wrap gap-8 px-7 pb-2 pt-7">
           <div className="flex max-w-[260px] flex-[1_1_220px] flex-col gap-3.5">
-            <ArtTile work={work} titleSize={18} className="aspect-[2/3]" />
+            <ArtTile work={work} titleSize={18} className="aspect-[2/3]" sizes="260px" priority />
             <div>
               <Link href={`/work/${work.slug}`} onClick={guardLeave} className="block text-lg font-bold no-underline">
                 {work.title}
