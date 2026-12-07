@@ -128,7 +128,7 @@ export function YearCard({ data }: { data: YearInReviewDto }) {
         {data.topFranchise && (
           <div className="mt-8 flex items-center gap-[18px] rounded-2xl p-[17px]" style={{ background: c.panel }}>
             {data.topFranchise.cover && (
-              <ArtTile work={data.topFranchise.cover} badge={null} showTitle={false} rounded="rounded-[9px]" className="h-[135px] w-[90px] shrink-0" sizes="90px" />
+              <ArtTile work={data.topFranchise.cover} badge={null} showTitle={false} rounded="rounded-[9px]" className="h-[135px] w-[90px] shrink-0" />
             )}
             <div className="min-w-0 flex-1">
               <div className="text-[13px] font-bold" style={{ color: c.muted }}>
