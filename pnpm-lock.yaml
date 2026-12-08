@@ -173,9 +173,15 @@ importers:
       '@canon/core':
         specifier: workspace:*
         version: link:../../shared/core
+      '@expo-google-fonts/inter':
+        specifier: ^0.4.2
+        version: 0.4.2
       expo:
         specifier: ~58.1.1
         version: 58.1.1(@babel/core@7.29.16)(@expo/dom-webview@58.0.2)(react-dom@19.3.1(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+      expo-font:
+        specifier: ~58.0.12
+        version: 58.0.12(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
       expo-status-bar:
         specifier: ~58.0.5
         version: 58.0.5(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
@@ -185,6 +191,9 @@ importers:
       react-native:
         specifier: ~0.88.1
         version: 0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0)
+      react-native-safe-area-context:
+        specifier: ~5.11.1
+        version: 5.11.1(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
     devDependencies:
       '@babel/core':
         specifier: ^7.25.0
@@ -1269,6 +1278,9 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@expo-google-fonts/inter@0.4.2':
+    resolution: {integrity: sha512-syfiImMaDmq7cFi0of+waE2M4uSCyd16zgyWxdPOY7fN2VBmSLKEzkfbZgeOjJq61kSqPBNNtXjggiQiSD6gMQ==}
 
   '@expo/cli@58.1.23':
     resolution: {integrity: sha512-MasERAE2h9raacYvTJHwmNA6lyH9b+EXdhrHHpVpqbJnciT0AxnO38Y+DeiRvHA6McchFTcdm+4IkBJW0jTQMA==}
@@ -4660,6 +4672,12 @@ packages:
   react-is@18.3.1:
     resolution: {integrity: sha512-/LLMVyas0ljjAtoYiPqYiL8VWXzUUdThrmU5+n20DZv+a+ClRoevUzw5JxU+Ieh5/c87ytoTBV9G1FiKfNJdmg==}
 
+  react-native-safe-area-context@5.11.1:
+    resolution: {integrity: sha512-yCltXXwhwp42vMqfhAsH5BWgAysbLNgwfn3PDwNpOn/CgwfM+eMWgScZIbHbMzJYNLi5bKJEOIUEG4RwKNiECA==}
+    peerDependencies:
+      react: '*'
+      react-native: '*'
+
   react-native@0.88.1:
     resolution: {integrity: sha512-wajWcLZ93GCN7k4Uwh4CS4L2Ah8ohcvkOXnvIYmh4Yvuqho5j3APZ9qozK+nQrHWSgauq4h8D3HN5DKK84SrHA==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
@@ -6296,6 +6314,8 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@expo-google-fonts/inter@0.4.2': {}
 
   '@expo/cli@58.1.23(@expo/dom-webview@58.0.2)(expo-constants@58.0.16(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(typescript@6.0.3))(expo-font@58.0.12(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(expo@58.1.1)(react-dom@19.3.1(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)':
     dependencies:
@@ -10046,6 +10066,11 @@ snapshots:
       scheduler: 0.28.0
 
   react-is@18.3.1: {}
+
+  react-native-safe-area-context@5.11.1(react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0))(react@19.3.0):
+    dependencies:
+      react: 19.3.0
+      react-native: 0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0)
 
   react-native@0.88.1(@babel/core@7.29.16)(@types/react@19.3.3)(react@19.3.0):
     dependencies:
