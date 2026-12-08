@@ -33,7 +33,7 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
     });
   };
 
-  const input = `w-full rounded-2xl px-4 py-3 text-[15px] font-normal ${FIELD}`;
+  const input = `w-full rounded-lg px-4 py-3 text-[15px] font-normal ${FIELD}`;
   return (
     <form
       className={`flex flex-col gap-8 ${pending ? "opacity-70" : ""}`}
@@ -43,7 +43,7 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
       }}
     >
       <section className="flex flex-col gap-4">
-        <h2 className="m-0 text-xl font-bold">Profile</h2>
+        <h2 className="m-0 text-xl font-semibold">Profile</h2>
         <label className="flex flex-col gap-1.5 text-sm font-semibold">
           Display name
           <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={80} className={input} />
@@ -56,7 +56,7 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="m-0 text-xl font-bold">Favourite four</h2>
+        <h2 className="m-0 text-xl font-semibold">Favourite four</h2>
         <p className="m-0 text-sm text-muted">Shown on your profile. Pick from what you&apos;ve logged.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {favs.map((id, i) => (
@@ -80,7 +80,7 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="m-0 text-xl font-bold">Rating scale</h2>
+        <h2 className="m-0 text-xl font-semibold">Rating scale</h2>
         <p className="m-0 text-sm text-muted">Ratings are always saved out of 100; this is how you see and enter them.</p>
         <div role="radiogroup" aria-label="Rating scale" className="flex flex-wrap gap-2">
           {RATING_SCALES.map((s) => (
@@ -90,7 +90,7 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
               role="radio"
               aria-checked={scale === s}
               onClick={() => setScale(s)}
-              className={`h-11 rounded-full px-[18px] text-sm font-semibold ${scale === s ? "bg-ink text-paper" : "bg-ink/[.06] hover:bg-ink/[.1]"}`}
+              className={`h-11 rounded-full px-[18px] text-sm font-semibold ${scale === s ? "bg-ink text-paper" : "inset-ring inset-ring-line-strong hover:inset-ring-ink"}`}
             >
               {RATING_SCALE_LABELS[s]} <span className="font-normal opacity-80">({scoreOnScale(80, s)})</span>
             </button>
@@ -99,7 +99,7 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="m-0 text-xl font-bold">Spoilers</h2>
+        <h2 className="m-0 text-xl font-semibold">Spoilers</h2>
         <label className="flex min-h-11 w-fit items-center gap-3">
           <input type="checkbox" role="switch" checked={spoilerSafe} onChange={(e) => setSpoilerSafe(e.target.checked)} className={SWITCH} />
           <span className="font-semibold">Spoiler-safe mode</span>
@@ -108,7 +108,7 @@ export function SettingsForm({ me, logged }: { me: MeDto; logged: WorkSummary[] 
       </section>
 
       <div className="flex items-center gap-4 border-t border-line pt-6">
-        <button type="submit" disabled={pending} className="h-12 rounded-full bg-accent px-7 text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:hover:bg-accent">
+        <button type="submit" disabled={pending} className="h-12 rounded-lg bg-accent px-7 text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:hover:bg-accent">
           {pending ? "Saving…" : "Save settings"}
         </button>
         {message && (

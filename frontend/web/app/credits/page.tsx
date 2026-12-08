@@ -45,7 +45,7 @@ const SOURCES: Source[] = [
 export default function CreditsPage() {
   return (
     <main className="mx-auto max-w-[720px] px-6 pb-16 pt-10">
-      <h1 className="mb-3 mt-0 text-[30px] font-bold tracking-[-0.025em]">Credits</h1>
+      <h1 className="mb-3 mt-0 text-[28px] font-bold">Credits</h1>
       <p className="mb-8 mt-0 text-[15px] leading-relaxed text-muted">
         canon&apos;s catalogue is built from open data. Every work keeps a record of which source each detail came from, so it can be credited
         here.
@@ -54,7 +54,7 @@ export default function CreditsPage() {
       <ul className="m-0 flex list-none flex-col gap-4 p-0">
         {SOURCES.map((s) => (
           <li key={s.name} className="rounded-2xl border border-line bg-surface p-6">
-            <h2 className="m-0 text-xl font-bold">
+            <h2 className="m-0 text-xl font-semibold">
               <a href={s.url} rel="noopener">
                 {s.name}
               </a>
@@ -76,7 +76,7 @@ export default function CreditsPage() {
         ))}
       </ul>
 
-      <h2 className="mb-2 mt-10 text-xl font-bold">Everything else</h2>
+      <h2 className="mb-2 mt-10 text-xl font-semibold">Everything else</h2>
       <p className="m-0 text-[15px] leading-relaxed">
         Franchise write-ups and notes are by the canon team, and chronological orders go live only after an editor approves them. Works without
         a cover show a placeholder until licensed artwork is added. See also the <Link href="/privacy">privacy policy</Link>.

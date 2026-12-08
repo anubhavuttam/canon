@@ -43,10 +43,10 @@ export function DeleteAccount({ me }: { me: Pick<MeDto, "username" | "hasPasswor
     setError(null);
   };
 
-  const input = `w-full rounded-2xl px-4 py-3 text-[15px] font-normal ${FIELD}`;
+  const input = `w-full rounded-lg px-4 py-3 text-[15px] font-normal ${FIELD}`;
   return (
     <section aria-labelledby="h-delete" className="mt-12 flex flex-col gap-3 border-t border-line pt-8">
-      <h2 id="h-delete" className="m-0 text-xl font-bold">
+      <h2 id="h-delete" className="m-0 text-xl font-semibold">
         Delete account
       </h2>
       <p className="m-0 text-sm text-muted">
@@ -55,7 +55,7 @@ export function DeleteAccount({ me }: { me: Pick<MeDto, "username" | "hasPasswor
       </p>
 
       {!open ? (
-        <button type="button" onClick={() => setOpen(true)} className="h-11 w-fit rounded-full bg-ink/[.06] px-[18px] text-sm font-semibold hover:bg-ink/[.1]">
+        <button type="button" onClick={() => setOpen(true)} className="h-11 w-fit rounded-lg bg-surface inset-ring inset-ring-ink px-[18px] text-sm font-semibold hover:bg-soft">
           Delete account…
         </button>
       ) : (
@@ -96,11 +96,11 @@ export function DeleteAccount({ me }: { me: Pick<MeDto, "username" | "hasPasswor
             <button
               type="submit"
               disabled={pending || !ready}
-              className="h-12 rounded-full bg-accent px-7 text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:hover:bg-accent"
+              className="h-12 rounded-lg bg-accent px-7 text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:hover:bg-accent"
             >
               {pending ? "Deleting…" : "Delete my account"}
             </button>
-            <button type="button" onClick={cancel} disabled={pending} className="h-12 rounded-full bg-ink/[.06] px-7 text-[15px] font-semibold hover:bg-ink/[.1]">
+            <button type="button" onClick={cancel} disabled={pending} className="h-12 rounded-lg bg-surface inset-ring inset-ring-ink px-7 text-[15px] font-semibold hover:bg-soft">
               Cancel
             </button>
           </div>

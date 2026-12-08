@@ -117,7 +117,7 @@ export default async function FranchisePage({ params, searchParams }: Props) {
       <main id="top" className="mx-auto max-w-[1120px] px-6 pb-16 pt-7">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="m-0 text-[30px] font-bold tracking-[-0.025em]">{f.name}</h1>
+            <h1 className="m-0 text-[28px] font-bold">{f.name}</h1>
             <p className="mt-1.5 text-sm text-muted">
               {["Franchise", `${f.works.length} works`, years, mediaList(f.media)].filter(Boolean).join(" · ")}
             </p>
@@ -150,7 +150,7 @@ export default async function FranchisePage({ params, searchParams }: Props) {
                   <span className="block text-[11px] font-semibold opacity-90">
                     {[MEDIA_LABELS[w.type], w.releaseYear, relationText(f, w.id) === "The original" ? "Original" : null].filter(Boolean).join(" · ")}
                   </span>
-                  <span className={`block font-extrabold ${i === 0 ? "text-2xl" : "text-[15px] font-bold"}`}>{shortTitle(w.title, f.name)}</span>
+                  <span className={`block font-bold ${i === 0 ? "text-2xl" : "text-[15px] font-bold"}`}>{shortTitle(w.title, f.name)}</span>
                 </span>
               </Link>
             ))}
@@ -240,7 +240,7 @@ export default async function FranchisePage({ params, searchParams }: Props) {
                     <Link
                       href={logHref(nextStep.work)}
                       scroll={false}
-                      className="mt-4 flex h-12 w-full items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-on-accent no-underline hover:text-on-accent hover:bg-accent-hover"
+                      className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-accent text-[15px] font-semibold text-on-accent no-underline hover:text-on-accent hover:bg-accent-hover"
                     >
                       Log {shortTitle(nextStep.work.title, f.name)}
                     </Link>
@@ -302,7 +302,7 @@ export default async function FranchisePage({ params, searchParams }: Props) {
                   aria-current={sel ? "page" : undefined}
                   href={withParams(here, current, { medium: m }) + "#works"}
                   scroll={false}
-                  className={`flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold no-underline ${sel ? "bg-ink text-paper hover:text-paper" : "bg-ink/[.06] hover:bg-ink/[.1]"}`}
+                  className={`flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold no-underline ${sel ? "bg-ink text-paper hover:text-paper" : "inset-ring inset-ring-line-strong hover:inset-ring-ink"}`}
                 >
                   {m ? MEDIA_PLURALS[m] : "All"} <span className="font-medium opacity-60">{n}</span>
                 </Link>
@@ -324,7 +324,7 @@ export default async function FranchisePage({ params, searchParams }: Props) {
                       className={`aspect-[2/3] transition group-hover:shadow-lg ${isNext ? "ring-[3px] ring-accent ring-offset-2 ring-offset-paper" : ""}`}
                     >
                       <span
-                        className={`absolute right-2.5 top-2.5 grid h-7 min-w-7 place-items-center rounded-full px-1.5 text-xs font-extrabold ${
+                        className={`absolute right-2.5 top-2.5 grid h-7 min-w-7 place-items-center rounded-full px-1.5 text-xs font-bold ${
                           s.state === "done" ? "bg-ink text-paper" : isNext ? "bg-accent text-on-accent" : "bg-surface/90 text-ink backdrop-blur-sm"
                         }`}
                         aria-label={s.state === "done" ? `Step ${i + 1}, done` : `Step ${i + 1}`}
@@ -469,7 +469,7 @@ export default async function FranchisePage({ params, searchParams }: Props) {
             <Link
               href={withParams(here, current, { reviews: "all" }) + "#reviews"}
               scroll={false}
-              className="mt-8 inline-flex h-12 items-center rounded-full bg-ink/[.06] px-6 text-[15px] font-semibold no-underline hover:bg-ink/[.1]"
+              className="mt-8 inline-flex h-12 items-center rounded-lg bg-surface inset-ring inset-ring-ink px-6 text-[15px] font-semibold no-underline hover:bg-soft"
             >
               Show all {f.reviewCount} reviews
             </Link>

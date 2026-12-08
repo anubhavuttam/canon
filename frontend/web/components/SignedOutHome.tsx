@@ -7,7 +7,7 @@ export function SignedOutHome({ franchises }: { franchises: FranchiseSummary[] |
   return (
     <main className="mx-auto max-w-[1120px] px-6 pb-16 pt-14">
       <section className="max-w-[720px]">
-        <h1 className="m-0 text-[38px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[52px]">
+        <h1 className="m-0 text-[34px] font-bold leading-[1.1] tracking-[-0.025em] sm:text-[44px]">
           Every version of the stories you love, in one place.
         </h1>
         <p className="mb-0 mt-5 max-w-[600px] text-[17px] leading-relaxed text-muted">
@@ -17,13 +17,13 @@ export function SignedOutHome({ franchises }: { franchises: FranchiseSummary[] |
         <div className="mt-7 flex flex-wrap gap-3">
           <Link
             href="/sign-up"
-            className="group inline-flex h-12 items-center gap-2 rounded-full bg-accent pl-6 pr-5 text-[15px] font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent"
+            className="group inline-flex h-12 items-center gap-2 rounded-lg bg-accent pl-6 pr-5 text-[15px] font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent"
           >
             Create an account
             <Icon d={ICONS.arrow} size={16} strokeWidth={2.5} className="transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
           </Link>
-          {/* The quieter way in: a soft pill, no outline. */}
-          <Link href="/sign-in" className="inline-flex h-12 items-center rounded-full bg-ink/[.06] px-6 text-[15px] font-semibold no-underline hover:bg-ink/[.1]">
+          {/* The quieter way in: white, outlined in ink. */}
+          <Link href="/sign-in" className="inline-flex h-12 items-center rounded-lg bg-surface inset-ring inset-ring-ink px-6 text-[15px] font-semibold no-underline hover:bg-soft">
             Sign in
           </Link>
         </div>

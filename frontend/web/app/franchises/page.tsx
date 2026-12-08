@@ -16,7 +16,7 @@ export default async function FranchisesPage({ searchParams }: Props) {
     <>
       <MediumNav label="Filter franchises by medium" active={medium} href={(m) => (m ? `/franchises?medium=${m}` : "/franchises")} />
       <main className="mx-auto max-w-[1120px] px-6 pb-16 pt-8">
-        <h1 className="mb-6 mt-0 text-[30px] font-bold tracking-[-0.025em]">
+        <h1 className="mb-6 mt-0 text-[28px] font-bold">
           Franchises{medium ? ` with ${MEDIA_PLURALS[medium].toLowerCase()}` : ""}
         </h1>
         {list === null && <p className="text-muted">Can&apos;t reach the API. Is it running?</p>}

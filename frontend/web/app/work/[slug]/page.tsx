@@ -74,7 +74,7 @@ export default async function WorkPage({ params, searchParams }: Props) {
       <main id="top" className="mx-auto max-w-[1120px] px-6 pb-16 pt-7">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="m-0 text-[30px] font-bold tracking-[-0.025em]">{work.title}</h1>
+            <h1 className="m-0 text-[28px] font-bold">{work.title}</h1>
             <p className="mt-1.5 text-sm text-muted">
               {[MEDIA_LABELS[work.type], work.releaseYear, describeUnits(work.progressUnit, work.totalUnits)].filter(Boolean).join(" · ")}
             </p>
@@ -159,7 +159,7 @@ export default async function WorkPage({ params, searchParams }: Props) {
             <Link
               href={logHref}
               scroll={false}
-              className="mt-4 flex h-12 w-full items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-on-accent no-underline hover:text-on-accent hover:bg-accent-hover"
+              className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-accent text-[15px] font-semibold text-on-accent no-underline hover:text-on-accent hover:bg-accent-hover"
             >
               {entry ? "Edit your log" : `Log ${work.title}`}
             </Link>
@@ -194,7 +194,7 @@ export default async function WorkPage({ params, searchParams }: Props) {
             <Link
               href={withParams(here, current, { reviews: "all" }) + "#reviews"}
               scroll={false}
-              className="mt-8 inline-flex h-12 items-center rounded-full bg-ink/[.06] px-6 text-[15px] font-semibold no-underline hover:bg-ink/[.1]"
+              className="mt-8 inline-flex h-12 items-center rounded-lg bg-surface inset-ring inset-ring-ink px-6 text-[15px] font-semibold no-underline hover:bg-soft"
             >
               Show all {work.reviewCount} reviews
             </Link>

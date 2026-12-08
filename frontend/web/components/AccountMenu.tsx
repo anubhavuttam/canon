@@ -136,7 +136,7 @@ export function AccountMenu({ user, year, isEditor }: { user: User; year: number
     </>
   );
   const triggerClass =
-    "flex h-11 list-none items-center gap-2 rounded-full py-1.5 pl-1.5 pr-1.5 hover:bg-ink/[.06] focus-visible:outline-offset-[3px] sm:pr-3 [&::-webkit-details-marker]:hidden";
+    "flex h-11 list-none items-center gap-2 rounded-full border border-line-strong bg-surface py-1 pl-1 pr-1 hover:shadow-[var(--elev-pill)] aria-expanded:shadow-[var(--elev-pill)] focus-visible:outline-offset-[3px] sm:pr-3 [&::-webkit-details-marker]:hidden";
   // The gap above the panel is bridged (before:), so the pointer can cross it without leaving the menu.
   const panelClass =
     "absolute right-0 top-[calc(100%+8px)] z-40 w-64 origin-top-right rounded-2xl border border-line bg-surface p-1.5 text-sm shadow-[var(--elev-menu)] before:absolute before:inset-x-0 before:-top-3 before:h-3 before:content-['']";
@@ -209,7 +209,7 @@ export function AccountMenu({ user, year, isEditor }: { user: User; year: number
           else setOpen(true);
         }}
         onKeyDown={onButtonKeyDown}
-        className={`${triggerClass} aria-expanded:bg-ink/[.06]`}
+        className={triggerClass}
       >
         {trigger}
       </button>

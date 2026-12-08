@@ -7,7 +7,7 @@ import { browserApi } from "../lib/browser-api";
 import { errorMessage } from "../lib/errors";
 import { Icon, ICONS, TEXT_LINK } from "./ui";
 
-const linkButton = "flex h-10 items-center gap-2 rounded-full bg-ink/[.06] px-4 text-sm font-semibold hover:bg-ink/[.1] disabled:opacity-60";
+const linkButton = "flex h-10 items-center gap-2 rounded-lg bg-surface inset-ring inset-ring-ink px-4 text-sm font-semibold hover:bg-soft disabled:opacity-60";
 
 export function ShareButton({ title }: { title: string }) {
   const [copied, setCopied] = useState(false);

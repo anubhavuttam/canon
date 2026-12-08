@@ -4,9 +4,9 @@ import { useRef } from "react";
 import { Icon, ICONS } from "./ui";
 
 /**
- * The header's search: a round icon button that widens into a search field while the pointer is over it,
- * while it has focus, or while it holds text. The field's width animates, so the other header items slide
- * over to make room. Phones have no hover, so a tap opens it, and the other items step aside (SiteHeader).
+ * The header's search: a round Rausch search button (the search orb) that widens into a pill-shaped field
+ * while the pointer is over it, while it has focus, or while it holds text. The field's width animates, so
+ * the other header items slide over to make room. Phones have no hover, so a tap opens it, and the other items step aside (SiteHeader).
  */
 export function HeaderSearch() {
   const input = useRef<HTMLInputElement>(null);
@@ -30,7 +30,7 @@ export function HeaderSearch() {
           name="q"
           placeholder="Search any story"
           autoComplete="off"
-          className="h-full min-w-0 flex-1 border-0 bg-transparent pl-4 pr-10 text-sm text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+          className="h-full min-w-0 flex-1 border-0 bg-transparent pl-4 pr-12 text-sm text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
         />
         <button
           type="submit"
@@ -42,9 +42,9 @@ export function HeaderSearch() {
               input.current?.focus();
             }
           }}
-          className="absolute right-0 top-0 grid h-[42px] w-[42px] place-items-center rounded-full text-ink group-hover/search:text-muted"
+          className="absolute right-[3px] top-[3px] grid h-9 w-9 place-items-center rounded-full bg-accent text-on-accent hover:bg-accent-hover"
         >
-          <Icon d={ICONS.search} size={18} strokeWidth={2.4} />
+          <Icon d={ICONS.search} size={16} strokeWidth={2.8} />
         </button>
       </label>
     </form>

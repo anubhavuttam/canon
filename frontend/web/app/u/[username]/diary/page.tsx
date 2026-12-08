@@ -43,7 +43,7 @@ export default async function DiaryPage({ params, searchParams }: Props) {
       <p className="m-0 text-sm text-muted">
         <Link href={`/u/${user.username}`}>@{user.username}</Link>
       </p>
-      <h1 className="mb-0 mt-1 text-[30px] font-bold tracking-[-0.025em]">{own ? "Your diary" : "Diary"}</h1>
+      <h1 className="mb-0 mt-1 text-[28px] font-bold">{own ? "Your diary" : "Diary"}</h1>
       {own && (
         <p className="mb-0 mt-1.5 text-[15px] text-muted">
           Everything you&apos;ve logged, newest first. Edit an entry to fix its date or review, or delete it.
@@ -72,7 +72,7 @@ export default async function DiaryPage({ params, searchParams }: Props) {
             <li key={e.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-3 border-b border-line py-3">
               <span className="w-10 flex-none text-center">
                 <span className="block text-[11px] font-bold text-muted">{MONTHS[Number(e.loggedOn.slice(5, 7)) - 1]}</span>
-                <span className="block text-lg font-extrabold">{Number(e.loggedOn.slice(8, 10))}</span>
+                <span className="block text-lg font-bold">{Number(e.loggedOn.slice(8, 10))}</span>
                 <span className="block text-[11px] text-muted">{e.loggedOn.slice(0, 4)}</span>
               </span>
               <Link href={`/log/${e.work.slug}`} className="shrink-0">
@@ -97,14 +97,14 @@ export default async function DiaryPage({ params, searchParams }: Props) {
       {(page > 1 || diary.nextPage) && diary.entries.length > 0 && (
         <nav aria-label="Diary pages" className="mt-6 flex justify-between gap-3">
           {page > 1 ? (
-            <Link href={pageHref(page - 1)} className="flex h-11 items-center rounded-full bg-ink/[.06] px-5 text-sm font-semibold no-underline hover:bg-ink/[.1]">
+            <Link href={pageHref(page - 1)} className="flex h-11 items-center rounded-lg bg-surface inset-ring inset-ring-ink px-5 text-sm font-semibold no-underline hover:bg-soft">
               Newer
             </Link>
           ) : (
             <span />
           )}
           {diary.nextPage && (
-            <Link href={pageHref(diary.nextPage)} className="flex h-11 items-center rounded-full bg-ink/[.06] px-5 text-sm font-semibold no-underline hover:bg-ink/[.1]">
+            <Link href={pageHref(diary.nextPage)} className="flex h-11 items-center rounded-lg bg-surface inset-ring inset-ring-ink px-5 text-sm font-semibold no-underline hover:bg-soft">
               Older
             </Link>
           )}

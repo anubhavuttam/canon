@@ -3,10 +3,10 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { isOptimizedCover } from "../lib/cover-hosts";
 
-/** The canon wordmark: the name alone, brand red in light and white in dark. `color` pins it (the year card has its own theme). */
+/** The canon wordmark: the name alone, in Rausch. `color` pins it (the year card has its own theme). */
 export function Wordmark({ className = "", color }: { className?: string; color?: string }) {
   return (
-    <span className={`font-extrabold leading-none tracking-[-0.045em] text-accent-fg dark:text-strong ${className}`} style={color ? { color } : undefined}>
+    <span className={`font-extrabold leading-none tracking-[-0.045em] text-accent ${className}`} style={color ? { color } : undefined}>
       canon
     </span>
   );
@@ -64,14 +64,14 @@ export const ICONS = {
 } as const;
 
 /**
- * A soft, filled field (input, textarea) that lifts into a raised surface while you type in it.
- * Add the shape: rounded-2xl for fields in a form, rounded-full for one-line inputs beside a button.
+ * An outlined field (input, textarea): white, a 1px outline that darkens on hover, and a 2px ink outline
+ * while you type in it (no glow). Add the shape: rounded-lg. Search fields are pills of their own.
  */
 export const FIELD =
-  "border border-transparent bg-ink/[.05] outline-none placeholder:text-muted hover:bg-ink/[.08] focus:border-edge focus:bg-surface focus:shadow-[var(--elev-pill)]";
+  "border border-edge bg-surface outline-none placeholder:text-muted hover:border-ink focus:border-ink focus:inset-ring focus:inset-ring-ink";
 /** The same for a box that wraps an input with other content, such as an icon and a label. */
 export const FIELD_WRAP =
-  "border border-transparent bg-ink/[.05] hover:bg-ink/[.08] has-[input:focus]:border-edge has-[input:focus]:bg-surface has-[input:focus]:shadow-[var(--elev-pill)]";
+  "border border-edge bg-surface hover:border-ink has-[input:focus]:border-ink has-[input:focus]:inset-ring has-[input:focus]:inset-ring-ink";
 /** A button that reads as a link inside a sentence ("Try again", "Use the release order instead"). */
 export const TEXT_LINK = "font-semibold text-ink underline decoration-current/35 underline-offset-[3px] hover:decoration-current";
 /** A checkbox drawn as an on/off switch. Give the input role="switch". */
@@ -147,7 +147,7 @@ export function ArtTile({
         <span className="absolute left-2.5 top-2.5 rounded-full bg-surface/90 px-2 py-1 text-[11px] font-bold text-ink backdrop-blur-sm">{badge ?? MEDIA_LABELS[work.type]}</span>
       )}
       {showTitle && !work.coverUrl && (
-        <span className="absolute inset-x-3 bottom-3 font-extrabold leading-[1.15] text-white" style={{ fontSize: titleSize }}>
+        <span className="absolute inset-x-3 bottom-3 font-bold leading-[1.15] text-white" style={{ fontSize: titleSize }}>
           {work.title}
         </span>
       )}

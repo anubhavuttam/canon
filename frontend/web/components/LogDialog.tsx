@@ -199,7 +199,7 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
   };
 
   const pill = (on: boolean) =>
-    `h-11 rounded-full px-[18px] text-sm font-semibold ${on ? "bg-ink text-paper" : "bg-ink/[.06] text-ink hover:bg-ink/[.1]"}`;
+    `h-11 rounded-full px-[18px] text-sm font-semibold ${on ? "bg-ink text-paper" : "text-ink inset-ring inset-ring-line-strong hover:inset-ring-ink"}`;
 
   return (
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape and Tab from the controls inside bubble up to here
@@ -275,8 +275,8 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
                   <span className="text-[13px] text-muted">{progressNote}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-4">
-                  <div className="flex h-12 items-center gap-1 rounded-full border border-transparent bg-ink/[.06] p-1 has-[input:focus]:border-edge has-[input:focus]:bg-surface has-[input:focus]:shadow-[var(--elev-pill)]">
-                    <button type="button" aria-label="Decrease" onClick={() => set(progress - 1)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-ink/[.08]">
+                  <div className={`flex h-12 items-center gap-1 rounded-lg p-1 ${FIELD_WRAP}`}>
+                    <button type="button" aria-label="Decrease" onClick={() => set(progress - 1)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-ink/[.08]">
                       <Icon d={ICONS.minus} size={16} strokeWidth={2.5} />
                     </button>
                     <label className="sr-only" htmlFor="log-progress">
@@ -290,7 +290,7 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
                       aria-describedby="log-progress-text"
                       className="w-[72px] border-0 bg-transparent text-center text-xl font-bold tabular-nums outline-none"
                     />
-                    <button type="button" aria-label="Increase" onClick={() => set(progress + 1)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-ink/[.08]">
+                    <button type="button" aria-label="Increase" onClick={() => set(progress + 1)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-ink/[.08]">
                       <Icon d={ICONS.plus} size={16} strokeWidth={2.5} />
                     </button>
                   </div>
@@ -314,7 +314,7 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
                       options={(PLATFORMS.includes(platform) ? PLATFORMS : [platform, ...PLATFORMS]).map((p) => ({ value: p, label: p }))}
                       className="flex flex-col gap-1"
                       labelClassName="text-[13px] text-muted"
-                      buttonClassName="flex h-11 min-w-[10rem] items-center justify-between gap-3 rounded-full bg-ink/[.06] pl-4 pr-3.5 text-[15px] font-semibold hover:bg-ink/[.1] aria-expanded:bg-ink/[.1]"
+                      buttonClassName="flex h-11 min-w-[10rem] items-center justify-between gap-3 rounded-lg bg-surface inset-ring inset-ring-ink pl-4 pr-3.5 text-[15px] font-semibold hover:bg-soft aria-expanded:bg-soft"
                       listClassName="left-0 top-[calc(100%+8px)] w-56 origin-top-left"
                     />
                   )}
@@ -331,7 +331,7 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
                           aria-label={`${work.progressUnit} ${n}${on ? ", logged" : ""}`}
                           aria-pressed={on}
                           onClick={() => set(n)}
-                          className={`h-11 w-11 rounded-xl text-sm font-semibold ${on ? "bg-accent text-on-accent" : "bg-ink/[.06] hover:bg-ink/[.1]"}`}
+                          className={`h-11 w-11 rounded-xl text-sm font-semibold ${on ? "bg-accent text-on-accent" : "inset-ring inset-ring-line-strong hover:inset-ring-ink"}`}
                         >
                           {n}
                         </button>
@@ -373,7 +373,7 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <label className={`flex min-h-14 flex-[1_1_200px] items-center gap-3 rounded-2xl px-4 py-2.5 ${FIELD_WRAP}`}>
+              <label className={`flex min-h-14 flex-[1_1_200px] items-center gap-3 rounded-lg px-4 py-2.5 ${FIELD_WRAP}`}>
                 <Icon d={ICONS.calendar} size={20} strokeWidth={2} />
                 <span className="flex flex-col">
                   <span className="text-xs font-bold">{loggedOnLabel(work.type)}</span>
@@ -407,7 +407,7 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
                 value={review}
                 onChange={(e) => setReview(e.target.value)}
                 placeholder={`What did you think of ${work.title}?`}
-                className={`w-full resize-y rounded-2xl px-4 py-3 text-[15px] leading-normal ${FIELD}`}
+                className={`w-full resize-y rounded-lg px-4 py-3 text-[15px] leading-normal ${FIELD}`}
               />
               <label className="mt-3 flex min-h-8 w-fit items-center gap-3 text-sm">
                 <input type="checkbox" role="switch" checked={spoilers} onChange={(e) => setSpoilers(e.target.checked)} className={SWITCH} />
@@ -429,7 +429,7 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
                 type="button"
                 onClick={remove}
                 disabled={pending}
-                className="h-12 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-accent-fg hover:bg-accent-fg/10 disabled:opacity-60 max-sm:order-last max-sm:w-full"
+                className="h-12 whitespace-nowrap rounded-lg px-4 text-sm font-semibold text-accent-fg hover:bg-accent-fg/10 disabled:opacity-60 max-sm:order-last max-sm:w-full"
               >
                 Remove from log
               </button>
@@ -438,11 +438,11 @@ export function LogDialog({ work, franchise, relation, entry, ratingScale, close
               href={closeHref}
               scroll={false}
               onClick={guardLeave}
-              className="flex h-12 items-center justify-center whitespace-nowrap rounded-full bg-ink/[.06] px-6 text-[15px] font-semibold no-underline hover:bg-ink/[.1] max-sm:flex-1"
+              className="flex h-12 items-center justify-center whitespace-nowrap rounded-lg bg-surface inset-ring inset-ring-ink px-6 text-[15px] font-semibold no-underline hover:bg-soft max-sm:flex-1"
             >
               {saved ? "Done" : "Cancel"}
             </Link>
-            <button type="button" onClick={save} disabled={pending} className="h-12 whitespace-nowrap rounded-full bg-accent px-7 text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:hover:bg-accent max-sm:flex-1">
+            <button type="button" onClick={save} disabled={pending} className="h-12 whitespace-nowrap rounded-lg bg-accent px-7 text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:hover:bg-accent max-sm:flex-1">
               {pending ? "Saving…" : "Save log"}
             </button>
           </div>

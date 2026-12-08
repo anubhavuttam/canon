@@ -104,7 +104,7 @@ export function DiaryEntryEditor({ entry, children }: { entry: DiaryEntryDto; ch
             setWasOpen(true);
           }}
           aria-label={`Edit diary entry for ${entry.work.title}`}
-          className="flex h-9 items-center gap-1.5 rounded-full bg-ink/[.06] px-3.5 text-sm font-semibold hover:bg-ink/[.1]"
+          className="flex h-9 items-center gap-1.5 rounded-lg bg-surface inset-ring inset-ring-ink px-3.5 text-sm font-semibold hover:bg-soft"
         >
           <Icon d={ICONS.pencil} size={14} strokeWidth={2.2} />
           Edit
@@ -126,7 +126,7 @@ export function DiaryEntryEditor({ entry, children }: { entry: DiaryEntryDto; ch
       }}
       aria-label={`Edit diary entry for ${entry.work.title}`} className={`flex basis-full flex-col gap-4 pb-2 pt-1 ${pending ? "opacity-80" : ""}`}>
       <div className="flex flex-wrap gap-3">
-        <label className={`flex min-h-14 flex-[1_1_200px] items-center gap-3 rounded-2xl px-4 py-2.5 ${FIELD_WRAP}`}>
+        <label className={`flex min-h-14 flex-[1_1_200px] items-center gap-3 rounded-lg px-4 py-2.5 ${FIELD_WRAP}`}>
           <Icon d={ICONS.calendar} size={20} strokeWidth={2} />
           <span className="flex flex-col">
             <span className="text-xs font-bold">{loggedOnLabel(entry.work.type)}</span>
@@ -163,7 +163,7 @@ export function DiaryEntryEditor({ entry, children }: { entry: DiaryEntryDto; ch
           value={review}
           onChange={(e) => setReview(e.target.value)}
           placeholder={`What did you think of ${entry.work.title}?`}
-          className={`w-full resize-y rounded-2xl px-4 py-3 text-[15px] leading-normal ${FIELD}`}
+          className={`w-full resize-y rounded-lg px-4 py-3 text-[15px] leading-normal ${FIELD}`}
         />
         <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
           <label className="flex min-h-8 w-fit items-center gap-3 text-sm">
@@ -188,18 +188,18 @@ export function DiaryEntryEditor({ entry, children }: { entry: DiaryEntryDto; ch
           type="button"
           onClick={remove}
           disabled={pending}
-          className="h-11 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-accent-fg hover:bg-accent-fg/10 disabled:opacity-60"
+          className="h-11 whitespace-nowrap rounded-lg px-4 text-sm font-semibold text-accent-fg hover:bg-accent-fg/10 disabled:opacity-60"
         >
           Delete entry
         </button>
         <div className="flex gap-2">
-          <button type="button" onClick={cancel} disabled={pending} className="h-11 rounded-full bg-ink/[.06] px-5 text-sm font-semibold hover:bg-ink/[.1] disabled:opacity-60">
+          <button type="button" onClick={cancel} disabled={pending} className="h-11 rounded-lg bg-surface inset-ring inset-ring-ink px-5 text-sm font-semibold hover:bg-soft disabled:opacity-60">
             Cancel
           </button>
           <button
             type="submit"
             disabled={pending}
-            className="h-11 rounded-full bg-accent px-6 text-sm font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:hover:bg-accent"
+            className="h-11 rounded-lg bg-accent px-6 text-sm font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:hover:bg-accent"
           >
             {pending ? "Saving…" : "Save"}
           </button>

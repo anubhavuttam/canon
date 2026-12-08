@@ -21,7 +21,7 @@ export default async function EditListPage({ params }: Props) {
       <p className="m-0 text-sm text-muted">
         <Link href={`/lists/${id}`}>{list.title}</Link>
       </p>
-      <h1 className="mb-8 mt-1 text-[30px] font-bold tracking-[-0.025em]">Edit list</h1>
+      <h1 className="mb-8 mt-1 text-[28px] font-bold">Edit list</h1>
       <ListEditor list={list} cancelHref={`/lists/${id}`} />
     </main>
   );
