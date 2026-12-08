@@ -20,7 +20,7 @@ The shared building blocks are in `components/ui.tsx` and `components/Select.tsx
 - Type is Inter at modest weights: page titles `text-[28px] font-bold`, section titles 20–22px semibold or bold, no `font-extrabold` outside the wordmark.
 - Fields use `FIELD` or `FIELD_WRAP`, checkboxes use `SWITCH`, dropdowns use `Select`, and buttons inside a sentence use `TEXT_LINK`.
 - Colours are theme tokens (`ink`, `paper`, `surface`, `line`, `accent`, `accent-fg` and so on), so dark mode works without `dark:` variants.
-- The mouse pointer is the normal arrow everywhere, links and buttons included, and the text cursor only in fields you can type in (`globals.css`). Don't add `cursor-*` classes.
+- Everything clickable shows the hand cursor (links, buttons, menus, options, switches), disabled controls show not-allowed, and fields you can type in show the text cursor. `globals.css` sets this for every element, so make clickable things real `<a href>`, `<button>` or an element with a role, and don't add `cursor-*` classes.
 
 Priorities, in order: design, existing functionality, correct behaviour, user experience, Next.js and React practice, architecture, performance, accessibility and security.
 

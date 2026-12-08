@@ -161,25 +161,38 @@
   }
 
   /*
-   * The mouse pointer stays the normal arrow everywhere, like a desktop app: over links, buttons,
-   * menus, switches and text alike. Only fields you can type in show the text cursor (I-beam).
-   * Components don't set cursor classes; a component that needs another cursor sets it explicitly.
+   * The hand cursor marks everything you can click: links, buttons, menu disclosures, dropdown options,
+   * switches, checkboxes and the labels that toggle them, and the date picker's calendar button.
+   * Disabled controls show not-allowed. Fields you can type in show the text cursor (I-beam); everything
+   * else keeps the normal arrow, plain text included. It's set here for every element, so components don't
+   * add cursor classes.
    */
-  html,
-  a,
+  html {
+    cursor: default;
+  }
+  a[href],
   button,
   summary,
-  label,
   select,
-  input,
   [role="button"],
-  [role="option"] {
-    cursor: default;
+  [role="option"],
+  [role="menuitem"],
+  [role="tab"],
+  [role="radio"],
+  [role="switch"],
+  input:is([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="file"], [type="color"]),
+  label:has(> input:is([type="checkbox"], [type="radio"])),
+  ::-webkit-calendar-picker-indicator {
+    cursor: pointer;
   }
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="file"], [type="color"]),
   textarea,
   [contenteditable]:not([contenteditable="false"]) {
     cursor: text;
+  }
+  :is(button, select, input, textarea, [role="button"], [role="option"], [role="menuitem"]):is(:disabled, [aria-disabled="true"]),
+  label:has(> input:disabled) {
+    cursor: not-allowed;
   }
 
   /* Visible keyboard focus everywhere. In this layer, so a component can replace it (the header search pill does). */
