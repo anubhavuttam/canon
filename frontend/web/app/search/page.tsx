@@ -24,7 +24,7 @@ export default async function SearchPage({ searchParams }: Props) {
     <>
       {q && <MediumNav label="Filter results by medium" active={medium} href={href} />}
       <main className="mx-auto max-w-[1120px] px-6 pb-16 pt-8">
-        <h1 className="m-0 text-[30px] font-bold tracking-[-0.025em]">{q ? `Results for "${q}"` : "Search"}</h1>
+        <h1 className="m-0 text-[28px] font-bold">{q ? `Results for "${q}"` : "Search"}</h1>
         <p className="mt-1.5 text-sm text-muted">
           {q ? `${medium ? MEDIA_PLURALS[medium] : "Every medium"} · works, franchises and people` : "Search any story by its English, original or alternate title."}
         </p>
@@ -42,7 +42,7 @@ export default async function SearchPage({ searchParams }: Props) {
 
         {results && results.franchises.length > 0 && (
           <section className="mt-8">
-            <h2 className="mb-4 mt-0 text-xl font-bold">Franchises</h2>
+            <h2 className="mb-4 mt-0 text-xl font-semibold">Franchises</h2>
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {results.franchises.map((f) => (
                 <li key={f.id}>
@@ -63,7 +63,7 @@ export default async function SearchPage({ searchParams }: Props) {
 
         {results && results.works.length > 0 && (
           <section className="mt-10">
-            <h2 className="mb-4 mt-0 text-xl font-bold">Works</h2>
+            <h2 className="mb-4 mt-0 text-xl font-semibold">Works</h2>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-x-5 gap-y-7">
               {results.works.map((w) => (
                 <li key={w.id}>
@@ -85,7 +85,7 @@ export default async function SearchPage({ searchParams }: Props) {
 
         {results && results.people.length > 0 && (
           <section className="mt-10">
-            <h2 className="mb-4 mt-0 text-xl font-bold">People</h2>
+            <h2 className="mb-4 mt-0 text-xl font-semibold">People</h2>
             <ul className="flex flex-col">
               {results.people.map((p) => (
                 <li key={p.id}>

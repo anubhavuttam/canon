@@ -47,14 +47,14 @@ function Stars({ score, className = "" }: { score: number; className?: string })
 /** The watchlist's covers overlap, the first on top. */
 const STACK = ["z-[5]", "z-[4]", "z-[3]", "z-[2]", "z-[1]"];
 
-const SECTION_LINK = "text-xs font-semibold uppercase tracking-[0.06em] text-muted no-underline hover:text-ink";
+const SECTION_LINK = "text-sm font-semibold text-ink underline decoration-current/35 underline-offset-[3px] hover:decoration-current";
 
-/** A titled block of the profile: a small capitalised heading over a rule, with an optional link on the right. */
+/** A titled block of the profile: a short heading over a rule, with an optional link on the right. */
 function Section({ id, title, aside, className = "", children }: { id: string; title: string; aside?: ReactNode; className?: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className={`scroll-mt-6 ${className}`}>
       <div className="mb-3.5 flex items-baseline justify-between gap-3 border-b border-line pb-2">
-        <h2 id={id} className="m-0 text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">
+        <h2 id={id} className="m-0 text-base font-semibold">
           {title}
         </h2>
         {aside}
@@ -119,15 +119,15 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           <Avatar user={user} size={88} />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <h1 className="m-0 text-[26px] font-extrabold leading-tight tracking-[-0.02em] sm:text-[28px]">{name}</h1>
+              <h1 className="m-0 text-[26px] font-bold leading-tight tracking-[-0.02em] sm:text-[28px]">{name}</h1>
               {own ? (
-                <Link href="/settings" className="flex h-9 items-center rounded-full bg-ink/[.06] px-3.5 text-[13px] font-bold no-underline hover:bg-ink/[.1]">
+                <Link href="/settings" className="flex h-9 items-center rounded-lg bg-surface inset-ring inset-ring-ink px-3.5 text-[13px] font-bold no-underline hover:bg-soft">
                   Edit profile
                 </Link>
               ) : (
                 <span className="flex gap-2">
                   <FollowUserButton username={user.username} following={profile.followedByMe} variant="accent" />
-                  <Link href={`${base}/compare`} className="flex h-10 items-center rounded-full bg-ink/[.06] px-3.5 text-[13px] font-bold no-underline hover:bg-ink/[.1]">
+                  <Link href={`${base}/compare`} className="flex h-10 items-center rounded-lg bg-surface inset-ring inset-ring-ink px-3.5 text-[13px] font-bold no-underline hover:bg-soft">
                     Compare taste
                   </Link>
                 </span>
@@ -144,8 +144,8 @@ export default async function ProfilePage({ params, searchParams }: Props) {
             const value = s.value == null ? "–" : s.value.toLocaleString("en-US");
             return (
               <div key={s.label} className="flex flex-col-reverse items-center border-l border-line px-1 first:border-l-0 sm:px-4 sm:first:pl-0 sm:last:pr-0">
-                <dt className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.06em] text-muted sm:text-[10px]">{s.label}</dt>
-                <dd className="m-0 text-[22px] font-extrabold leading-tight">
+                <dt className="whitespace-nowrap text-[11px] text-muted sm:text-[13px]">{s.label}</dt>
+                <dd className="m-0 text-[22px] font-bold leading-tight">
                   {s.href ? (
                     <Link href={s.href} className="no-underline hover:text-accent-fg">
                       {value}
@@ -168,7 +168,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
             href={t.href}
             aria-current={t.current ? "page" : undefined}
             className={`relative shrink-0 whitespace-nowrap px-3 py-3 text-sm font-semibold no-underline ${
-              t.current ? "text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent" : "text-muted hover:text-ink"
+              t.current ? "text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-ink" : "text-muted hover:text-ink"
             }`}
           >
             {t.label}
@@ -343,7 +343,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
                   href={`${base}?${new URLSearchParams({ ...(range === "all" && { range }), ...(m && { medium: m }) }).toString()}#h-logged`}
                   scroll={false}
                   aria-current={m === medium ? "page" : undefined}
-                  className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold no-underline ${m === medium ? "bg-ink text-paper hover:text-paper" : "bg-ink/[.06] hover:bg-ink/[.1]"}`}
+                  className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold no-underline ${m === medium ? "bg-ink text-paper hover:text-paper" : "inset-ring inset-ring-line-strong hover:inset-ring-ink"}`}
                 >
                   {m ? MEDIA_PLURALS[m] : "All"}
                 </Link>

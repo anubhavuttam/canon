@@ -18,7 +18,7 @@ export function SiteHeader({ me }: { me: MeDto | null }) {
   return (
     <header className="border-b border-line">
       <div className="group/header mx-auto flex max-w-[1120px] items-center justify-between gap-3 px-4 py-[18px] sm:px-6">
-        <Link href="/" aria-label="canon home" className="-mx-1 shrink-0 rounded-md px-1 py-1 no-underline hover:text-accent-fg">
+        <Link href="/" aria-label="canon home" className="-mx-1 shrink-0 rounded-md px-1 py-1 no-underline">
           <Wordmark className="text-[24px] sm:text-[26px]" />
         </Link>
 
@@ -34,7 +34,7 @@ export function SiteHeader({ me }: { me: MeDto | null }) {
                 <Link
                   href="/log"
                   aria-label="Log something"
-                  className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-accent px-3 text-sm font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent sm:px-4"
+                  className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg bg-accent px-3 text-sm font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent sm:px-4"
                 >
                   <Icon d={ICONS.plus} size={15} strokeWidth={3} />
                   <span aria-hidden="true" className="max-sm:hidden">
@@ -44,7 +44,7 @@ export function SiteHeader({ me }: { me: MeDto | null }) {
                 <Link
                   href="/lists/new"
                   aria-label="Start a list"
-                  className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-ink/[.06] px-3 text-sm font-semibold no-underline hover:bg-ink/[.1] sm:px-4"
+                  className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg bg-surface px-3 text-sm font-semibold no-underline inset-ring inset-ring-ink hover:bg-soft sm:px-4"
                 >
                   <Icon d={ICONS.list} size={16} strokeWidth={2.4} />
                   <span aria-hidden="true" className="max-sm:hidden md:hidden">
@@ -67,13 +67,13 @@ export function SiteHeader({ me }: { me: MeDto | null }) {
             <>
               <Link
                 href="/sign-in"
-                className={`flex h-11 items-center rounded-full px-3.5 text-sm font-semibold no-underline hover:bg-ink/[.06] ${YIELD_TO_SEARCH}`}
+                className={`flex h-11 items-center rounded-lg px-3.5 text-sm font-semibold no-underline hover:bg-ink/[.06] ${YIELD_TO_SEARCH}`}
               >
                 Sign in
               </Link>
               <Link
                 href="/sign-up"
-                className={`flex h-11 shrink-0 items-center rounded-full bg-accent px-4 text-sm font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent ${YIELD_TO_SEARCH}`}
+                className={`flex h-11 shrink-0 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-on-accent no-underline hover:bg-accent-hover hover:text-on-accent ${YIELD_TO_SEARCH}`}
               >
                 Sign up
               </Link>

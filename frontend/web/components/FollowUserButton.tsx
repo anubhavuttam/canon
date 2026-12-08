@@ -23,7 +23,7 @@ export function FollowUserButton({
     ? "bg-ink text-paper"
     : variant === "accent"
       ? "bg-accent text-on-accent hover:bg-accent-hover"
-      : "bg-ink/[.06] text-ink hover:bg-ink/[.1]";
+      : "bg-surface text-ink inset-ring inset-ring-ink hover:bg-soft";
   return (
     <button
       type="button"
@@ -42,7 +42,7 @@ export function FollowUserButton({
           }
         });
       }}
-      className={`${big ? "h-12 flex-1 rounded-full text-[15px] font-semibold" : "h-10 rounded-full px-3.5 text-[13px] font-bold"} ${cls}`}
+      className={`${big ? "h-12 flex-1 rounded-lg text-[15px] font-semibold" : "h-10 rounded-lg px-3.5 text-[13px] font-bold"} ${cls}`}
     >
       {on ? "Following" : "Follow"}
     </button>

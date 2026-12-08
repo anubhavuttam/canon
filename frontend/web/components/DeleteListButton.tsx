@@ -32,7 +32,7 @@ export function DeleteListButton({ listId, title, username }: { listId: string; 
         type="button"
         onClick={remove}
         disabled={pending}
-        className="h-11 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-accent-fg hover:bg-accent-fg/10 disabled:opacity-60"
+        className="h-11 whitespace-nowrap rounded-lg px-4 text-sm font-semibold text-accent-fg hover:bg-accent-fg/10 disabled:opacity-60"
       >
         {pending ? "Deleting…" : "Delete list"}
       </button>

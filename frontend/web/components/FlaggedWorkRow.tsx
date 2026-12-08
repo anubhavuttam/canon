@@ -41,7 +41,7 @@ export function FlaggedWorkRow({ item }: { item: FlaggedWorkDto }) {
         type="date"
         value={date}
         onChange={(e) => setDate(e.target.value)}
-        className={`h-10 rounded-full px-4 ${FIELD}`}
+        className={`h-10 rounded-lg px-4 ${FIELD}`}
         aria-label={`Release date of ${item.work.title}`}
       />
       <Select
@@ -50,14 +50,14 @@ export function FlaggedWorkRow({ item }: { item: FlaggedWorkDto }) {
         onChange={(v) => setPrecision(v as DatePrecision)}
         options={DATE_PRECISIONS.map((p) => ({ value: p, label: p }))}
         labelClassName="sr-only"
-        buttonClassName="flex h-10 min-w-28 items-center justify-between gap-3 rounded-full bg-ink/[.06] pl-4 pr-3 hover:bg-ink/[.1] aria-expanded:bg-ink/[.1]"
+        buttonClassName="flex h-10 min-w-28 items-center justify-between gap-3 rounded-lg bg-surface inset-ring inset-ring-ink pl-4 pr-3 hover:bg-soft aria-expanded:bg-soft"
         listClassName="right-0 top-[calc(100%+8px)] w-44 origin-top-right"
       />
       <button
         type="button"
         disabled={pending || !date}
         onClick={save}
-        className="h-10 rounded-full bg-ink px-5 font-semibold text-paper disabled:opacity-40"
+        className="h-10 rounded-lg bg-ink px-5 font-semibold text-paper disabled:opacity-40"
       >
         Save date
       </button>

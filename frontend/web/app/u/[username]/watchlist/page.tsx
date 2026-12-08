@@ -33,7 +33,7 @@ export default async function WatchlistPage({ params, searchParams }: Props) {
       <p className="m-0 text-sm text-muted">
         <Link href={`/u/${user.username}`}>@{user.username}</Link>
       </p>
-      <h1 className="mb-0 mt-1 text-[30px] font-bold tracking-[-0.025em]">{own ? "Your watchlist" : "Watchlist"}</h1>
+      <h1 className="mb-0 mt-1 text-[28px] font-bold">{own ? "Your watchlist" : "Watchlist"}</h1>
       <p className="mb-0 mt-1.5 text-[15px] text-muted">
         {own ? "What you plan to watch, read and play" : "What they plan to watch, read and play"}, most recently added first.
       </p>
@@ -46,7 +46,7 @@ export default async function WatchlistPage({ params, searchParams }: Props) {
             href={href(m)}
             scroll={false}
             aria-current={m === medium ? "page" : undefined}
-            className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold no-underline ${m === medium ? "bg-ink text-paper hover:text-paper" : "bg-ink/[.06] hover:bg-ink/[.1]"}`}
+            className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold no-underline ${m === medium ? "bg-ink text-paper hover:text-paper" : "inset-ring inset-ring-line-strong hover:inset-ring-ink"}`}
           >
             {m ? MEDIA_PLURALS[m] : "All"}
           </Link>

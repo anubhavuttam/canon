@@ -11,7 +11,7 @@ export default async function LogPage() {
   const suggestions = upNext.flatMap((c) => (c.next ? [c.next.work] : []));
   return (
     <main className="mx-auto max-w-[1120px] px-6 pb-16 pt-8">
-      <h1 className="mb-6 mt-0 text-[30px] font-bold tracking-[-0.025em]">Log something</h1>
+      <h1 className="mb-6 mt-0 text-[28px] font-bold">Log something</h1>
       <LogPicker suggestions={suggestions} />
     </main>
   );

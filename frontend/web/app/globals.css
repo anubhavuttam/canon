@@ -4,23 +4,26 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Colour tokens. Components use these (bg-paper, text-ink, border-line…), never raw colours, so
- * both themes come from this one place. The dark values are set on .dark below.
+ * Design tokens, after DESIGN.md (the Airbnb system from getdesign.md). Components use these
+ * (bg-paper, text-ink, border-line, rounded-2xl…), never raw values, so both themes and the shape
+ * language come from this one place. The dark values are set on .dark below.
  */
 @theme {
-  /* The main action colour as a fill: primary buttons, progress bars, rings. Brand red; white in dark. */
-  --color-accent: #c1273f;
-  --color-accent-hover: #d42f49;
+  /* Rausch: the one brand colour, as a fill. Primary buttons, the search orb, progress bars. Used sparingly. */
+  --color-accent: #ff385c;
+  /* The press/hover step of Rausch. */
+  --color-accent-hover: #e00b41;
   /* Text and icons on an accent fill. */
   --color-on-accent: #ffffff;
-  /* Brand red for text and icons on the page (the wordmark in light, errors, likes, "in progress"). */
-  --color-accent-fg: #c1273f;
+  /* Brand red for text and icons on the page (errors, likes, "in progress"): Rausch's deeper step, readable on white. */
+  --color-accent-fg: #e00b41;
   --color-ink: #222222;
   /* One step past ink, for hovered links. */
   --color-strong: #000000;
   --color-muted: #6a6a6a;
   --color-line: #ebebeb;
   --color-line-strong: #dddddd;
+  /* Field outlines and other strokes that must read as controls. */
   --color-edge: #b0b0b0;
   --color-soft: #f7f7f7;
   /* Page background. */
@@ -29,26 +32,38 @@
   --color-surface: #ffffff;
   --color-success: #1f7a4d;
   --color-chart: #2a78d6;
-  --font-sans: var(--font-jakarta, "Plus Jakarta Sans"), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter, "Inter"), -apple-system, system-ui, Roboto, "Helvetica Neue", sans-serif;
+
+  /*
+   * Shape: soft corners everywhere. rounded-lg (8px) for buttons and fields, rounded-2xl (14px) for cards,
+   * covers and panels, rounded-3xl (20px) for dialogs, rounded-full for search pills, chips and icon buttons.
+   */
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --radius-3xl: 20px;
 }
 
-/* Elevation: two layers each (ambient + direct light). Plain variables, so .dark can swap them. */
+/*
+ * Elevation: one shadow, the system's only tier, on raised cards, the search pill, menus and dialogs.
+ * Plain variables, so .dark can swap them. Hover adds a touch more of the same light.
+ */
 :root {
-  --elev-pill: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.05);
-  --elev-pill-hover: 0 1px 2px rgb(0 0 0 / 0.08), 0 6px 18px rgb(0 0 0 / 0.1);
-  --elev-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px rgb(0 0 0 / 0.08);
-  --elev-menu: 0 2px 6px rgb(0 0 0 / 0.06), 0 12px 32px rgb(0 0 0 / 0.14);
-  --elev-modal: 0 4px 12px rgb(0 0 0 / 0.08), 0 24px 64px rgb(0 0 0 / 0.24);
-  --overlay: rgb(34 34 34 / 0.55);
+  --elev-pill: 0 0 0 1px rgb(0 0 0 / 0.02), 0 2px 6px rgb(0 0 0 / 0.04), 0 4px 8px rgb(0 0 0 / 0.1);
+  --elev-pill-hover: 0 0 0 1px rgb(0 0 0 / 0.02), 0 2px 6px rgb(0 0 0 / 0.06), 0 6px 16px rgb(0 0 0 / 0.14);
+  --elev-card: 0 0 0 1px rgb(0 0 0 / 0.02), 0 2px 6px rgb(0 0 0 / 0.04), 0 4px 8px rgb(0 0 0 / 0.1);
+  --elev-menu: 0 0 0 1px rgb(0 0 0 / 0.02), 0 2px 6px rgb(0 0 0 / 0.04), 0 4px 8px rgb(0 0 0 / 0.1);
+  --elev-modal: 0 0 0 1px rgb(0 0 0 / 0.02), 0 2px 6px rgb(0 0 0 / 0.04), 0 8px 28px rgb(0 0 0 / 0.18);
+  /* The modal scrim: black at half strength. */
+  --overlay: rgb(0 0 0 / 0.5);
 }
 
-/* Soft dark, not black: neutral greys with a brighter red for text so it stays readable. */
+/* Soft dark, not black: neutral greys, the same Rausch for actions, a lighter red for text so it stays readable. */
 .dark {
-  /* Primary actions are plain white in dark, like most dark interfaces: red stays for errors and likes. */
-  --color-accent: #ffffff;
-  --color-accent-hover: #dcdcdc;
-  --color-on-accent: #141414;
-  --color-accent-fg: #ef5b6f;
+  --color-accent: #ff385c;
+  --color-accent-hover: #ff5a75;
+  --color-on-accent: #ffffff;
+  --color-accent-fg: #ff6b85;
   --color-ink: #ececec;
   --color-strong: #ffffff;
   --color-muted: #a3a3a3;
@@ -61,11 +76,11 @@
   --color-success: #4cc38a;
   --color-chart: #4a90ec;
 
-  --elev-pill: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 12px rgb(0 0 0 / 0.25);
-  --elev-pill-hover: 0 1px 2px rgb(0 0 0 / 0.6), 0 6px 18px rgb(0 0 0 / 0.4);
-  --elev-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.3);
-  --elev-menu: 0 0 0 1px rgb(255 255 255 / 0.04), 0 16px 40px rgb(0 0 0 / 0.6);
-  --elev-modal: 0 0 0 1px rgb(255 255 255 / 0.05), 0 24px 64px rgb(0 0 0 / 0.7);
+  --elev-pill: 0 0 0 1px rgb(255 255 255 / 0.04), 0 2px 6px rgb(0 0 0 / 0.4), 0 4px 8px rgb(0 0 0 / 0.4);
+  --elev-pill-hover: 0 0 0 1px rgb(255 255 255 / 0.06), 0 2px 6px rgb(0 0 0 / 0.5), 0 6px 16px rgb(0 0 0 / 0.5);
+  --elev-card: 0 0 0 1px rgb(255 255 255 / 0.04), 0 2px 6px rgb(0 0 0 / 0.4), 0 4px 8px rgb(0 0 0 / 0.4);
+  --elev-menu: 0 0 0 1px rgb(255 255 255 / 0.05), 0 2px 6px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.5);
+  --elev-modal: 0 0 0 1px rgb(255 255 255 / 0.05), 0 4px 12px rgb(0 0 0 / 0.5), 0 16px 48px rgb(0 0 0 / 0.6);
   --overlay: rgb(0 0 0 / 0.7);
 }
 

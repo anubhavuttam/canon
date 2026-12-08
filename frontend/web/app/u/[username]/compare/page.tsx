@@ -26,19 +26,19 @@ export default async function ComparePage({ params }: Props) {
           <Avatar user={them} size={64} className="ring-4 ring-paper" />
         </div>
         <div>
-          <h1 className="m-0 text-[30px] font-bold tracking-[-0.025em]">You and {name}</h1>
+          <h1 className="m-0 text-[28px] font-bold">You and {name}</h1>
           <p className="mt-1 text-[15px] text-muted">
             <Link href={`/u/${them.username}`}>@{them.username}</Link> · {data.inCommon} works in common
           </p>
         </div>
         <div className="ml-auto rounded-2xl bg-surface p-6 text-center shadow-[var(--elev-card)] dark:ring-1 dark:ring-line">
-          <div className="text-[44px] font-extrabold leading-none tracking-[-1px]">{data.agreement != null ? `${data.agreement}%` : "–"}</div>
+          <div className="text-[44px] font-bold leading-none tracking-[-1px]">{data.agreement != null ? `${data.agreement}%` : "–"}</div>
           <div className="mt-1 text-[13px] font-semibold text-muted">rating agreement</div>
         </div>
       </div>
 
       <section className="mt-10 border-t border-line pt-9">
-        <h2 className="mb-4 mt-0 text-xl font-bold">Logged by both of you</h2>
+        <h2 className="mb-4 mt-0 text-xl font-semibold">Logged by both of you</h2>
         {data.both.length === 0 ? (
           <p className="text-muted">Nothing in common yet.</p>
         ) : (
@@ -66,7 +66,7 @@ export default async function ComparePage({ params }: Props) {
 
       {data.onlyThem.length > 0 && (
         <section className="mt-10 border-t border-line pt-9">
-          <h2 className="mb-1 mt-0 text-xl font-bold">{name} loved these. You haven&apos;t tried them</h2>
+          <h2 className="mb-1 mt-0 text-xl font-semibold">{name} loved these. You haven&apos;t tried them</h2>
           <p className="mb-5 mt-0 text-sm text-muted">Rated 4 stars or more.</p>
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-5 gap-y-6">
             {data.onlyThem.map((w) => (

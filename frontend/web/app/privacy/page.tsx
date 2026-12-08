@@ -15,7 +15,7 @@ const UPDATED = "6 December 2026";
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="mb-3 mt-0 text-xl font-bold">{title}</h2>
+      <h2 className="mb-3 mt-0 text-xl font-semibold">{title}</h2>
       <div className="flex flex-col gap-3 text-[15px] leading-relaxed [&_p]:m-0 [&_ul]:m-0 [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5">
         {children}
       </div>
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
   const mail = <a href={`mailto:${CONTACT}`}>{CONTACT}</a>;
   return (
     <main className="mx-auto max-w-[720px] px-6 pb-16 pt-10">
-      <h1 className="mb-3 mt-0 text-[30px] font-bold tracking-[-0.025em]">Privacy</h1>
+      <h1 className="mb-3 mt-0 text-[28px] font-bold">Privacy</h1>
       <p className="m-0 text-[15px] leading-relaxed text-muted">
         canon is a private beta run by a small team. This page says what we store about you, who can see it, and how to have it changed or
         deleted. Last updated {UPDATED}.

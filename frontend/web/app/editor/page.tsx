@@ -17,7 +17,7 @@ export default async function EditorPage() {
   return (
     <main className="mx-auto flex max-w-[1120px] flex-col gap-10 px-6 pb-16 pt-8">
       <header className="flex flex-col gap-2">
-        <h1 className="text-[30px] font-bold tracking-[-0.025em]">Editor tools</h1>
+        <h1 className="text-[28px] font-bold">Editor tools</h1>
         <p className="text-muted">
           A chronological order goes live only after an editor approves it. Every change is saved as a revision and can be
           rolled back. Release orders rebuild from release dates by themselves.
@@ -25,7 +25,7 @@ export default async function EditorPage() {
       </header>
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-xl font-bold">
+        <h2 className="text-xl font-semibold">
           Chronological orders {drafts > 0 && <span className="text-accent-fg">· {drafts} waiting for review</span>}
         </h2>
         {orders.length === 0 && <p className="text-muted">No chronological orders yet.</p>}
@@ -35,7 +35,7 @@ export default async function EditorPage() {
       </section>
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-xl font-bold">Release dates to check</h2>
+        <h2 className="text-xl font-semibold">Release dates to check</h2>
         <p className="text-sm text-muted">Works with no release date, or only the month or year.</p>
         {flagged.length === 0 ? (
           <p className="text-muted">Nothing flagged. Every work has a full release date.</p>

@@ -109,7 +109,7 @@ export function ListEditor({ list, cancelHref }: { list?: ListDto; cancelHref: s
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Where to start with The Last of Us"
-          className={`h-12 w-full rounded-2xl px-4 text-[15px] ${FIELD}`}
+          className={`h-12 w-full rounded-lg px-4 text-[15px] ${FIELD}`}
         />
       </div>
 
@@ -124,7 +124,7 @@ export function ListEditor({ list, cancelHref }: { list?: ListDto; cancelHref: s
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="What ties these together?"
-          className={`w-full resize-y rounded-2xl px-4 py-3 text-[15px] leading-normal ${FIELD}`}
+          className={`w-full resize-y rounded-lg px-4 py-3 text-[15px] leading-normal ${FIELD}`}
         />
       </div>
 
@@ -163,7 +163,7 @@ export function ListEditor({ list, cancelHref }: { list?: ListDto; cancelHref: s
         <h2 id={`${id}-add`} className="mb-3 mt-0 text-[15px] font-bold">
           Add works
         </h2>
-        <label className={`flex h-12 items-center gap-3 rounded-full px-4 ${FIELD_WRAP}`}>
+        <label className={`flex h-12 items-center gap-3 rounded-lg px-4 ${FIELD_WRAP}`}>
           <Icon d={ICONS.search} size={18} strokeWidth={2.5} />
           <span className="sr-only">Find a work to add</span>
           <input
@@ -201,7 +201,7 @@ export function ListEditor({ list, cancelHref }: { list?: ListDto; cancelHref: s
                     onClick={() => add(w)}
                     disabled={added || full}
                     aria-label={added ? `${w.title} is on the list` : `Add ${w.title}`}
-                    className="h-9 rounded-full bg-ink/[.06] px-3.5 text-sm font-semibold hover:bg-ink/[.1] disabled:opacity-60 disabled:hover:bg-ink/[.06]"
+                    className="h-9 rounded-lg bg-surface inset-ring inset-ring-ink px-3.5 text-sm font-semibold hover:bg-soft disabled:opacity-60 disabled:hover:bg-surface"
                   >
                     {added ? "Added" : "Add"}
                   </button>
@@ -222,14 +222,14 @@ export function ListEditor({ list, cancelHref }: { list?: ListDto; cancelHref: s
         <Link
           href={cancelHref}
           onClick={guardLeave}
-          className="flex h-12 items-center rounded-full bg-ink/[.06] px-6 text-[15px] font-semibold no-underline hover:bg-ink/[.1]"
+          className="flex h-12 items-center rounded-lg bg-surface inset-ring inset-ring-ink px-6 text-[15px] font-semibold no-underline hover:bg-soft"
         >
           Cancel
         </Link>
         <button
           type="submit"
           disabled={pending}
-          className="h-12 rounded-full bg-accent px-7 text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:hover:bg-accent"
+          className="h-12 rounded-lg bg-accent px-7 text-[15px] font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60 disabled:hover:bg-accent"
         >
           {pending ? "Saving…" : list ? "Save list" : "Create list"}
         </button>

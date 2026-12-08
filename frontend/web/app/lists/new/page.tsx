@@ -12,7 +12,7 @@ export default async function NewListPage() {
       <p className="m-0 text-sm text-muted">
         <Link href={`/u/${me.username}`}>@{me.username}</Link>
       </p>
-      <h1 className="mb-8 mt-1 text-[30px] font-bold tracking-[-0.025em]">New list</h1>
+      <h1 className="mb-8 mt-1 text-[28px] font-bold">New list</h1>
       <ListEditor cancelHref={`/u/${me.username}`} />
     </main>
   );

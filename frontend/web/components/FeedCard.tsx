@@ -110,7 +110,7 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
                 {item.detail && <div className="mt-0.5 text-[13px] text-muted">{item.detail}</div>}
                 {item.review &&
                   (item.containsSpoilers && !showSpoiler ? (
-                    <button type="button" onClick={() => setShowSpoiler(true)} className="mt-2.5 h-9 rounded-full bg-ink/[.06] px-3.5 text-sm font-semibold hover:bg-ink/[.1]">
+                    <button type="button" onClick={() => setShowSpoiler(true)} className="mt-2.5 h-9 rounded-lg bg-surface inset-ring inset-ring-ink px-3.5 text-sm font-semibold hover:bg-soft">
                       Contains spoilers: show review
                     </button>
                   ) : (
@@ -168,7 +168,7 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
                 aria-pressed={liked}
                 aria-label={liked ? "Unlike" : "Like"}
                 onClick={toggleLike}
-                className={`inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm hover:bg-ink/[.06] ${liked ? "text-accent-fg" : "text-muted"}`}
+                className={`inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm hover:bg-ink/[.06] ${liked ? "text-accent-fg" : "text-muted"}`}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" fill={liked ? "currentColor" : "none"} aria-hidden="true">
                   <path d={ICONS.heart} />
@@ -180,7 +180,7 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
                 aria-expanded={open}
                 aria-label="Comments"
                 onClick={toggleComments}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm text-muted hover:bg-ink/[.06]"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm text-muted hover:bg-ink/[.06]"
               >
                 <Icon d={ICONS.comment} size={18} strokeWidth={2} />
                 <span>{count}</span>
@@ -223,9 +223,9 @@ export function FeedCard({ item, now }: { item: FeedItem; now: string }) {
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder="Add a comment"
-                  className={`h-10 min-w-0 flex-1 rounded-full px-4 text-sm ${FIELD}`}
+                  className={`h-10 min-w-0 flex-1 rounded-lg px-4 text-sm ${FIELD}`}
                 />
-                <button type="submit" disabled={!draft.trim() || pending} className="h-10 rounded-full bg-ink px-4 text-sm font-semibold text-paper disabled:opacity-40">
+                <button type="submit" disabled={!draft.trim() || pending} className="h-10 rounded-lg bg-ink px-4 text-sm font-semibold text-paper disabled:opacity-40">
                   Post
                 </button>
               </form>

@@ -20,7 +20,7 @@ export default async function YearInReviewPage({ params }: Props) {
   return (
     <main className="mx-auto flex max-w-[1120px] flex-col items-center gap-6 px-6 pb-16 pt-8">
       <div className="text-center">
-        <h1 className="m-0 text-[30px] font-bold tracking-[-0.025em]">{y} year in review</h1>
+        <h1 className="m-0 text-[28px] font-bold">{y} year in review</h1>
         <p className="mt-1.5 text-[15px] text-muted">
           Hours for episodes and chapters are estimated from typical lengths. <Link href={`/u/${username}`}>Back to profile</Link>
         </p>

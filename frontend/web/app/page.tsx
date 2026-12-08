@@ -92,7 +92,7 @@ export default async function HomePage({ searchParams }: Props) {
           {feed?.nextCursor && (
             <Link
               href={`/?${new URLSearchParams({ ...(medium && { medium }), before: feed.nextCursor }).toString()}`}
-              className="mt-6 inline-flex h-12 items-center rounded-full bg-ink/[.06] px-6 text-[15px] font-semibold no-underline hover:bg-ink/[.1]"
+              className="mt-6 inline-flex h-12 items-center rounded-lg bg-surface inset-ring inset-ring-ink px-6 text-[15px] font-semibold no-underline hover:bg-soft"
             >
               Older updates
             </Link>

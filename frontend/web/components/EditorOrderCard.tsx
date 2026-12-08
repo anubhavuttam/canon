@@ -48,7 +48,7 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
     <article className={`flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 ${pending ? "opacity-60" : ""}`}>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col">
-          <h2 className="text-xl font-bold">
+          <h2 className="text-xl font-semibold">
             {order.franchise.name} · {order.title}
           </h2>
           <p className="text-sm text-muted">
@@ -103,7 +103,7 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
             aria-label="What changed? (required)"
             required
             maxLength={500}
-            className={`h-10 min-w-64 flex-1 rounded-full px-4 text-sm ${FIELD}`}
+            className={`h-10 min-w-64 flex-1 rounded-lg px-4 text-sm ${FIELD}`}
           />
           <button
             type="button"
@@ -117,11 +117,11 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
                 setSummary("");
               })
             }
-            className="h-10 rounded-full bg-ink px-5 text-sm font-semibold text-paper disabled:opacity-40"
+            className="h-10 rounded-lg bg-ink px-5 text-sm font-semibold text-paper disabled:opacity-40"
           >
             Save order
           </button>
-          <button type="button" disabled={pending} onClick={() => setSteps(order.steps)} className="h-10 rounded-full px-4 text-sm font-semibold hover:bg-ink/[.06] disabled:opacity-40">
+          <button type="button" disabled={pending} onClick={() => setSteps(order.steps)} className="h-10 rounded-lg px-4 text-sm font-semibold hover:bg-ink/[.06] disabled:opacity-40">
             Undo changes
           </button>
         </div>
@@ -133,7 +133,7 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
             type="button"
             disabled={pending || dirty}
             onClick={() => run(() => browserApi.editor.setStatus(order.id, { status: "published" }))}
-            className="h-10 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-40 disabled:hover:bg-accent"
+            className="h-10 rounded-lg bg-accent px-5 text-sm font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-40 disabled:hover:bg-accent"
           >
             Approve and publish
           </button>
@@ -143,7 +143,7 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
             type="button"
             disabled={pending}
             onClick={() => run(() => browserApi.editor.setStatus(order.id, { status: "draft" }))}
-            className="h-10 rounded-full bg-ink/[.06] px-5 text-sm font-semibold hover:bg-ink/[.1] disabled:opacity-40"
+            className="h-10 rounded-lg bg-surface inset-ring inset-ring-ink px-5 text-sm font-semibold hover:bg-soft disabled:opacity-40"
           >
             Unpublish (back to draft)
           </button>
@@ -156,7 +156,7 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
               ? setRevisions(null)
               : run(async () => setRevisions(await browserApi.editor.revisions(order.id)))
           }
-          className="h-10 rounded-full px-4 text-sm font-semibold hover:bg-ink/[.06] disabled:opacity-40"
+          className="h-10 rounded-lg px-4 text-sm font-semibold hover:bg-ink/[.06] disabled:opacity-40"
         >
           {revisions ? "Hide history" : "History"}
         </button>
@@ -175,7 +175,7 @@ export function EditorOrderCard({ order }: { order: EditorOrderDto }) {
                   type="button"
                   disabled={pending}
                   onClick={() => run(() => browserApi.editor.rollback(order.id, r.revision))}
-                  className="h-9 shrink-0 rounded-full px-3.5 font-semibold text-accent-fg hover:bg-accent-fg/10 disabled:opacity-40"
+                  className="h-9 shrink-0 rounded-lg px-3.5 font-semibold text-accent-fg hover:bg-accent-fg/10 disabled:opacity-40"
                 >
                   Roll back to this
                 </button>

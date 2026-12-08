@@ -25,7 +25,7 @@ export default async function PeoplePage({ searchParams }: Props) {
 
   return (
     <main className="mx-auto max-w-[720px] px-6 pb-16 pt-8">
-      <h1 className="m-0 text-[30px] font-bold tracking-[-0.025em]">Find people</h1>
+      <h1 className="m-0 text-[28px] font-bold">Find people</h1>
       <p className="mt-1.5 text-sm text-muted">Search by name or @username, then follow them to see what they log.</p>
       <form action="/people" role="search" className="mt-6 flex gap-2">
         <label className="sr-only" htmlFor="people-q">

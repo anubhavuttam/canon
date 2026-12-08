@@ -10,12 +10,14 @@ Next.js 15 (App Router), React 19, Tailwind v4. Work as a senior engineer who ow
 
 ### Keep the design (most important)
 
-The UI follows an agreed design. Don't change layout, structure, colours, typography, font sizes, spacing, borders, or how existing components look. Don't remove features. Ask the person before making any other visual change.
+The UI follows an agreed design: [DESIGN.md](DESIGN.md) (the Airbnb system from getdesign.md, adopted 2026-12-08), mapped onto the theme tokens in `frontend/web/app/globals.css`. Before finishing UI work, check the result against DESIGN.md. Don't change layout, structure, colours, typography, font sizes, spacing, borders, or how existing components look. Don't remove features. Ask the person before making any other visual change.
 
 Fine without asking: behaviour, form validation, loading and error states, accessibility, keyboard handling, responsive bugs, performance, API handling, state and error handling. New states reuse existing styles, such as the soft empty-state box (`rounded-2xl bg-soft p-8 text-center`) and `text-sm text-accent-fg` for errors. Mention them in the report.
 
 The shared building blocks are in `components/ui.tsx` and `components/Select.tsx`:
-- Buttons are pills: `bg-accent text-on-accent` for the main action, soft `bg-ink/[.06]` for the rest, solid `bg-ink text-paper` for a selected chip.
+- Buttons have 8px corners (`rounded-lg`): Rausch `bg-accent text-on-accent hover:bg-accent-hover` for the main action, white outlined `bg-surface inset-ring inset-ring-ink hover:bg-soft` for the rest. Chips and segmented toggles are pills: outlined `inset-ring inset-ring-line-strong hover:inset-ring-ink`, solid `bg-ink text-paper` when selected. Search fields and icon-only buttons are round (`rounded-full`).
+- Cards, covers and panels use `rounded-2xl` (14px), dialogs `rounded-3xl` (20px). There is one shadow, `--elev-card` / `--elev-menu` (same value), for raised cards, menus and the search pill.
+- Type is Inter at modest weights: page titles `text-[28px] font-bold`, section titles 20–22px semibold or bold, no `font-extrabold` outside the wordmark.
 - Fields use `FIELD` or `FIELD_WRAP`, checkboxes use `SWITCH`, dropdowns use `Select`, and buttons inside a sentence use `TEXT_LINK`.
 - Colours are theme tokens (`ink`, `paper`, `surface`, `line`, `accent`, `accent-fg` and so on), so dark mode works without `dark:` variants.
 - The mouse pointer is the normal arrow everywhere, links and buttons included, and the text cursor only in fields you can type in (`globals.css`). Don't add `cursor-*` classes.
