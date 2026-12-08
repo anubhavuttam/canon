@@ -53,9 +53,10 @@ function Root() {
       .finally(() => setOpening(null));
   };
 
-  // Android's back button and gesture leave the franchise screen before they leave the app.
+  // Android's back button and gesture leave the franchise screen before they leave the app. Only Android
+  // has one; elsewhere BackHandler is a stub.
   useEffect(() => {
-    if (!selected) return;
+    if (!selected || Platform.OS !== "android") return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       setSelected(null);
       return true;
