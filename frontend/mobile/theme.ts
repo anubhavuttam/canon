@@ -1,0 +1,78 @@
+import { useColorScheme } from "react-native";
+
+/**
+ * Design tokens, after DESIGN.md at the repo root (the Airbnb system from getdesign.md), with the same
+ * values as the web app's globals.css so both apps read as one product. Screens use these, never raw
+ * colours, so light and dark come from this one place.
+ */
+const light = {
+  /** Rausch: the one brand colour, as a fill. Primary buttons, the search orb. Used sparingly. */
+  accent: "#ff385c",
+  /** The press step of Rausch. */
+  accentPressed: "#e00b41",
+  onAccent: "#ffffff",
+  /** Brand red for text on the page (errors): Rausch's deeper step, readable on white. */
+  accentText: "#e00b41",
+  ink: "#222222",
+  muted: "#6a6a6a",
+  line: "#ebebeb",
+  lineStrong: "#dddddd",
+  /** Outlines that must read as controls. */
+  edge: "#b0b0b0",
+  soft: "#f7f7f7",
+  /** Circular icon-button fill. */
+  strong: "#f2f2f2",
+  /** Screen background. */
+  paper: "#ffffff",
+  /** Raised cards and the search pill. */
+  surface: "#ffffff",
+  /** The single shadow tier. Needs the New Architecture (on in app.json). */
+  shadow: "0 0 0 1px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.04), 0 4px 8px rgba(0, 0, 0, 0.1)",
+};
+
+export type Palette = typeof light;
+
+/** Soft dark, not black: neutral greys, the same Rausch for actions, a lighter red for text. */
+const dark: Palette = {
+  accent: "#ff385c",
+  accentPressed: "#ff5a75",
+  onAccent: "#ffffff",
+  accentText: "#ff6b85",
+  ink: "#ececec",
+  muted: "#a3a3a3",
+  line: "#282828",
+  lineStrong: "#363636",
+  edge: "#555555",
+  soft: "#232323",
+  strong: "#2a2a2a",
+  paper: "#141414",
+  surface: "#1c1c1c",
+  shadow: "0 0 0 1px rgba(255, 255, 255, 0.04), 0 2px 6px rgba(0, 0, 0, 0.4), 0 4px 8px rgba(0, 0, 0, 0.4)",
+};
+
+/** Soft corners everywhere: 8 for buttons and small covers, 14 for cards, 20 for sheets, full for pills. */
+export const radius = { sm: 8, md: 14, lg: 20, full: 9999 } as const;
+
+/** 4px base with a 2px micro-step. */
+export const space = { xxs: 2, xs: 4, sm: 8, md: 12, base: 16, lg: 24, xl: 32, xxl: 48 } as const;
+
+/**
+ * Type scale at modest weights. The system font (San Francisco, Roboto) stands in for Airbnb Cereal: it's
+ * in DESIGN.md's fallback stack and needs no font download on the phone.
+ */
+export const type = {
+  displayXl: { fontSize: 28, fontWeight: "700", lineHeight: 34 },
+  displayMd: { fontSize: 22, fontWeight: "700", lineHeight: 28, letterSpacing: -0.2 },
+  displaySm: { fontSize: 20, fontWeight: "600", lineHeight: 24, letterSpacing: -0.2 },
+  titleMd: { fontSize: 16, fontWeight: "600", lineHeight: 20 },
+  bodyMd: { fontSize: 16, fontWeight: "400", lineHeight: 24 },
+  bodySm: { fontSize: 14, fontWeight: "400", lineHeight: 20 },
+  caption: { fontSize: 14, fontWeight: "500", lineHeight: 18 },
+  badge: { fontSize: 11, fontWeight: "600", lineHeight: 13 },
+  button: { fontSize: 16, fontWeight: "600", lineHeight: 20 },
+} as const;
+
+/** The palette for the phone's light or dark setting (app.json sets userInterfaceStyle to automatic). */
+export function useTheme(): Palette {
+  return useColorScheme() === "dark" ? dark : light;
+}
