@@ -57,19 +57,28 @@ export const radius = { sm: 8, md: 14, lg: 20, full: 9999 } as const;
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, base: 16, lg: 24, xl: 32, xxl: 48 } as const;
 
 /**
- * Type scale at modest weights. The system font (San Francisco, Roboto) stands in for Airbnb Cereal: it's
- * in DESIGN.md's fallback stack and needs no font download on the phone.
+ * Inter, bundled with the app (loaded in App.tsx before the first screen), so the app matches the website.
+ * One family per weight: with a custom font, React Native picks the weight by family name, not fontWeight.
  */
+export const font = {
+  regular: "Inter_400Regular",
+  medium: "Inter_500Medium",
+  semibold: "Inter_600SemiBold",
+  bold: "Inter_700Bold",
+  extrabold: "Inter_800ExtraBold",
+} as const;
+
+/** Type scale at modest weights. */
 export const type = {
-  displayXl: { fontSize: 28, fontWeight: "700", lineHeight: 34 },
-  displayMd: { fontSize: 22, fontWeight: "700", lineHeight: 28, letterSpacing: -0.2 },
-  displaySm: { fontSize: 20, fontWeight: "600", lineHeight: 24, letterSpacing: -0.2 },
-  titleMd: { fontSize: 16, fontWeight: "600", lineHeight: 20 },
-  bodyMd: { fontSize: 16, fontWeight: "400", lineHeight: 24 },
-  bodySm: { fontSize: 14, fontWeight: "400", lineHeight: 20 },
-  caption: { fontSize: 14, fontWeight: "500", lineHeight: 18 },
-  badge: { fontSize: 11, fontWeight: "600", lineHeight: 13 },
-  button: { fontSize: 16, fontWeight: "600", lineHeight: 20 },
+  displayXl: { fontFamily: font.bold, fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
+  displayMd: { fontFamily: font.bold, fontSize: 22, lineHeight: 28, letterSpacing: -0.3 },
+  displaySm: { fontFamily: font.semibold, fontSize: 20, lineHeight: 24, letterSpacing: -0.2 },
+  titleMd: { fontFamily: font.semibold, fontSize: 16, lineHeight: 20 },
+  bodyMd: { fontFamily: font.regular, fontSize: 16, lineHeight: 24 },
+  bodySm: { fontFamily: font.regular, fontSize: 14, lineHeight: 20 },
+  caption: { fontFamily: font.medium, fontSize: 14, lineHeight: 18 },
+  badge: { fontFamily: font.semibold, fontSize: 11, lineHeight: 13 },
+  button: { fontFamily: font.semibold, fontSize: 16, lineHeight: 20 },
 } as const;
 
 /** The palette for the phone's light or dark setting (app.json sets userInterfaceStyle to automatic). */

@@ -2,6 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, BackHandler, FlatList, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
+import { useFonts } from "expo-font";
+import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
+import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
+import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
+import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
+import { Inter_800ExtraBold } from "@expo-google-fonts/inter/800ExtraBold";
 import {
   createApiClient,
   describeUnits,
@@ -10,13 +16,17 @@ import {
   type FranchiseDetail,
   type FranchiseSummary,
 } from "@canon/core";
-import { radius, space, type, useTheme } from "./theme";
+import { font, radius, space, type, useTheme } from "./theme";
 import { Button, Chevron, IconButton, MediumChip, Notice, Poster, SearchPill, StatusPill, Wordmark, coverTone } from "./ui";
 
 // Same typed client and helpers as the web app, imported from shared/core.
 const api = createApiClient(process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:4000");
 
 export default function App() {
+  // Inter ships inside the app bundle, so this is a local load (no network). Each weight is imported on its
+  // own so only these five files are bundled. If loading fails, the app still opens rather than staying blank.
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold });
+  if (!fontsLoaded && !fontError) return null;
   return (
     <SafeAreaProvider>
       <Root />
@@ -249,6 +259,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  tileInitial: { color: "#ffffff", fontSize: 22, fontWeight: "700" },
+  tileInitial: { color: "#ffffff", fontFamily: font.bold, fontSize: 22 },
   row: { flexDirection: "row", gap: space.base, paddingVertical: space.base },
 });

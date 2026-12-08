@@ -1,7 +1,7 @@
 import { MEDIA_COLORS, MEDIA_LABELS, coverColor, type MediaType } from "@canon/core";
 import type { ReactNode } from "react";
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View, type StyleProp, type ViewStyle } from "react-native";
-import { radius, space, type, useTheme } from "./theme";
+import { font, radius, space, type, useTheme } from "./theme";
 
 /** The placeholder cover colour for a work or franchise. coverColor gives CSS4 "hsl(h s l)"; React Native wants commas. */
 export function coverTone(seed: string): string {
@@ -12,7 +12,7 @@ export function coverTone(seed: string): string {
 export function Wordmark() {
   const t = useTheme();
   return (
-    <Text accessibilityRole="header" style={{ fontSize: 26, fontWeight: "800", letterSpacing: -1.1, color: t.accent }}>
+    <Text accessibilityRole="header" style={{ fontFamily: font.extrabold, fontSize: 26, letterSpacing: -1.1, color: t.accent }}>
       canon
     </Text>
   );
